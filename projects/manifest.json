@@ -15,12 +15,12 @@
       "url_status": "local demo endpoint in source documentation; paper mode only"
     },
     {
-    "id": "vps",
+      "id": "vps",
       "source": "projects/vps",
-    "documented_app_url": null,
-    "connection_method": "local Paramiko worker via documented Tailscale config",
-    "credential_source": "D:\\coding\\vps_manajemen\\data_vps_detail (external to repo)",
-    "url_status": "VPS dashboard source not present locally; documentation contains live credentials and is intentionally excluded"
+      "documented_app_url": null,
+      "connection_method": "local Paramiko worker via documented Tailscale config",
+      "credential_source": "D:\\coding\\vps_manajemen\\data_vps_detail (external to repo)",
+      "url_status": "VPS dashboard source not present locally; documentation contains live credentials and is intentionally excluded"
     },
     {
       "id": "store",
@@ -31,9 +31,13 @@
     {
       "id": "preskal",
       "source": "projects/preskal",
+      "production_source": "projects/preskal/production-web",
+      "production_host": "CT104 LXC via Proxmox",
+      "production_remote_path": "/opt/preskal/web",
+      "production_snapshot_date": "2026-10-11",
       "documented_app_url": "https://preskal.hanzserver.online",
       "tailscale_url": "http://100.76.198.36:22999",
-      "url_status": "URLs documented in PresKal docs; Tailscale reachability not verified"
+      "url_status": "Production source snapshot copied read-only; documented app URLs still require live verification"
     }
   ]
 }
