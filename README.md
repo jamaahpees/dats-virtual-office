@@ -28,4 +28,4 @@ Dashboard tetap berjalan sebagai aplikasi buildless; source UI berada di `dist/`
 
 Sumber asli tetap berada di folder `D:\coding\...`. Jalankan pengujian tiap aplikasi dari folder proyek masing-masing dan ikuti README lokalnya. Credential, data operasional, sesi, binary build, dan cache tidak termasuk salinan repo.
 
-DATS Office masih simulasi lokal. Penambahan folder source tidak mengaktifkan bot, adapter produksi, VPS, transaksi, atau deployment. Remote private GitHub dan akses VPS via Tailscale belum dikonfigurasi pada repo lokal ini.
+DATS Office masih simulasi lokal. Penambahan folder source tidak mengaktifkan bot, adapter produksi, VPS, transaksi, atau deployment. Repo ini tersimpan di GitHub private `jamaahpees/dats-command-center`. Akses VPS melalui Paramiko/Tailscale belum diuji atau diaktifkan.
