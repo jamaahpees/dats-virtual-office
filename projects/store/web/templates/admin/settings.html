@@ -1,0 +1,66 @@
+{{define "title"}}Pengaturan Toko - Admin store.adnanpay.com{{end}}
+
+{{define "content"}}
+<div class="max-w-3xl mx-auto space-y-6">
+    <div>
+        <h1 class="text-2xl font-black text-gray-900">Pengaturan Toko</h1>
+        <p class="text-xs text-gray-500 mt-0.5">Konfigurasi informasi publik dan operasional toko</p>
+    </div>
+
+    {{if .Data.Success}}
+    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-600"></i>
+        <span>Pengaturan berhasil diperbarui.</span>
+    </div>
+    {{end}}
+
+    {{if .Data.Error}}
+    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-800 flex items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation text-red-600"></i>
+        <span>{{.Data.Error}}</span>
+    </div>
+    {{end}}
+
+    <form action="/admin/settings" method="POST" class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-6">
+        <div class="space-y-4">
+            <div>
+                <label for="store_name" class="block text-xs font-semibold text-gray-700 mb-1">Nama Toko</label>
+                <input type="text" id="store_name" name="store_name" value="{{index .Data.Settings "store_name"}}" required
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+            </div>
+
+            <div>
+                <label for="store_tagline" class="block text-xs font-semibold text-gray-700 mb-1">Tagline Singkat</label>
+                <input type="text" id="store_tagline" name="store_tagline" value="{{index .Data.Settings "store_tagline"}}"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+            </div>
+
+            <div>
+                <label for="contact_email" class="block text-xs font-semibold text-gray-700 mb-1">Email Dukungan Pelanggan</label>
+                <input type="email" id="contact_email" name="contact_email" value="{{index .Data.Settings "contact_email"}}" required
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+            </div>
+
+            <div>
+                <label for="footer_note" class="block text-xs font-semibold text-gray-700 mb-1">Teks Footer Hak Cipta</label>
+                <input type="text" id="footer_note" name="footer_note" value="{{index .Data.Settings "footer_note"}}"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+            </div>
+
+            <div>
+                <label for="maintenance_mode" class="block text-xs font-semibold text-gray-700 mb-1">Mode Pemeliharaan (Maintenance)</label>
+                <select id="maintenance_mode" name="maintenance_mode" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs">
+                    <option value="false" {{if eq (index .Data.Settings "maintenance_mode") "false"}}selected{{end}}>Nonaktif (Toko Buka Publik)</option>
+                    <option value="true" {{if eq (index .Data.Settings "maintenance_mode") "true"}}selected{{end}}>Aktif (Halaman Pemeliharaan)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-100 pt-4 flex justify-end">
+            <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-sm transition">
+                Simpan Perubahan
+            </button>
+        </div>
+    </form>
+</div>
+{{end}}

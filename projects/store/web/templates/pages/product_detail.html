@@ -1,0 +1,141 @@
+{{define "title"}}{{.Data.Product.Title}} - Hanzstore{{end}}
+
+{{define "content"}}
+<!-- Breadcrumb -->
+<div class="bg-white border-b border-gray-100 py-3.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="flex text-xs text-gray-500 gap-2 items-center">
+            <a href="/" class="hover:text-blue-600 transition">Beranda</a>
+            <span>/</span>
+            <a href="/katalog" class="hover:text-blue-600 transition">Katalog</a>
+            <span>/</span>
+            <span class="text-gray-900 font-medium truncate max-w-xs">{{.Data.Product.Title}}</span>
+        </nav>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <!-- Left Column: Product Cover -->
+        <div class="lg:col-span-5">
+            <div class="sticky top-24 space-y-6">
+                <div class="rounded-3xl overflow-hidden border border-gray-200 bg-white shadow-lg relative group">
+                    <img src="{{if .Data.Product.CoverURL}}{{.Data.Product.CoverURL}}{{else}}https://images.unsplash.com/photo-1618401471353-b98aedd04e11?w=800{{end}}"
+                         alt="{{.Data.Product.Title}}"
+                         class="w-full h-auto max-h-[460px] object-cover">
+                    {{if .Data.Product.DiscountPercent}}
+                    <span class="absolute top-4 right-4 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-lg shadow-md">
+                        Hemat {{.Data.Product.DiscountPercent}}%
+                    </span>
+                    {{end}}
+                </div>
+
+                <!-- Guarantee Box -->
+                <div class="bg-gray-50 rounded-2xl p-5 border border-gray-200 space-y-3">
+                    <div class="flex items-center gap-3 text-xs text-gray-700">
+                        <i class="fa-solid fa-bolt text-amber-500 w-4 text-center"></i>
+                        <span>Akses unduh langsung dikirim ke email setelah checkout</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs text-gray-700">
+                        <i class="fa-solid fa-shield-halved text-emerald-500 w-4 text-center"></i>
+                        <span>File bersih, bebas malware, dan terverifikasi</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs text-gray-700">
+                        <i class="fa-solid fa-infinity text-blue-500 w-4 text-center"></i>
+                        <span>Lisensi penggunaan pribadi & komersial</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Details & Actions -->
+        <div class="lg:col-span-7 space-y-8">
+            <div>
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100 mb-3">
+                    {{if .Data.Product.CategoryName}}{{.Data.Product.CategoryName}}{{else}}Produk Digital{{end}}
+                </span>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                    {{.Data.Product.Title}}
+                </h1>
+
+                <!-- Price Section -->
+                <div class="mt-6 p-6 rounded-2xl bg-white border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-baseline gap-3">
+                            <span class="text-3xl sm:text-4xl font-black text-gray-900">{{.Data.Product.FormattedPrice}}</span>
+                            {{if .Data.Product.FormattedOriginalPrice}}
+                            <span class="text-base sm:text-lg text-gray-400 line-through">{{.Data.Product.FormattedOriginalPrice}}</span>
+                            {{end}}
+                        </div>
+                        <p class="text-xs text-emerald-600 font-semibold mt-1 flex items-center gap-1">
+                            <i class="fa-solid fa-check-circle"></i>
+                            Pembayaran Sekali Saja (Tanpa Langganan)
+                        </p>
+                    </div>
+
+                    <!-- Direct Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <form action="/cart/add" method="POST" class="m-0">
+                            <input type="hidden" name="product_id" value="{{.Data.Product.ID}}">
+                            <input type="hidden" name="redirect" value="/cart">
+                            <button type="submit"
+                                    class="w-full sm:w-auto px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-cart-shopping text-sm"></i>
+                                <span>Beli Sekarang</span>
+                            </button>
+                        </form>
+
+                        <form action="/cart/add" method="POST" class="m-0">
+                            <input type="hidden" name="product_id" value="{{.Data.Product.ID}}">
+                            <input type="hidden" name="redirect" value="/produk/{{.Data.Product.Slug}}">
+                            <button type="submit"
+                                    class="w-full sm:w-auto px-5 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                                <span>Keranjang</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm space-y-4">
+                <h2 class="text-lg font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-file-lines text-blue-600 text-sm"></i>
+                    Deskripsi Lengkap
+                </h2>
+                <div class="prose text-sm text-gray-700 leading-relaxed space-y-4 whitespace-pre-line">
+                    {{.Data.Product.Description}}
+                </div>
+            </div>
+
+            <!-- Specifications Table -->
+            <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm space-y-4">
+                <h2 class="text-lg font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-blue-600 text-sm"></i>
+                    Spesifikasi File Digital
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                        <span class="text-gray-400 font-medium">Nama File Digital</span>
+                        <p class="font-bold text-gray-900 mt-1 truncate" title="{{.Data.Product.FileName}}">{{.Data.Product.FileName}}</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                        <span class="text-gray-400 font-medium">Ukuran File</span>
+                        <p class="font-bold text-gray-900 mt-1">{{.Data.Product.HumanFileSize}}</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                        <span class="text-gray-400 font-medium">Batas Unduh File</span>
+                        <p class="font-bold text-gray-900 mt-1">{{.Data.Product.MaxDownloads}} Kali Unduh</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                        <span class="text-gray-400 font-medium">Masa Berlaku Link</span>
+                        <p class="font-bold text-gray-900 mt-1">{{.Data.Product.DownloadExpiryHours}} Jam (3 Hari)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}

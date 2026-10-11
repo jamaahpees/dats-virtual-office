@@ -1,0 +1,20 @@
+{
+  "project": "DATS Virtual Office",
+  "export_version": "4.0.0",
+  "source_commit": "d230d258bdc75ea264ee7cd61959771249886f7c",
+  "source_site_version": 8,
+  "source_url": "https://dats-base-command.goofyoak.chatgpt.site",
+  "exported_at_utc": "2026-10-11T00:38:42.158766+00:00",
+  "runtime": "Buildless HTML/CSS/JavaScript + vendored Three.js 0.128.0",
+  "mode": "deterministic simulation",
+  "application_source_unchanged": true,
+  "export_additions": [
+    "local scripts",
+    "npm commands and dev dependency lock",
+    "portable DOM test",
+    "Codex instructions and guides"
+  ],
+  "browser_state_included": false,
+  "live_backend_included": false,
+  "git_remote_or_deployment_identity_included": false
+}

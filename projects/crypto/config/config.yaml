@@ -1,0 +1,110 @@
+# ==========================================================
+# SOLANA QUANT & MEMECOIN & LP BOT CONFIGURATION
+# ==========================================================
+
+bot:
+  name: "SolQuant-LP-Bot"
+  version: "1.0.0"
+  paper_trading: true # Set false only with funded wallet & ready strategy
+  poll_interval_sec: 5.0 # Screener interval
+
+solana:
+  rpc_url: "https://api.mainnet-beta.solana.com"
+  commitment: "confirmed"
+  priority_fee_micro_lamports: 100000 # 0.0001 SOL priority fee
+  use_jito_mev: true
+  jito_tip_lamports: 1000000 # 0.001 SOL tip for front-run protection
+
+# ==========================================================
+# 1. MEMECOIN SCREENER & SAFETY SETTINGS
+# ==========================================================
+screener:
+  chains: ["solana"]
+  platforms: ["pumpfun", "raydium", "meteora"]
+  min_liquidity_usd: 8000
+  max_liquidity_usd: 500000
+  min_market_cap_usd: 15000
+  max_market_cap_usd: 3000000
+  min_volume_24h_usd: 25000
+  min_txns_5m: 15
+  min_buy_sell_ratio_5m: 1.2 # More buys than sells
+
+safety_filter:
+  max_top10_holder_percent: 25.0 # Sybil / Dev dump prevention
+  require_mint_renounced: true
+  require_freeze_renounced: true
+  min_liquidity_burned_or_locked_pct: 85.0
+  max_rugcheck_score: 500 # RugCheck danger threshold (<500 is safe/good)
+  reject_dev_holding_pct_gt: 5.0
+
+# ==========================================================
+# 2. FUNDAMENTAL QUANT & LLM SETTINGS
+# ==========================================================
+quant:
+  min_quant_score: 75.0 # Score 0-100 threshold for automatic entry
+  weights:
+    order_flow_imbalance: 0.25
+    volume_acceleration: 0.20
+    holder_distribution: 0.20
+    liquidity_depth_ratio: 0.15
+    llm_sentiment_narrative: 0.20
+
+  llm_analysis:
+    enabled: true
+    model: "claude-3-5-haiku-20241022" # Or Claude 5 / local heuristics
+    min_confidence: 0.70
+
+# ==========================================================
+# 3. AUTOMATED ENTRY & EXIT (EXECUTION ENGINE)
+# ==========================================================
+trading:
+  default_buy_amount_sol: 0.1
+  max_open_positions: 5
+  slippage_bps: 150 # 1.5% slippage
+
+  take_profit:
+    enabled: true
+    levels:
+      - gain_pct: 50.0
+        sell_pct: 35.0 # Sell 35% of bag at +50%
+      - gain_pct: 100.0
+        sell_pct: 35.0 # Sell 35% of bag at 2x (+100%)
+      - gain_pct: 250.0
+        sell_pct: 20.0 # Sell 20% at 3.5x
+      # Remaining 10% kept as moonbag with trailing stop
+
+  stop_loss:
+    initial_stop_loss_pct: -15.0 # Hard stop at -15%
+    trailing_stop:
+      enabled: true
+      activation_gain_pct: 25.0 # Turn on trailing stop once in +25% profit
+      callback_pct: 12.0 # Exit if price drops 12% from highest peak
+
+  emergency_exit:
+    on_liquidity_drain_pct: 30.0 # If LP drops >30% in 1 minute, panic dump!
+    on_dev_dump_detected: true
+
+# ==========================================================
+# 4. SOLANA LIQUIDITY PROVIDER (LP) BOT
+# ==========================================================
+lp_bot:
+  enabled: true
+  protocol: "meteora_dlmm" # meteora_dlmm | raydium_clmm
+  target_pairs:
+    - name: "SOL-USDC"
+      min_apr_pct: 25.0
+      strategy: "curve" # spot | curve | bid_ask
+      range_width_pct: 10.0 # +/- 10% price range
+    - name: "MEME-SOL"
+      min_apr_pct: 80.0
+      strategy: "bid_ask"
+      range_width_pct: 25.0
+  auto_rebalance:
+    enabled: true
+    out_of_range_threshold_pct: 3.0 # Rebalance when price deviates >3% outside active bin
+    max_rebalance_fee_sol: 0.005
+  fee_harvesting:
+    auto_compound: true
+    min_unclaimed_fees_usd: 5.0
+  impermanent_loss:
+    max_tolerated_il_pct: 8.0 # Alert or pull liquidity if IL exceeds 8%

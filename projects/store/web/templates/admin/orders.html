@@ -1,0 +1,89 @@
+{{define "title"}}Kelola Pesanan - Admin store.adnanpay.com{{end}}
+
+{{define "content"}}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-gray-900">Manajemen Pesanan</h1>
+            <p class="text-xs text-gray-500 mt-0.5">Total {{.Data.TotalOrders}} pesanan tercatat dalam sistem</p>
+        </div>
+
+        <!-- Filter tabs -->
+        <div class="flex flex-wrap gap-1.5 p-1 bg-gray-100 rounded-xl text-xs font-semibold">
+            <a href="/admin/orders" class="px-3 py-1.5 rounded-lg transition {{if eq .Data.Status ""}}bg-white text-gray-900 shadow-sm{{else}}text-gray-500 hover:text-gray-900{{end}}">Semua</a>
+            <a href="/admin/orders?status=pending" class="px-3 py-1.5 rounded-lg transition {{if eq .Data.Status "pending"}}bg-white text-gray-900 shadow-sm{{else}}text-gray-500 hover:text-gray-900{{end}}">Menunggu</a>
+            <a href="/admin/orders?status=paid" class="px-3 py-1.5 rounded-lg transition {{if eq .Data.Status "paid"}}bg-white text-gray-900 shadow-sm{{else}}text-gray-500 hover:text-gray-900{{end}}">Dibayar</a>
+            <a href="/admin/orders?status=completed" class="px-3 py-1.5 rounded-lg transition {{if eq .Data.Status "completed"}}bg-white text-gray-900 shadow-sm{{else}}text-gray-500 hover:text-gray-900{{end}}">Selesai</a>
+            <a href="/admin/orders?status=expired" class="px-3 py-1.5 rounded-lg transition {{if eq .Data.Status "expired"}}bg-white text-gray-900 shadow-sm{{else}}text-gray-500 hover:text-gray-900{{end}}">Expired</a>
+        </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-gray-600">
+                <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-400 font-bold uppercase tracking-wider text-[10px]">
+                    <tr>
+                        <th class="px-6 py-3.5">Kode / Tanggal</th>
+                        <th class="px-6 py-3.5">Pelanggan</th>
+                        <th class="px-6 py-3.5">Total Bayar</th>
+                        <th class="px-6 py-3.5">Metode</th>
+                        <th class="px-6 py-3.5">Status</th>
+                        <th class="px-6 py-3.5 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {{range .Data.Orders}}
+                    <tr class="hover:bg-gray-50/50 transition">
+                        <td class="px-6 py-4 font-mono font-bold text-gray-900">
+                            <a href="/admin/orders/{{.Code}}" class="text-blue-600 hover:underline block">{{.Code}}</a>
+                            <span class="text-[10px] text-gray-400 font-normal font-sans">{{.CreatedAt.Format "02 Jan 2006 15:04"}}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="font-bold text-gray-900">{{.CustomerName}}</p>
+                            <p class="text-gray-400 text-[11px]">{{.CustomerEmail}}</p>
+                        </td>
+                        <td class="px-6 py-4 font-black text-gray-900 text-sm">
+                            {{formatRupiah .TotalCents}}
+                        </td>
+                        <td class="px-6 py-4 uppercase font-bold text-[10px] text-gray-500">
+                            {{.PaymentProvider}} / {{.PaymentMethod}}
+                        </td>
+                        <td class="px-6 py-4">
+                            {{if eq .Status "completed"}}
+                                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px] border border-emerald-200">Selesai</span>
+                            {{else if eq .Status "paid"}}
+                                <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px] border border-blue-200">Dibayar</span>
+                            {{else if eq .Status "pending"}}
+                                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-bold text-[10px] border border-amber-200">Menunggu</span>
+                            {{else}}
+                                <span class="px-2.5 py-1 rounded-full bg-gray-50 text-gray-500 font-bold text-[10px] border border-gray-200">{{.Status}}</span>
+                            {{end}}
+                        </td>
+                        <td class="px-6 py-4 text-right space-x-2">
+                            <a href="/admin/orders/{{.Code}}" class="px-3 py-1.5 rounded-lg border border-gray-200 hover:border-gray-400 font-bold text-[11px] text-gray-700 transition">
+                                Detail
+                            </a>
+                            {{if eq .Status "pending"}}
+                            <form action="/admin/orders/{{.ID}}/confirm" method="POST" class="inline m-0">
+                                <button type="submit" onclick="return confirm('Konfirmasi manual pembayaran untuk pesanan ini?')"
+                                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition shadow-sm">
+                                    Konfirmasi
+                                </button>
+                            </form>
+                            {{end}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-gray-400 text-xs">
+                            Belum ada transaksi ditemukan.
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{end}}

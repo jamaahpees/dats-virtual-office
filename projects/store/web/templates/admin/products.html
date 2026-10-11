@@ -1,0 +1,116 @@
+{{define "title"}}Kelola Produk - Hanzstore Admin{{end}}
+{{define "header"}}Kelola Produk Digital{{end}}
+
+{{define "content"}}
+<div class="space-y-6 max-w-7xl mx-auto">
+    <!-- Header with Action -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+        <div>
+            <h2 class="text-lg font-bold text-gray-900">Katalog Produk</h2>
+            <p class="text-xs text-gray-500 mt-1">Total {{len .Data.Products}} produk digital terdaftar dalam sistem.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="/admin/products/new" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm shadow-sm transition inline-flex items-center gap-2">
+                <i class="fa-solid fa-plus text-xs"></i>
+                <span>Tambah Produk Baru</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-gray-600">
+                <thead class="bg-gray-50 text-xs uppercase font-semibold text-gray-500 border-b border-gray-200">
+                    <tr>
+                        <th class="py-4 px-6">Produk</th>
+                        <th class="py-4 px-6">Kategori</th>
+                        <th class="py-4 px-6">Harga</th>
+                        <th class="py-4 px-6">File & Unduhan</th>
+                        <th class="py-4 px-6">Status</th>
+                        <th class="py-4 px-6 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {{if .Data.Products}}
+                        {{range .Data.Products}}
+                        <tr class="hover:bg-gray-50/80 transition">
+                            <td class="py-4 px-6 flex items-center gap-3">
+                                <img src="{{if .CoverURL}}{{.CoverURL}}{{else}}https://images.unsplash.com/photo-1618401471353-b98aedd04e11?w=200{{end}}"
+                                     alt="{{.Title}}" class="w-12 h-12 rounded-xl object-cover border border-gray-200 flex-shrink-0">
+                                <div class="min-w-0">
+                                    <a href="/produk/{{.Slug}}" target="_blank" class="font-bold text-gray-900 hover:text-blue-600 transition block truncate max-w-xs">
+                                        {{.Title}}
+                                    </a>
+                                    <span class="text-xs text-gray-400 font-mono">/produk/{{.Slug}}</span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="inline-block px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">
+                                    {{if .CategoryName}}{{.CategoryName}}{{else}}Umum{{end}}
+                                </span>
+                            </td>
+                            <td class="py-4 px-6">
+                                <p class="font-bold text-gray-900">{{formatRupiah .PriceCents}}</p>
+                                {{if .FormattedOriginalPrice}}
+                                    <p class="text-xs text-gray-400 line-through">{{.FormattedOriginalPrice}}</p>
+                                {{end}}
+                            </td>
+                            <td class="py-4 px-6">
+                                <p class="text-xs font-medium text-gray-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-arrow-down text-slate-400"></i>
+                                    {{.HumanFileSize}}
+                                </p>
+                                <p class="text-[11px] text-gray-400 mt-0.5 truncate max-w-[140px]" title="{{.FileName}}">{{.FileName}}</p>
+                            </td>
+                            <td class="py-4 px-6 space-y-1">
+                                <div>
+                                    {{if .IsActive}}
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
+                                        </span>
+                                    {{else}}
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md">
+                                            Draft
+                                        </span>
+                                    {{end}}
+                                </div>
+                                {{if .IsFeatured}}
+                                    <div>
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                                            <i class="fa-solid fa-star text-[9px] text-amber-500"></i> Unggulan
+                                        </span>
+                                    </div>
+                                {{end}}
+                            </td>
+                            <td class="py-4 px-6 text-right">
+                                <div class="inline-flex items-center gap-2">
+                                    <a href="/admin/products/{{.ID}}/edit" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit Produk">
+                                        <i class="fa-regular fa-pen-to-square"></i>
+                                    </a>
+                                    <form action="/admin/products/{{.ID}}/delete" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus produk ini?');" class="m-0 inline">
+                                        <button type="submit" class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus Produk">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {{end}}
+                    {{else}}
+                        <tr>
+                            <td colspan="6" class="py-12 text-center text-gray-400">
+                                <i class="fa-solid fa-box-open text-4xl text-gray-300 mb-3"></i>
+                                <p class="text-sm">Belum ada produk yang ditambahkan.</p>
+                                <a href="/admin/products/new" class="mt-3 inline-block text-xs font-semibold text-blue-600 hover:underline">
+                                    Tambah Produk Pertama &rarr;
+                                </a>
+                            </td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{end}}

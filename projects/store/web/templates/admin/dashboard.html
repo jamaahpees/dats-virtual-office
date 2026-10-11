@@ -1,0 +1,147 @@
+{{define "title"}}Dashboard - Hanzstore Admin{{end}}
+{{define "header"}}Ringkasan Toko{{end}}
+
+{{define "content"}}
+<div class="space-y-8 max-w-7xl mx-auto">
+    <!-- Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Revenue Card -->
+        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Pendapatan</p>
+                <p class="text-2xl font-bold text-gray-900 mt-2">{{formatRupiah .Data.Revenue}}</p>
+                <p class="text-xs text-emerald-600 font-medium mt-1"><i class="fa-solid fa-arrow-trend-up mr-1"></i> Penjualan Sukses</p>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+        </div>
+
+        <!-- Orders Card -->
+        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Pesanan</p>
+                <p class="text-2xl font-bold text-gray-900 mt-2">{{.Data.OrderCount}}</p>
+                <p class="text-xs text-gray-500 mt-1">Semua transaksi tercatat</p>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-cart-shopping"></i>
+            </div>
+        </div>
+
+        <!-- Products Card -->
+        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Produk Aktif</p>
+                <p class="text-2xl font-bold text-gray-900 mt-2">{{.Data.ProductCount}}</p>
+                <p class="text-xs text-gray-500 mt-1">Siap diunduh pembeli</p>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+        </div>
+
+        <!-- Categories Card -->
+        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Kategori Produk</p>
+                <p class="text-2xl font-bold text-gray-900 mt-2">{{.Data.CategoryCount}}</p>
+                <p class="text-xs text-gray-500 mt-1">Klasifikasi katalog</p>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Banner -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-lg font-bold">Mulai Jual Produk Digital Baru</h2>
+            <p class="text-blue-100 text-sm mt-0.5">Upload ebook (PDF/EPUB) atau arsip file (ZIP) lengkap dengan proteksi unduhan terenkripsi.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="/admin/products/new" class="px-5 py-2.5 bg-white text-blue-700 hover:bg-blue-50 font-semibold rounded-xl text-sm shadow-sm transition inline-flex items-center gap-2">
+                <i class="fa-solid fa-plus text-xs"></i>
+                Tambah Produk
+            </a>
+            <a href="/admin/categories" class="px-4 py-2.5 bg-blue-500/30 hover:bg-blue-500/40 text-white font-medium rounded-xl text-sm border border-blue-400/30 transition">
+                Kelola Kategori
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Orders & Products Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Recent Orders -->
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-gray-900">Pesanan Terbaru</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Transaksi masuk paling akhir</p>
+                </div>
+                <a href="/admin/orders" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Lihat Semua &rarr;</a>
+            </div>
+            <div class="divide-y divide-gray-100">
+                {{if .Data.RecentOrders}}
+                    {{range .Data.RecentOrders}}
+                    <div class="p-4 hover:bg-gray-50 transition flex items-center justify-between">
+                        <div class="min-w-0 pr-4">
+                            <p class="text-sm font-semibold text-gray-900 truncate">{{.CustomerName}} ({{.CustomerEmail}})</p>
+                            <p class="text-xs text-gray-500 mt-0.5">Kode: <span class="font-mono">{{.Code}}</span> · {{.CreatedAt.Format "02 Jan 15:04"}}</p>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <p class="text-sm font-bold text-gray-900">{{formatRupiah .Total}}</p>
+                            <span class="inline-block px-2 py-0.5 text-[10px] font-semibold rounded-full mt-1
+                                {{if eq .Status "completed"}}bg-emerald-50 text-emerald-700 border border-emerald-200
+                                {{else if eq .Status "paid"}}bg-blue-50 text-blue-700 border border-blue-200
+                                {{else if eq .Status "pending"}}bg-amber-50 text-amber-700 border border-amber-200
+                                {{else}}bg-gray-50 text-gray-600 border border-gray-200{{end}}">
+                                {{.Status}}
+                            </span>
+                        </div>
+                    </div>
+                    {{end}}
+                {{else}}
+                    <div class="p-8 text-center text-gray-400 text-sm">
+                        <i class="fa-regular fa-folder-open text-3xl mb-2 text-gray-300"></i>
+                        <p>Belum ada transaksi pesanan masuk.</p>
+                    </div>
+                {{end}}
+            </div>
+        </div>
+
+        <!-- Catalog Highlights -->
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-gray-900">Produk Unggulan</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Produk yang tampil di homepage</p>
+                </div>
+                <a href="/admin/products" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Semua Produk &rarr;</a>
+            </div>
+            <div class="divide-y divide-gray-100">
+                {{if .Data.FeaturedProducts}}
+                    {{range .Data.FeaturedProducts}}
+                    <div class="p-4 hover:bg-gray-50 transition flex items-center gap-4">
+                        <img src="{{if .CoverURL}}{{.CoverURL}}{{else}}https://images.unsplash.com/photo-1618401471353-b98aedd04e11?w=200{{end}}"
+                             alt="{{.Title}}" class="w-12 h-12 rounded-lg object-cover border border-gray-200 flex-shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-gray-900 truncate">{{.Title}}</p>
+                            <p class="text-xs text-gray-500 mt-0.5">{{formatRupiah .PriceCents}} · {{.HumanFileSize}}</p>
+                        </div>
+                        <a href="/admin/products/{{.ID}}/edit" class="px-3 py-1 bg-gray-100 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-xs font-medium text-gray-600 transition">
+                            Edit
+                        </a>
+                    </div>
+                    {{end}}
+                {{else}}
+                    <div class="p-8 text-center text-gray-400 text-sm">
+                        <p>Belum ada produk bertanda unggulan.</p>
+                    </div>
+                {{end}}
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}

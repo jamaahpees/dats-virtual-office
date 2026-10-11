@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SolQuant Real — Wallet Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090e;--card:#0d1117;--card2:#111720;--border:#1a2235;
+  --primary:#9945FF;--secondary:#14F195;--accent:#FFA500;
+  --red:#ff4d4f;--green:#52c41a;--yellow:#faad14;
+  --text:#e8eaf0;--muted:#5a6a80;--muted2:#3a4a60;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+  --radius:10px;--radius-sm:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5;min-height:100vh}
+a{color:var(--primary);text-decoration:none}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.hdr-logo{display:flex;align-items:center;gap:10px}
+.hdr-logo h1{font-size:17px;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.mode-badge{font-size:10px;padding:3px 9px;border-radius:12px;border:1px solid var(--secondary);color:var(--secondary);background:rgba(20,241,149,.08);font-weight:700}
+.btn{padding:6px 14px;border-radius:var(--radius-sm);border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--font)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#7b2fff);color:#fff}
+.connect-section{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px;text-align:center}
+.connect-icon{font-size:60px;margin-bottom:20px}
+.connect-title{font-size:24px;font-weight:700;margin-bottom:8px}
+.connect-sub{font-size:14px;color:var(--muted);max-width:420px;line-height:1.7;margin-bottom:28px}
+.wallet-input-row{display:flex;gap:8px;width:100%;max-width:560px}
+.wallet-input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none}
+.wallet-input:focus{border-color:var(--primary)}
+.wallet-input::placeholder{color:var(--muted)}
+.dashboard-main{display:none;padding:16px 20px}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.stat-card .sc-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.stat-card .sc-val{font-size:18px;font-weight:700;font-family:var(--mono)}
+.stat-card .sc-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.stat-card.highlight{border-color:var(--secondary);background:rgba(20,241,149,.04)}
+.section-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+.section-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+.section-hdr h3{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.badge-green{background:rgba(82,196,26,.15);color:var(--green)}
+.badge-red{background:rgba(255,77,79,.15);color:var(--red)}
+.badge-blue{background:rgba(56,189,248,.15);color:#38bdf8}
+.badge-purple{background:rgba(153,69,255,.15);color:var(--primary)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{padding:8px 12px;text-align:left;color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-bottom:1px solid rgba(26,34,53,.5);transition:background .15s}
+tbody tr:hover{background:rgba(153,69,255,.04)}
+tbody tr:last-child{border-bottom:none}
+td{padding:8px 12px;white-space:nowrap}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+.holdings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;padding:12px 16px}
+.holding-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px}
+.holding-sym{font-weight:700;font-size:14px;margin-bottom:2px}
+.holding-mint{font-size:10px;color:var(--muted);font-family:var(--mono)}
+.holding-amount{font-family:var(--mono);font-size:12px;margin-top:6px}
+.loader{display:inline-block;width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-left:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nav-mode{display:flex;gap:6px;font-size:11px}
+.nav-mode a{padding:4px 10px;border-radius:4px;border:1px solid var(--border);color:var(--muted)}
+.nav-mode a:hover,.nav-mode a.active{border-color:var(--primary);color:var(--primary)}
+.wallet-display{display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(153,69,255,.08);border:1px solid rgba(153,69,255,.2);border-radius:var(--radius-sm);font-size:12px;cursor:pointer}
+.wallet-display .wa{font-family:var(--mono);font-weight:600;color:var(--primary)}
+.error-box{background:rgba(255,77,79,.06);border:1px solid rgba(255,77,79,.2);border-radius:var(--radius-sm);padding:12px 16px;color:var(--red);font-size:12px;margin-bottom:12px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:11px 17px;font-size:13px;font-weight:500;z-index:600;transform:translateY(70px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--green);color:var(--green)}
+.toast.error{border-color:var(--red);color:var(--red)}
+.toast.info{border-color:var(--primary);color:var(--primary)}
+@media(max-width:900px){.stats-row{grid-template-columns:repeat(2,1fr)}.holdings-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-logo">
+    <span style="font-size:22px">⚡</span>
+    <h1>SolQuant Pro</h1>
+    <span class="mode-badge">🔴 REAL MODE</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="nav-mode">
+      <a href="/demo">📝 Demo</a>
+      <a href="/real" class="active">🔴 Real</a>
+    </div>
+    <div id="wallet-display-hdr" style="display:none" class="wallet-display" onclick="disconnectWallet()">
+      <span>🔗</span><span class="wa" id="hdr-wallet-addr">—</span>
+      <span style="color:var(--muted)">|</span><span id="hdr-sol-bal" style="font-family:var(--mono);color:var(--secondary)">0.00 SOL</span>
+      <span style="color:var(--muted);font-size:10px">(klik untuk lepas)</span>
+    </div>
+  </div>
+</header>
+
+<!-- CONNECT SECTION -->
+<div id="connect-section" class="connect-section">
+  <div class="connect-icon">🔗</div>
+  <h2 class="connect-title">Hubungkan Wallet Solana</h2>
+  <p class="connect-sub">Masukkan alamat wallet Solana untuk melacak transaksi nyata, token holdings, dan kalkulasi P&amp;L berdasarkan data on-chain.</p>
+  <div class="wallet-input-row">
+    <input id="wallet-addr-input" class="wallet-input" type="text" placeholder="Alamat wallet Solana (e.g. AbCd...XyZ1)" maxlength="44" autocomplete="off"/>
+    <button class="btn btn-primary" onclick="connectWallet()">🔗 Connect</button>
+  </div>
+  <div style="margin-top:14px;font-size:11px;color:var(--muted)">
+    ⚠️ Read-only — hanya membaca data publik on-chain. Private key tidak diperlukan.
+  </div>
+  <div style="margin-top:8px;font-size:11px;color:var(--muted2)">
+    Contoh endpoint: Solana Mainnet RPC · Gratis · Tanpa API key
+  </div>
+</div>
+
+<!-- DASHBOARD (shown after wallet connected) -->
+<div id="dashboard-main" class="dashboard-main">
+  <div id="error-banner" class="error-box" style="display:none"></div>
+  <div class="stats-row">
+    <div class="stat-card highlight">
+      <div class="sc-label">💰 SOL Balance</div>
+      <div class="sc-val positive" id="st-sol-bal">—</div>
+      <div class="sc-sub" id="st-sol-usd">$0.00</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-label">📊 Total Trades</div>
+      <div class="sc-val" id="st-total-trades">—</div>
+      <div class="sc-sub" id="st-buy-sell">0B / 0S</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-label">🏆 Win Rate</div>
+      <div class="sc-val" id="st-win-rate">—</div>
+      <div class="sc-sub" id="st-win-count">0 wins</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-label">💎 Token Holdings</div>
+      <div class="sc-val" id="st-tok-count">—</div>
+      <div class="sc-sub">SPL Tokens</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-label">📈 Total P&amp;L (SELL)</div>
+      <div class="sc-val" id="st-total-pnl">—</div>
+      <div class="sc-sub" id="st-total-pnl-usd">$0.00</div>
+    </div>
+  </div>
+
+  <!-- Token Holdings -->
+  <div class="section-card">
+    <div class="section-hdr">
+      <h3>💎 Token Holdings <span id="holdings-count" class="badge badge-blue">0</span></h3>
+      <button class="btn btn-ghost" style="font-size:11px" onclick="refreshWallet()">🔄 Refresh</button>
+    </div>
+    <div id="holdings-grid" class="holdings-grid">
+      <div style="padding:20px;color:var(--muted);font-size:12px">Loading holdings…</div>
+    </div>
+  </div>
+
+  <!-- On-Chain Trade History -->
+  <div class="section-card">
+    <div class="section-hdr">
+      <h3>📜 Riwayat Transaksi On-Chain <span id="trades-badge" class="badge badge-purple">0</span></h3>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span id="trades-source-badge" style="font-size:10px;color:var(--muted)"></span>
+        <button class="btn btn-ghost" style="font-size:11px" onclick="refreshTrades()">🔄 Refresh</button>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        <th>#</th><th>Action</th><th>Token / Mint</th><th>DEX</th>
+        <th>SOL Amount</th><th>P&amp;L SOL</th><th>P&amp;L USD</th>
+        <th>Wallet</th><th>Waktu</th><th>Tx</th>
+      </tr></thead>
+      <tbody id="real-trades-tbody">
+        <tr><td colspan="10" style="text-align:center;padding:20px;color:var(--muted)">Loading…</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- DB Tokens from real.db (screened in real mode) -->
+  <div class="section-card">
+    <div class="section-hdr">
+      <h3>🗄️ Token Scan — Real Database <span id="real-db-badge" class="badge badge-blue">0</span></h3>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>#</th><th>Symbol</th><th>Stage</th><th>DEX</th><th>Price</th><th>MC</th><th>Score</th><th>Mint / Solscan</th></tr></thead>
+      <tbody id="real-db-tbody">
+        <tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted)">Belum ada data</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let currentWallet=null;
+const SOL_USD=180.0;
+
+function showToast(msg,type='info'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';setTimeout(()=>t.className='toast '+type,3500);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fSol(n){return parseFloat(n||0).toFixed(4);}
+function fUsd(n){const v=parseFloat(n||0);return v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':v.toFixed(2);}
+function fMc(n){const v=parseFloat(n||0);return v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':v.toFixed(0);}
+function fPrice(n){const v=parseFloat(n||0);return v>=1?v.toFixed(4):v>=0.001?v.toFixed(6):v.toFixed(8);}
+function setText(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
+
+function shortAddr(a){if(!a||a.length<12)return a||'—';return a.slice(0,6)+'…'+a.slice(-4);}
+
+function connectWallet(){
+  const addr=(document.getElementById('wallet-addr-input').value||'').trim();
+  if(addr.length<32){showToast('⚠ Alamat tidak valid (min 32 karakter)','error');return;}
+  currentWallet=addr;
+  localStorage.setItem('realWallet',addr);
+  document.getElementById('connect-section').style.display='none';
+  document.getElementById('dashboard-main').style.display='block';
+  document.getElementById('wallet-display-hdr').style.display='flex';
+  setText('hdr-wallet-addr',shortAddr(addr));
+  loadWalletData(addr);
+}
+
+function disconnectWallet(){
+  if(!confirm('Lepaskan wallet?'))return;
+  currentWallet=null;localStorage.removeItem('realWallet');
+  document.getElementById('connect-section').style.display='flex';
+  document.getElementById('dashboard-main').style.display='none';
+  document.getElementById('wallet-display-hdr').style.display='none';
+}
+
+async function loadWalletData(addr){
+  clearError();
+  try{
+    // 1. Load snapshot (SOL balance + holdings + parsed trades)
+    showToast('🔄 Mengambil data on-chain…','info');
+    const r=await fetch('/api/real/wallet/'+encodeURIComponent(addr)+'/snapshot');
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const snap=await r.json();
+    renderSnapshot(snap);
+    showToast('✓ Wallet loaded: '+fSol(snap.sol_balance)+' SOL','success');
+  }catch(e){
+    showError('Gagal memuat data wallet: '+e.message+'. Cek koneksi RPC.');
+    // Try loading from DB instead
+    loadTradesFromDb(addr);
+  }
+  // 2. Load DB stats
+  loadRealDbStats();
+}
+
+function renderSnapshot(snap){
+  // Header wallet
+  setText('hdr-sol-bal',fSol(snap.sol_balance||0)+' SOL');
+  // Stats
+  const pnl=snap.total_profit_sol||0;
+  setText('st-sol-bal',fSol(snap.sol_balance||0)+' SOL');
+  document.getElementById('st-sol-bal').style.color='var(--secondary)';
+  setText('st-sol-usd','$'+fUsd((snap.sol_balance||0)*SOL_USD));
+  setText('st-total-trades',snap.trade_count||0);
+  setText('st-buy-sell',(snap.buy_count||0)+'B / '+(snap.sell_count||0)+'S');
+  setText('st-win-rate',(snap.win_rate_pct||0).toFixed(1)+'%');
+  document.getElementById('st-win-rate').style.color=(snap.win_rate_pct||0)>=50?'var(--green)':'var(--red)';
+  setText('st-win-count',(snap.win_count||0)+' wins');
+  setText('st-tok-count',snap.token_count||0);
+  setText('st-total-pnl',(pnl>=0?'+':'')+fSol(pnl)+' SOL');
+  document.getElementById('st-total-pnl').style.color=pnl>=0?'var(--green)':'var(--red)';
+  setText('st-total-pnl-usd',(pnl>=0?'+$':'-$')+fUsd(Math.abs(snap.total_profit_usd||0)));
+  // Holdings
+  renderHoldings(snap.token_holdings||[]);
+  // Trades
+  renderTrades(snap.recent_trades||[],'rpc');
+}
+
+function renderHoldings(holdings){
+  const grid=document.getElementById('holdings-grid');
+  setText('holdings-count',holdings.length);
+  if(!holdings.length){grid.innerHTML='<div style="padding:20px;color:var(--muted);font-size:12px">Tidak ada SPL token holdings</div>';return;}
+  grid.innerHTML=holdings.map(h=>{
+    const mint=h.mint||'';const shortMint=shortAddr(mint);
+    return `<div class="holding-card">
+      <div class="holding-sym">${esc(h.symbol||shortMint)}</div>
+      <div class="holding-mint"><a href="https://solscan.io/token/${esc(mint)}" target="_blank" rel="noopener" style="color:var(--primary)">${shortMint}</a></div>
+      <div class="holding-amount">${parseFloat(h.amount||0).toLocaleString(undefined,{maximumFractionDigits:4})} tokens</div>
+      ${h.value_usd>0?`<div style="font-size:11px;color:var(--muted);margin-top:3px">≈ $${fUsd(h.value_usd)}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderTrades(trades,source){
+  setText('trades-badge',trades.length);
+  const srcEl=document.getElementById('trades-source-badge');
+  if(srcEl)srcEl.textContent=source==='db'?'📦 Cache DB':'🌐 Live RPC';
+  const tb=document.getElementById('real-trades-tbody');
+  if(!trades.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;padding:20px;color:var(--muted)">Tidak ada transaksi DEX terdeteksi</td></tr>';return;}
+  const dexC={pumpfun:'var(--primary)',raydium:'var(--secondary)',meteora:'var(--accent)'};
+  tb.innerHTML=trades.map((t,i)=>{
+    const isBuy=t.action==='BUY';const pnl=t.profit_sol||0;const pc=pnl>=0?'positive':'negative';
+    const mint=t.mint||'';const shortMint=shortAddr(mint);const sig=t.signature||'';const shortSig=shortAddr(sig);
+    const dex=t.dex||'';const dexCol=dexC[dex]||'var(--muted)';
+    const wallet=t.wallet||currentWallet||'';const shortWal=shortAddr(wallet);
+    return `<tr>
+      <td style="color:var(--muted);font-family:var(--mono)">${i+1}</td>
+      <td><span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;background:${isBuy?'rgba(20,241,149,.12)':'rgba(255,77,79,.1)'};color:${isBuy?'var(--secondary)':'var(--red)'}">${t.action||'?'}</span></td>
+      <td style="font-size:11px">${mint.length>10?`<a href="https://solscan.io/token/${esc(mint)}" target="_blank" rel="noopener" style="color:var(--primary);font-family:var(--mono)">${shortMint}</a>`:'—'}</td>
+      <td style="font-size:11px;color:${dexCol}">${dex.toUpperCase()}</td>
+      <td style="font-family:var(--mono);font-size:11px">${fSol(Math.abs(t.sol_amount||0))} SOL</td>
+      <td class="${pc}" style="font-family:var(--mono);font-size:11px">${pnl>=0?'+':''}${fSol(pnl)}</td>
+      <td class="${pc}" style="font-family:var(--mono);font-size:11px">${pnl>=0?'+$':'-$'}${fUsd(Math.abs(t.profit_usd||0))}</td>
+      <td style="font-size:10px;font-family:var(--mono)">${wallet?`<a href="https://solscan.io/account/${esc(wallet)}" target="_blank" rel="noopener" style="color:var(--muted)">${shortWal}</a>`:'—'}</td>
+      <td style="font-size:10px;color:var(--muted)">${t.time_str||t.date||'—'}</td>
+      <td style="font-size:10px">${sig?`<a href="https://solscan.io/tx/${esc(sig)}" target="_blank" rel="noopener" style="color:var(--primary);font-family:var(--mono)">${shortSig}</a>`:'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function loadTradesFromDb(addr){
+  try{
+    const r=await fetch('/api/real/wallet/'+encodeURIComponent(addr)+'/trades');
+    const d=await r.json();
+    if(d.trades&&d.trades.length){renderTrades(d.trades,d.source||'db');showToast('📦 Loaded '+d.trades.length+' trades from DB','info');}
+  }catch(e){}
+}
+
+async function loadRealDbStats(){
+  try{
+    const r=await fetch('/api/real/database_ranks?limit=30');
+    const d=await r.json();
+    setText('real-db-badge',d.total_records||0);
+    renderRealDb(d.tokens||[]);
+  }catch(e){}
+}
+
+function renderRealDb(tokens){
+  const tb=document.getElementById('real-db-tbody');
+  if(!tokens.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted)">Belum ada token di real database</td></tr>';return;}
+  tb.innerHTML=tokens.map((t,i)=>{
+    const sc=t.stage==='pre_launch'?'var(--accent)':'var(--secondary)';
+    const sl=t.stage==='pre_launch'?'Pra-Rilis':'Graduated';
+    const mint=t.mint||'';const shortMint=shortAddr(mint);
+    return `<tr>
+      <td style="color:var(--muted);font-family:var(--mono)">${i+1}</td>
+      <td style="font-weight:700">${esc(t.symbol||'—')}</td>
+      <td><span style="font-size:10px;padding:2px 7px;border-radius:9px;background:${sc}22;color:${sc}">${sl}</span></td>
+      <td style="color:var(--secondary);font-size:11px">${esc((t.dex||'?').toUpperCase())}</td>
+      <td style="font-family:var(--mono);font-size:11px">$${fPrice(t.price_usd||0)}</td>
+      <td style="font-family:var(--mono);font-size:11px">$${fMc(t.market_cap_usd||0)}</td>
+      <td style="font-family:var(--mono);color:var(--primary)">${(t.combined_score||0).toFixed(0)}</td>
+      <td style="font-size:10px">${mint.length>10?`<a href="https://solscan.io/token/${esc(mint)}" target="_blank" rel="noopener" style="color:var(--primary);font-family:var(--mono)">${shortMint}</a>`:'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function refreshWallet(){if(currentWallet)loadWalletData(currentWallet);}
+function refreshTrades(){if(currentWallet){loadTradesFromDb(currentWallet);showToast('🔄 Refreshing trades…','info');}}
+
+function showError(msg){const el=document.getElementById('error-banner');if(el){el.textContent='⚠ '+msg;el.style.display='block';}}
+function clearError(){const el=document.getElementById('error-banner');if(el)el.style.display='none';}
+
+// Restore wallet from localStorage
+window.addEventListener('DOMContentLoaded',()=>{
+  const saved=localStorage.getItem('realWallet');
+  if(saved){document.getElementById('wallet-addr-input').value=saved;connectWallet();}
+});
+// Enter key on input
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.activeElement===document.getElementById('wallet-addr-input'))connectWallet();
+});
+</script>
+</body>
+</html>

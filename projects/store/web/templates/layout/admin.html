@@ -1,0 +1,107 @@
+{{define "admin"}}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{block "title" .}}Admin Dashboard - Hanzstore{{end}}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        dark: '#0F172A',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 text-gray-800 flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col flex-shrink-0">
+        <div class="h-16 flex items-center justify-between px-6 bg-slate-950 border-b border-slate-800">
+            <a href="/admin" class="flex items-center gap-2">
+                <i class="fa-solid fa-store text-blue-500 text-lg"></i>
+                <span class="font-bold text-lg tracking-wide text-white">Hanz<span class="text-blue-500">Admin</span></span>
+            </a>
+            <span class="text-[10px] font-semibold bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded border border-blue-500/30">v1.0</span>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+            <a href="/admin" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                <i class="fa-solid fa-gauge-high w-5 text-center text-slate-400"></i>
+                Dashboard
+            </a>
+            <a href="/admin/products" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                <i class="fa-solid fa-box-archive w-5 text-center text-slate-400"></i>
+                Kelola Produk
+            </a>
+            <a href="/admin/categories" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                <i class="fa-solid fa-tags w-5 text-center text-slate-400"></i>
+                Kategori
+            </a>
+            <a href="/admin/orders" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                <i class="fa-solid fa-receipt w-5 text-center text-slate-400"></i>
+                Pesanan
+            </a>
+            <a href="/admin/reports" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                <i class="fa-solid fa-chart-line w-5 text-center text-slate-400"></i>
+                Laporan
+            </a>
+            <a href="/admin/settings" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                <i class="fa-solid fa-sliders w-5 text-center text-slate-400"></i>
+                Pengaturan
+            </a>
+
+            <div class="pt-4 mt-4 border-t border-slate-800">
+                <a href="/" target="_blank" class="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition">
+                    <i class="fa-solid fa-arrow-up-right-from-square w-5 text-center"></i>
+                    Lihat Toko Publik
+                </a>
+            </div>
+        </nav>
+        <!-- User profile in sidebar footer -->
+        <div class="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center font-bold text-xs text-white">
+                    A
+                </div>
+                <div class="truncate text-xs">
+                    <p class="font-medium text-slate-200 truncate">{{if .Admin}}{{.Admin.Email}}{{else}}admin{{end}}</p>
+                    <p class="text-slate-500 capitalize">{{if .Admin}}{{.Admin.Role}}{{else}}operator{{end}}</p>
+                </div>
+            </div>
+            <form action="/admin/logout" method="POST" class="m-0">
+                <button type="submit" title="Keluar" class="text-slate-400 hover:text-red-400 p-1.5 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <!-- Top Bar -->
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 flex-shrink-0">
+            <div class="flex items-center gap-4">
+                <h1 class="text-xl font-bold text-gray-800">{{block "header" .}}Panel Administrasi{{end}}</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    Sistem Aktif
+                </span>
+            </div>
+        </header>
+
+        <!-- Page Scrollable Body -->
+        <main class="flex-1 overflow-y-auto p-8">
+            {{template "content" .}}
+        </main>
+    </div>
+</body>
+</html>
+{{end}}

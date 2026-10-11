@@ -1,0 +1,11 @@
+pandas>=2.2
+numpy>=1.26
+scipy>=1.13
+statsmodels>=0.14
+python-dotenv>=1.0
+pytest>=8.0
+flask>=3.1  # dashboard/status_app.py -- server status build lokal
+
+# Windows-only. Butuh terminal MetaTrader 5 desktop yang berjalan dan sudah login;
+# paket ini berkomunikasi lewat IPC, bukan REST.
+MetaTrader5>=5.0.45

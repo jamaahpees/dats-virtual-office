@@ -1,0 +1,62 @@
+{{define "title"}}{{.Data.Title}} - Hanzstore{{end}}
+
+{{define "content"}}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="bg-white rounded-3xl border border-gray-200 p-8 sm:p-12 shadow-sm space-y-6">
+        <div class="border-b border-gray-100 pb-6">
+            <h1 class="text-3xl font-extrabold text-gray-900">{{.Data.Title}}</h1>
+            {{if .Data.Subtitle}}
+            <p class="text-sm text-gray-500 mt-1">{{.Data.Subtitle}}</p>
+            {{end}}
+        </div>
+
+        <div class="prose text-gray-700 text-sm leading-relaxed space-y-6">
+            {{if eq .Data.PageKey "tentang"}}
+                <p><strong>Hanzstore</strong> adalah platform digital terpadu yang menyediakan aset digital, ebook, source code, dan boilerplate aplikasi untuk para developer, kreator, dan profesional.</p>
+                <p>Kami berdedikasi untuk menyediakan produk berkualitas tinggi dengan sistem pengiriman instan otomatis dan pembayaran QRIS yang cepat dan aman.</p>
+                <h3 class="text-base font-bold text-gray-900 mt-6">Komitmen Kami</h3>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li>100% file digital asli dan teruji bebas malware.</li>
+                    <li>Sistem pengiriman token download aman langsung ke inbox email Anda.</li>
+                    <li>Dukungan pelanggan responsif untuk membantu kendala teknis Anda.</li>
+                </ul>
+            {{else if eq .Data.PageKey "kontak"}}
+                <p>Punya pertanyaan mengenai produk atau membutuhkan bantuan dengan pesanan Anda? Silakan hubungi tim kami melalui kanal resmi berikut:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
+                    <div class="p-5 rounded-2xl bg-gray-50 border border-gray-200">
+                        <i class="fa-regular fa-envelope text-blue-600 text-xl mb-2"></i>
+                        <h4 class="font-bold text-gray-900 text-sm">Email Support</h4>
+                        <p class="text-xs text-gray-500 mt-1">support@hanzserver.online</p>
+                        <p class="text-[11px] text-gray-400 mt-2">Dibalas dalam waktu maksimal 24 jam kerja.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-gray-50 border border-gray-200">
+                        <i class="fa-brands fa-whatsapp text-emerald-600 text-xl mb-2"></i>
+                        <h4 class="font-bold text-gray-900 text-sm">WhatsApp</h4>
+                        <p class="text-xs text-gray-500 mt-1">+62 812-3456-7890</p>
+                        <p class="text-[11px] text-gray-400 mt-2">Senin - Sabtu: 09:00 - 18:00 WIB</p>
+                    </div>
+                </div>
+            {{else if eq .Data.PageKey "faq"}}
+                <div class="space-y-4">
+                    <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                        <h4 class="font-bold text-gray-900 text-sm">Bagaimana cara menerima produk setelah membayar?</h4>
+                        <p class="text-xs text-gray-600 mt-1">Setelah pembayaran berhasil via GoPay QRIS, sistem otomatis memverifikasi dan mengirimkan link unduhan ke email yang Anda masukkan saat checkout. Anda juga dapat langsung mengunduh dari halaman status pesanan.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                        <h4 class="font-bold text-gray-900 text-sm">Berapa lama link download aktif?</h4>
+                        <p class="text-xs text-gray-600 mt-1">Secara default, link download berlaku selama 72 jam (3 hari) dan dapat diunduh hingga 5 kali. Jika batas terlampaui, Anda dapat menghubungi support kami untuk memperbarui link.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                        <h4 class="font-bold text-gray-900 text-sm">Metode pembayaran apa saja yang didukung?</h4>
+                        <p class="text-xs text-gray-600 mt-1">Kami menggunakan sistem QRIS dinamis yang kompatibel dengan seluruh aplikasi e-wallet (GoPay, OVO, DANA, ShopeePay, LinkAja) serta mobile banking seluruh bank di Indonesia (BCA, Mandiri, BRI, BNI, dsb.).</p>
+                    </div>
+                </div>
+            {{else if eq .Data.PageKey "kebijakan"}}
+                <h3 class="text-base font-bold text-gray-900">Kebijakan Privasi & Pengembalian</h3>
+                <p>Semua produk yang dijual merupakan produk digital yang tidak berwujud fisik. Oleh karena itu, pengembalian dana (refund) hanya berlaku jika file yang diterima terbukti rusak atau tidak dapat diakses dan tim kami tidak dapat memberikan file pengganti.</p>
+                <p>Data pribadi Anda (nama dan email) hanya digunakan untuk keperluan pengiriman produk digital dan konfirmasi transaksi. Kami tidak pernah membagikan atau menjual data Anda kepada pihak ketiga mana pun.</p>
+            {{end}}
+        </div>
+    </div>
+</div>
+{{end}}

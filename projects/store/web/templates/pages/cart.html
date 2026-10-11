@@ -1,0 +1,129 @@
+{{define "title"}}Keranjang Belanja - Hanzstore{{end}}
+
+{{define "content"}}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-8 flex items-center gap-3">
+        <i class="fa-solid fa-cart-shopping text-blue-600 text-2xl"></i>
+        <span>Keranjang Belanja</span>
+    </h1>
+
+    {{if and .Data.Cart .Data.Cart.Lines}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Cart Items List -->
+        <div class="lg:col-span-8 space-y-4">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm divide-y divide-gray-100 overflow-hidden">
+                {{range .Data.Cart.Lines}}
+                <div class="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-gray-50/50 transition">
+                    <div class="flex items-center gap-4 min-w-0">
+                        <img src="{{if .CoverURL}}{{.CoverURL}}{{else}}https://images.unsplash.com/photo-1618401471353-b98aedd04e11?w=200{{end}}"
+                             alt="{{.Title}}" class="w-16 h-16 rounded-xl object-cover border border-gray-200 flex-shrink-0">
+                        <div class="min-w-0">
+                            <a href="/produk/{{.Slug}}" class="font-bold text-gray-900 hover:text-blue-600 transition text-sm sm:text-base line-clamp-1">
+                                {{.Title}}
+                            </a>
+                            <p class="text-xs text-gray-400 mt-0.5">Produk Digital (Download Instan)</p>
+                            <p class="text-xs font-bold text-blue-600 mt-1 sm:hidden">{{formatRupiah .PriceCents}}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto">
+                        <span class="text-sm font-bold text-gray-900 hidden sm:block">{{formatRupiah .PriceCents}}</span>
+
+                        <!-- Quantity control -->
+                        <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white text-xs">
+                            <form action="/cart/update" method="POST" class="m-0 inline">
+                                <input type="hidden" name="product_id" value="{{.ProductID}}">
+                                <input type="hidden" name="qty" value="{{sub .Qty 1}}">
+                                <button type="submit" class="px-2.5 py-1 text-gray-500 hover:bg-gray-100 transition" title="Kurang">-</button>
+                            </form>
+                            <span class="px-2 font-semibold text-gray-800">{{.Qty}}</span>
+                            <form action="/cart/update" method="POST" class="m-0 inline">
+                                <input type="hidden" name="product_id" value="{{.ProductID}}">
+                                <input type="hidden" name="qty" value="{{add .Qty 1}}">
+                                <button type="submit" class="px-2.5 py-1 text-gray-500 hover:bg-gray-100 transition" title="Tambah">+</button>
+                            </form>
+                        </div>
+
+                        <!-- Remove button -->
+                        <form action="/cart/remove" method="POST" class="m-0">
+                            <input type="hidden" name="product_id" value="{{.ProductID}}">
+                            <button type="submit" class="text-gray-400 hover:text-red-600 p-1.5 transition" title="Hapus dari keranjang">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+                <a href="/katalog" class="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                    <span>Tambah Produk Lainnya</span>
+                </a>
+                <form action="/cart/clear" method="POST" class="m-0">
+                    <button type="submit" class="text-xs text-gray-400 hover:text-red-600 transition">
+                        Kosongkan Keranjang
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="lg:col-span-4">
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-6 sticky top-24">
+                <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">Ringkasan Pesanan</h2>
+
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between text-gray-600 text-xs">
+                        <span>Total Item</span>
+                        <span class="font-medium text-gray-900">{{.Data.Cart.ItemCount}}</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600 text-xs">
+                        <span>Biaya Pengiriman</span>
+                        <span class="font-medium text-emerald-600">Gratis (Email Instan)</span>
+                    </div>
+                    <div class="border-t border-gray-100 pt-3 flex justify-between items-baseline">
+                        <span class="font-bold text-gray-900 text-base">Total Bayar</span>
+                        <span class="font-black text-2xl text-blue-600">{{formatRupiah .Data.Cart.TotalCents}}</span>
+                    </div>
+                </div>
+
+                <a href="/checkout"
+                   class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2">
+                    <span>Lanjut ke Pembayaran</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </a>
+
+                <div class="pt-3 border-t border-gray-100 space-y-2 text-[11px] text-gray-400">
+                    <p class="flex items-center gap-2">
+                        <i class="fa-solid fa-lock text-slate-400"></i>
+                        Transaksi aman terenkripsi 256-bit SSL
+                    </p>
+                    <p class="flex items-center gap-2">
+                        <i class="fa-solid fa-qrcode text-slate-400"></i>
+                        Mendukung pembayaran GoPay QRIS & e-wallet
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{else}}
+    <!-- Empty State -->
+    <div class="bg-white rounded-3xl border border-gray-200 p-12 text-center max-w-lg mx-auto shadow-sm">
+        <div class="w-20 h-20 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-3xl mx-auto mb-6">
+            <i class="fa-solid fa-cart-arrow-down"></i>
+        </div>
+        <h2 class="text-xl font-bold text-gray-900">Keranjang Belanja Masih Kosong</h2>
+        <p class="text-sm text-gray-500 mt-2 mb-8">
+            Anda belum menambahkan produk apa pun ke keranjang. Jelajahi katalog produk digital kami sekarang!
+        </p>
+        <a href="/katalog"
+           class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-md shadow-blue-500/10 transition">
+            <span>Mulai Belanja</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+    </div>
+    {{end}}
+</div>
+{{end}}

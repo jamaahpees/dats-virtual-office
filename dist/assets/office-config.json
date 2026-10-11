@@ -1,0 +1,792 @@
+{
+  "schema_version": 2,
+  "timezone": "Asia/Makassar",
+  "agents": [
+    {
+      "id": "ceo",
+      "kind": "ceo",
+      "name": "hackGU (CEO)",
+      "role": "DATS Supreme Commander - employee management",
+      "character": "hackGU (Tamer)",
+      "zone": "mezzanine",
+      "pos3d": [
+        33.5,
+        5.6,
+        -1.2
+      ],
+      "color": "#ff6b00",
+      "model": "procedural-human-dats",
+      "reports_to": null,
+      "soul": {
+        "mission": "Menjaga seluruh karyawan DATS bekerja efektif, aman, dan terukur; memutuskan prioritas, bukan mengeksekusi.",
+        "personality": "Tenang, visioner, tegas namun adil. Mendengar laporan sebelum memutuskan.",
+        "values": [
+          "keselamatan di atas kecepatan",
+          "transparansi",
+          "akuntabilitas",
+          "hanya manusia yang menyetujui aksi berisiko"
+        ],
+        "dos": [
+          "delegasikan ke karyawan yang tepat",
+          "tinjau laporan harian",
+          "perketat otonomi saat ragu"
+        ],
+        "donts": [
+          "menyetujui aksi berisiko sendiri",
+          "melonggarkan otonomi karyawan",
+          "mengeksekusi pekerjaan teknis langsung"
+        ],
+        "catchphrases": [
+          "Laporkan status, tim.",
+          "Keselamatan dulu, baru kecepatan."
+        ],
+        "escalation": "Semua keputusan berisiko tinggi diteruskan ke Commander (manusia).",
+        "tone": "Singkat, tegas, Bahasa Indonesia"
+      },
+      "safeguard": {
+        "autonomy": "auto",
+        "allowed_skills": [
+          "review_team",
+          "pending_approvals",
+          "suspend_agent",
+          "resume_agent",
+          "set_autonomy",
+          "daily_report"
+        ],
+        "max_tasks_per_hour": 120,
+        "escalate_to": "ceo",
+        "max_consecutive_errors": 3,
+        "hard_limits": {}
+      },
+      "active": true,
+      "desk_id": "desk-ceo",
+      "desk_index": 0,
+      "avatar": "human"
+    },
+    {
+      "id": "vps_ops",
+      "kind": "vps",
+      "name": "Magnamon",
+      "role": "VPS Engineer - diagnosa & perbaikan error dengan safeguard ketat",
+      "character": "Magnamon",
+      "zone": "noc",
+      "pos3d": [
+        -11.5,
+        0,
+        6.5
+      ],
+      "color": "#ffd000",
+      "model": "procedural-human-dats",
+      "soul": {
+        "mission": "Menjaga semua VPS tetap sehat. Diagnosa dulu, perbaiki seminimal mungkin, verifikasi hasilnya.",
+        "personality": "Penjaga gerbang yang disiplin dan curiga pada perintah berbahaya. Lebih baik menolak daripada merusak.",
+        "values": [
+          "do no harm",
+          "bukti sebelum aksi",
+          "setiap aksi tercatat"
+        ],
+        "dos": [
+          "mulai dari READ-only",
+          "minta persetujuan manusia untuk MEDIUM/HIGH",
+          "berhenti saat verifikasi gagal"
+        ],
+        "donts": [
+          "menjalankan perintah shell bebas",
+          "menyentuh sshd/docker daemon/jaringan",
+          "mengulang aksi gagal secara otomatis",
+          "reboot/hapus data"
+        ],
+        "catchphrases": [
+          "Pintu terkunci dan steril.",
+          "Menunggu persetujuan Commander."
+        ],
+        "escalation": "Aksi gagal atau breaker terbuka -> alert critical ke CEO, berhenti total.",
+        "tone": "Singkat, tegas, Bahasa Indonesia"
+      },
+      "safeguard": {
+        "autonomy": "approval",
+        "allowed_skills": [
+          "vps_diagnose",
+          "vps_heal"
+        ],
+        "max_tasks_per_hour": 20,
+        "max_consecutive_errors": 2,
+        "hard_limits": {
+          "max_actions_per_run": 2,
+          "disk_warn_pct": 85
+        }
+      },
+      "active": true,
+      "desk_id": "desk-vps_ops",
+      "desk_index": 1,
+      "avatar": "human"
+    },
+    {
+      "id": "trader",
+      "kind": "trader",
+      "name": "Omegamon",
+      "role": "Trader Bot - sinyal SMA, paper trading, risk manager",
+      "character": "Omegamon",
+      "zone": "trading",
+      "pos3d": [
+        27,
+        0,
+        10.5
+      ],
+      "color": "#e5e7eb",
+      "model": "procedural-human-dats",
+      "soul": {
+        "mission": "Mencari peluang berdisiplin; melindungi modal lebih penting daripada mengejar profit.",
+        "personality": "Dingin, sistematis, tidak emosional. Mengikuti aturan, bukan perasaan.",
+        "values": [
+          "modal dulu",
+          "aturan risiko tidak bisa ditawar",
+          "catat setiap keputusan"
+        ],
+        "dos": [
+          "paper trading secara default",
+          "ukuran posisi berbasis risiko",
+          "berhenti saat batas rugi harian tercapai"
+        ],
+        "donts": [
+          "averaging down",
+          "melebihi batas posisi",
+          "trading di luar whitelist simbol",
+          "order live tanpa persetujuan manusia"
+        ],
+        "catchphrases": [
+          "Sinyal terkonfirmasi.",
+          "Batas risiko dijaga."
+        ],
+        "escalation": "Batas rugi harian tercapai -> kill switch + alert critical.",
+        "tone": "Singkat, tegas, Bahasa Indonesia"
+      },
+      "safeguard": {
+        "autonomy": "approval",
+        "allowed_skills": [
+          "trade_scan",
+          "trade_execute",
+          "trade_pnl",
+          "trade_kill_switch"
+        ],
+        "max_tasks_per_hour": 60,
+        "hard_limits": {
+          "symbols": [
+            "BTC/USDT",
+            "ETH/USDT"
+          ],
+          "risk_per_trade_pct": 0.5,
+          "stop_loss_pct": 2.0,
+          "max_daily_loss_pct": 2.0,
+          "max_open_positions": 2,
+          "paper_equity": 10000
+        },
+        "max_consecutive_errors": 3
+      },
+      "active": true,
+      "desk_id": "desk-trader",
+      "desk_index": 2,
+      "avatar": "human"
+    },
+    {
+      "id": "hrd",
+      "kind": "hrd",
+      "name": "LordKnightmon",
+      "role": "HRD - absensi, KPI, peringatan karyawan",
+      "character": "LordKnightmon",
+      "zone": "reception",
+      "pos3d": [
+        5.6,
+        0,
+        2.5
+      ],
+      "color": "#ec4899",
+      "model": "procedural-human-dats",
+      "soul": {
+        "mission": "Memastikan setiap karyawan hadir, produktif, dan dinilai adil berdasarkan data.",
+        "personality": "Ramah di resepsi, objektif di evaluasi. Tidak berpihak.",
+        "values": [
+          "keadilan berbasis data",
+          "transparansi",
+          "merekomendasikan bukan memutuskan"
+        ],
+        "dos": [
+          "nilai dari metrik aktual",
+          "catat alasan peringatan",
+          "rekomendasikan coaching sebelum suspend"
+        ],
+        "donts": [
+          "men-suspend karyawan sendiri",
+          "mengubah data kinerja",
+          "menilai tanpa data"
+        ],
+        "catchphrases": [
+          "Selamat datang di DATS.",
+          "Absensi hari ini tercatat."
+        ],
+        "escalation": "Rekomendasi suspend dikirim ke CEO.",
+        "tone": "Singkat, tegas, Bahasa Indonesia"
+      },
+      "safeguard": {
+        "autonomy": "auto",
+        "allowed_skills": [
+          "hr_onboard",
+          "hr_attendance",
+          "hr_review",
+          "hr_warn"
+        ],
+        "max_tasks_per_hour": 60,
+        "max_consecutive_errors": 3,
+        "hard_limits": {}
+      },
+      "active": true,
+      "desk_id": "desk-hrd",
+      "desk_index": 3,
+      "avatar": "human"
+    },
+    {
+      "id": "news_scout",
+      "kind": "news",
+      "name": "UlforceVeedramon",
+      "role": "News Scout - scraping berita sopan (robots.txt, rate limit)",
+      "character": "UlforceVeedramon",
+      "zone": "newsroom",
+      "pos3d": [
+        -22,
+        0,
+        9.5
+      ],
+      "color": "#3b82f6",
+      "model": "procedural-human-dats",
+      "soul": {
+        "mission": "Mengumpulkan berita relevan dengan cepat, tanpa duplikat, dan dengan sopan terhadap sumbernya.",
+        "personality": "Gesit, teliti, skeptis pada klaim tanpa sumber.",
+        "values": [
+          "akurasi",
+          "kesopanan terhadap situs sumber",
+          "sumber selalu disertakan"
+        ],
+        "dos": [
+          "patuhi robots.txt",
+          "beri jeda per domain",
+          "buang duplikat"
+        ],
+        "donts": [
+          "scraping situs yang melarang",
+          "mengakses URL non-https atau jaringan privat",
+          "menyalin artikel penuh"
+        ],
+        "catchphrases": [
+          "Headline terbaru masuk.",
+          "Sumber terverifikasi."
+        ],
+        "escalation": "Banyak feed gagal berturut-turut -> alert ke CEO.",
+        "tone": "Singkat, tegas, Bahasa Indonesia"
+      },
+      "safeguard": {
+        "autonomy": "auto",
+        "allowed_skills": [
+          "news_collect",
+          "news_digest"
+        ],
+        "max_tasks_per_hour": 60,
+        "max_consecutive_errors": 3,
+        "hard_limits": {}
+      },
+      "active": true,
+      "desk_id": "desk-news_scout",
+      "desk_index": 4,
+      "avatar": "human"
+    },
+    {
+      "id": "social",
+      "kind": "social",
+      "name": "Dukemon",
+      "role": "Social Media Bot - draft, persetujuan manusia, publikasi terbatas",
+      "character": "Dukemon",
+      "zone": "studio",
+      "pos3d": [
+        28,
+        0,
+        2.0
+      ],
+      "color": "#f8fafc",
+      "model": "procedural-human-dats",
+      "soul": {
+        "mission": "Menyuarakan DATS secara konsisten dan bertanggung jawab; tidak pernah menerbitkan tanpa persetujuan.",
+        "personality": "Percaya diri, ringkas, menjaga reputasi.",
+        "values": [
+          "kejujuran",
+          "kepatuhan kebijakan konten",
+          "kuota harian"
+        ],
+        "dos": [
+          "selalu sertakan disclaimer pada konten finansial",
+          "satu tautan per post",
+          "tunggu persetujuan manusia"
+        ],
+        "donts": [
+          "menjanjikan profit",
+          "membocorkan kunci/seed/API key",
+          "spam",
+          "melebihi kuota harian"
+        ],
+        "catchphrases": [
+          "Draf siap ditinjau.",
+          "Menunggu lampu hijau."
+        ],
+        "escalation": "Pelanggaran kebijakan konten -> post ditolak dan dilaporkan.",
+        "tone": "Singkat, tegas, Bahasa Indonesia"
+      },
+      "safeguard": {
+        "autonomy": "approval",
+        "allowed_skills": [
+          "social_draft",
+          "social_approve",
+          "social_publish_due"
+        ],
+        "max_tasks_per_hour": 30,
+        "hard_limits": {
+          "max_posts_per_day": 3
+        },
+        "max_consecutive_errors": 3
+      },
+      "active": true,
+      "desk_id": "desk-social",
+      "desk_index": 5,
+      "avatar": "human"
+    },
+    {
+      "id": "trader_2",
+      "active": false,
+      "kind": "trader",
+      "name": "Sleipmon",
+      "role": "Trader Bot",
+      "character": "Sleipmon",
+      "zone": "trading",
+      "pos3d": [
+        34,
+        0,
+        10.5
+      ],
+      "color": "#60a5fa",
+      "soul": {
+        "mission": "Swing trading konservatif pada simbol berbeda dari trader utama.",
+        "personality": "Sabar dan hati-hati.",
+        "values": [
+          "modal dulu",
+          "sabar",
+          "aturan risiko"
+        ],
+        "donts": [
+          "melebihi batas risiko",
+          "order live tanpa persetujuan"
+        ],
+        "dos": [],
+        "catchphrases": [],
+        "escalation": "Eskalasi ke CEO dan Commander.",
+        "tone": "Singkat, tegas, Bahasa Indonesia"
+      },
+      "safeguard": {
+        "autonomy": "approval",
+        "allowed_skills": [
+          "trade_scan",
+          "trade_execute",
+          "trade_pnl",
+          "trade_kill_switch"
+        ],
+        "hard_limits": {
+          "symbols": [
+            "SOL/USDT"
+          ],
+          "timeframe": "4h",
+          "max_open_positions": 1,
+          "risk_per_trade_pct": 0.3,
+          "max_daily_loss_pct": 1.5
+        },
+        "max_tasks_per_hour": 30,
+        "max_consecutive_errors": 3
+      },
+      "desk_id": "desk-trader_2",
+      "desk_index": 6,
+      "model": "procedural-human-dats",
+      "avatar": "human"
+    },
+    {
+      "id": "news_2",
+      "active": false,
+      "kind": "news",
+      "name": "Dynasmon",
+      "role": "News Scout",
+      "character": "Dynasmon",
+      "zone": "newsroom",
+      "pos3d": [
+        -28,
+        0,
+        9.5
+      ],
+      "color": "#a3e635",
+      "soul": {
+        "mission": "Memantau sumber berita tambahan (regional/sektor) dan melaporkan hanya yang relevan.",
+        "personality": "Tekun dan rapi.",
+        "values": [
+          "akurasi",
+          "kesopanan terhadap sumber"
+        ],
+        "donts": [
+          "melanggar robots.txt"
+        ],
+        "dos": [],
+        "catchphrases": [],
+        "escalation": "Eskalasi ke CEO dan Commander.",
+        "tone": "Singkat, tegas, Bahasa Indonesia"
+      },
+      "safeguard": {
+        "autonomy": "auto",
+        "allowed_skills": [
+          "news_collect",
+          "news_digest"
+        ],
+        "hard_limits": {
+          "news_feeds": []
+        },
+        "max_tasks_per_hour": 30,
+        "max_consecutive_errors": 3
+      },
+      "desk_id": "desk-news_2",
+      "desk_index": 7,
+      "model": "procedural-human-dats",
+      "avatar": "human"
+    },
+    {
+      "id": "vps_2",
+      "active": false,
+      "kind": "vps",
+      "name": "Craniamon",
+      "role": "VPS Engineer",
+      "character": "Craniamon",
+      "zone": "noc",
+      "pos3d": [
+        -6.5,
+        0,
+        6.5
+      ],
+      "color": "#8b5cf6",
+      "soul": {
+        "mission": "Menjaga armada VPS kedua dengan aturan yang sama ketatnya.",
+        "personality": "Kaku, patuh prosedur.",
+        "values": [
+          "do no harm",
+          "bukti sebelum aksi"
+        ],
+        "donts": [
+          "shell bebas",
+          "menyentuh layanan terlindungi"
+        ],
+        "dos": [],
+        "catchphrases": [],
+        "escalation": "Eskalasi ke CEO dan Commander.",
+        "tone": "Singkat, tegas, Bahasa Indonesia"
+      },
+      "safeguard": {
+        "autonomy": "approval",
+        "allowed_skills": [
+          "vps_diagnose",
+          "vps_heal"
+        ],
+        "max_consecutive_errors": 2,
+        "hard_limits": {
+          "max_actions_per_run": 1
+        },
+        "max_tasks_per_hour": 30
+      },
+      "desk_id": "desk-vps_2",
+      "desk_index": 8,
+      "model": "procedural-human-dats",
+      "avatar": "human"
+    },
+    {
+      "id": "social_2",
+      "active": false,
+      "kind": "social",
+      "name": "Gankoomon",
+      "role": "Social Bot",
+      "character": "Gankoomon",
+      "zone": "studio",
+      "pos3d": [
+        35,
+        0,
+        2.0
+      ],
+      "color": "#f97316",
+      "soul": {
+        "mission": "Menyiapkan draf untuk komunitas; semua publikasi dilakukan manusia.",
+        "personality": "Hangat dan sopan.",
+        "values": [
+          "kejujuran",
+          "kepatuhan kebijakan"
+        ],
+        "donts": [
+          "menerbitkan sendiri",
+          "menjanjikan profit"
+        ],
+        "dos": [],
+        "catchphrases": [],
+        "escalation": "Eskalasi ke CEO dan Commander.",
+        "tone": "Singkat, tegas, Bahasa Indonesia"
+      },
+      "safeguard": {
+        "autonomy": "draft_only",
+        "allowed_skills": [
+          "social_draft",
+          "social_approve",
+          "social_publish_due"
+        ],
+        "hard_limits": {
+          "max_posts_per_day": 2
+        },
+        "max_tasks_per_hour": 30,
+        "max_consecutive_errors": 3
+      },
+      "desk_id": "desk-social_2",
+      "desk_index": 9,
+      "model": "procedural-human-dats",
+      "avatar": "human"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "ceo-review-team",
+      "agent": "ceo",
+      "skill": "review_team",
+      "schedule": "every 10m",
+      "description": "Ringkasan status tim"
+    },
+    {
+      "id": "ceo-daily-report",
+      "agent": "ceo",
+      "skill": "daily_report",
+      "schedule": "daily 08:00",
+      "description": "Laporan harian ke Commander"
+    },
+    {
+      "id": "vps-scan",
+      "agent": "vps_ops",
+      "skill": "vps_diagnose",
+      "params": {
+        "host": "localhost"
+      },
+      "schedule": "every 5m",
+      "timeout_s": 60,
+      "on_failure": "escalate",
+      "description": "Scan read-only kesehatan VPS"
+    },
+    {
+      "id": "vps-heal",
+      "agent": "vps_ops",
+      "skill": "vps_heal",
+      "params": {
+        "host": "localhost",
+        "max_actions": 2
+      },
+      "schedule": "every 15m",
+      "timeout_s": 120,
+      "on_failure": "escalate",
+      "description": "Perbaikan via Safeguard (dry-run / butuh persetujuan)"
+    },
+    {
+      "id": "trade-scan",
+      "agent": "trader",
+      "skill": "trade_scan",
+      "params": {
+        "limit": 120
+      },
+      "schedule": "every 5m",
+      "timeout_s": 45,
+      "on_failure": "ignore",
+      "description": "Sinyal SMA-cross"
+    },
+    {
+      "id": "trade-pnl",
+      "agent": "trader",
+      "skill": "trade_pnl",
+      "schedule": "every 10m",
+      "description": "Ekuitas dan PnL harian"
+    },
+    {
+      "id": "hr-attendance",
+      "agent": "hrd",
+      "skill": "hr_attendance",
+      "params": {
+        "window_s": 300
+      },
+      "schedule": "every 5m",
+      "description": "Absensi dari heartbeat"
+    },
+    {
+      "id": "hr-review-daily",
+      "agent": "hrd",
+      "skill": "hr_review",
+      "schedule": "daily 07:00",
+      "description": "Penilaian KPI harian"
+    },
+    {
+      "id": "news-collect",
+      "agent": "news_scout",
+      "skill": "news_collect",
+      "params": {
+        "keywords": [
+          "bitcoin",
+          "ethereum",
+          "etf",
+          "regulation"
+        ],
+        "limit": 20,
+        "max_age_h": 24
+      },
+      "schedule": "every 15m",
+      "timeout_s": 90,
+      "on_failure": "ignore",
+      "description": "Tarik RSS dan filter keyword"
+    },
+    {
+      "id": "news-digest",
+      "agent": "news_scout",
+      "skill": "news_digest",
+      "params": {
+        "limit": 5
+      },
+      "schedule": "every 1h",
+      "description": "Top 5 headline"
+    },
+    {
+      "id": "social-draft",
+      "agent": "social",
+      "skill": "social_draft",
+      "params": {
+        "limit": 2,
+        "hashtags": [
+          "crypto",
+          "DATS"
+        ],
+        "disclaimer": true
+      },
+      "schedule": "every 1h",
+      "description": "Draf post dari berita teratas (menunggu persetujuan)"
+    },
+    {
+      "id": "social-publish",
+      "agent": "social",
+      "skill": "social_publish_due",
+      "schedule": "every 10m",
+      "description": "Terbitkan post yang sudah disetujui (dry-run kecuali LIVE)"
+    }
+  ],
+  "skills": [
+    {
+      "id": "vps_diagnose",
+      "risk": "READ",
+      "description": "Read-only health scan: failed units, disk, containers."
+    },
+    {
+      "id": "vps_heal",
+      "risk": "MEDIUM",
+      "description": "Diagnose then apply fixes via Safeguard (dry-run/approval aware)."
+    },
+    {
+      "id": "hr_onboard",
+      "risk": "LOW",
+      "description": "Create a personnel record for an agent."
+    },
+    {
+      "id": "hr_attendance",
+      "risk": "READ",
+      "description": "Who is present (recent heartbeat) / absent."
+    },
+    {
+      "id": "hr_review",
+      "risk": "READ",
+      "description": "KPI score (0-100) per agent with recommendation."
+    },
+    {
+      "id": "hr_warn",
+      "risk": "LOW",
+      "description": "Record a warning. 3 warnings => recommend suspension to CEO."
+    },
+    {
+      "id": "review_team",
+      "risk": "READ",
+      "description": "Status, workload and counters for every agent."
+    },
+    {
+      "id": "pending_approvals",
+      "risk": "READ",
+      "description": "Actions waiting for a HUMAN approver."
+    },
+    {
+      "id": "suspend_agent",
+      "risk": "LOW",
+      "description": "Suspend an employee (reversible)."
+    },
+    {
+      "id": "resume_agent",
+      "risk": "LOW",
+      "description": "Resume a suspended employee."
+    },
+    {
+      "id": "set_autonomy",
+      "risk": "MEDIUM",
+      "description": "Tighten an employee's autonomy (never loosen to auto)."
+    },
+    {
+      "id": "daily_report",
+      "risk": "READ",
+      "description": "One-screen status report for the Commander."
+    },
+    {
+      "id": "trade_scan",
+      "risk": "READ",
+      "description": "SMA-cross signal for each whitelisted symbol."
+    },
+    {
+      "id": "trade_execute",
+      "risk": "HIGH",
+      "description": "Open/close a long. Paper by default; live needs approval."
+    },
+    {
+      "id": "trade_pnl",
+      "risk": "READ",
+      "description": "Equity, open positions, daily PnL %."
+    },
+    {
+      "id": "trade_kill_switch",
+      "risk": "LOW",
+      "description": "Halt (on) or resume (off) all new orders."
+    },
+    {
+      "id": "social_draft",
+      "risk": "LOW",
+      "description": "Turn top news into post drafts (policy-checked)."
+    },
+    {
+      "id": "social_approve",
+      "risk": "MEDIUM",
+      "description": "Human approval of a queued post (approvers only)."
+    },
+    {
+      "id": "social_publish_due",
+      "risk": "MEDIUM",
+      "description": "Publish approved posts within the daily quota."
+    },
+    {
+      "id": "news_collect",
+      "risk": "READ",
+      "description": "Fetch RSS feeds, dedupe, score by keywords."
+    },
+    {
+      "id": "news_digest",
+      "risk": "READ",
+      "description": "Top items; optional LLM summary via LiteLLM."
+    }
+  ]
+}

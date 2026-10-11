@@ -1,0 +1,97 @@
+{{define "base"}}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{block "title" .}}Hanzstore - Toko Produk Digital{{end}}</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        dark: '#0F172A',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shadow-blue-500/30">H</span>
+                <span class="text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Hanzstore</span>
+            </a>
+            <nav class="flex items-center gap-6">
+                <a href="/" class="text-sm font-semibold hover:text-blue-600 transition">Beranda</a>
+                <a href="/katalog" class="text-sm font-semibold hover:text-blue-600 transition">Katalog</a>
+                <a href="/cart" class="relative text-gray-700 hover:text-blue-600 transition p-1.5" title="Keranjang Belanja">
+                    <i class="fa-solid fa-cart-shopping text-lg"></i>
+                    <span class="absolute -top-1 -right-1 bg-blue-600 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                        {{if .CartCount}}{{.CartCount}}{{else}}0{{end}}
+                    </span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {{template "content" .}}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 text-sm">
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">H</span>
+                        <span class="font-bold text-gray-900">Hanzstore</span>
+                    </div>
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        Toko produk digital terpercaya. Menyediakan ebook, boilerplate, dan aset siap pakai dengan download instan.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-900 text-xs uppercase tracking-wider mb-3">Menu</h4>
+                    <ul class="space-y-2 text-xs text-gray-600">
+                        <li><a href="/" class="hover:text-blue-600 transition">Beranda</a></li>
+                        <li><a href="/katalog" class="hover:text-blue-600 transition">Semua Produk</a></li>
+                        <li><a href="/cart" class="hover:text-blue-600 transition">Keranjang Belanja</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-900 text-xs uppercase tracking-wider mb-3">Informasi</h4>
+                    <ul class="space-y-2 text-xs text-gray-600">
+                        <li><a href="/tentang" class="hover:text-blue-600 transition">Tentang Kami</a></li>
+                        <li><a href="/faq" class="hover:text-blue-600 transition">Pertanyaan Umum (FAQ)</a></li>
+                        <li><a href="/kontak" class="hover:text-blue-600 transition">Hubungi Kami</a></li>
+                        <li><a href="/kebijakan" class="hover:text-blue-600 transition">Kebijakan Privasi</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-gray-900 text-xs uppercase tracking-wider mb-3">Administrasi</h4>
+                    <ul class="space-y-2 text-xs text-gray-600">
+                        <li><a href="/admin" class="hover:text-blue-600 transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-lock text-[10px]"></i>
+                            <span>Login Admin</span>
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-100 pt-6 text-center text-xs text-gray-400">
+                <p>&copy; 2026 Hanzstore. Ditenagai oleh Go + Echo + Cloudflare Tunnel.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
+{{end}}

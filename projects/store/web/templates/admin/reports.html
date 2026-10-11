@@ -1,0 +1,100 @@
+{{define "title"}}Laporan Penjualan - Admin store.adnanpay.com{{end}}
+
+{{define "content"}}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-gray-900">Laporan & Analitik</h1>
+            <p class="text-xs text-gray-500 mt-0.5">Ringkasan performa finansial dan pesanan toko</p>
+        </div>
+
+        <a href="/admin/reports/export"
+           class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-sm inline-flex items-center gap-2">
+            <i class="fa-solid fa-file-csv"></i>
+            <span>Export Data CSV</span>
+        </a>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Total Omset Bulan Ini</span>
+            <p class="text-2xl font-black text-gray-900">{{formatRupiah .Data.Stats.MonthRevenueCents}}</p>
+            <p class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+                Termasuk semua pesanan selesai
+            </p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Jumlah Transaksi</span>
+            <p class="text-2xl font-black text-gray-900">{{.Data.Stats.MonthOrders}} Pesanan</p>
+            <p class="text-[11px] text-gray-400">Bulan berjalan</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Katalog Produk Aktif</span>
+            <p class="text-2xl font-black text-gray-900">{{.Data.Stats.ActiveProducts}} Produk</p>
+            <p class="text-[11px] text-gray-400">Tersedia di storefront</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Pesanan Pending</span>
+            <p class="text-2xl font-black text-amber-600">{{.Data.Stats.PendingOrders}} Menunggu</p>
+            <p class="text-[11px] text-gray-400">Menunggu pembayaran QRIS</p>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-blue-600"></i>
+                <span>Transaksi Terkini</span>
+            </h2>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-gray-600">
+                <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-400 font-bold uppercase text-[10px]">
+                    <tr>
+                        <th class="px-6 py-3.5">Kode</th>
+                        <th class="px-6 py-3.5">Pelanggan</th>
+                        <th class="px-6 py-3.5">Nominal</th>
+                        <th class="px-6 py-3.5">Status</th>
+                        <th class="px-6 py-3.5">Waktu</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {{range .Data.Recent}}
+                    <tr class="hover:bg-gray-50/50 transition">
+                        <td class="px-6 py-3 font-mono font-bold text-blue-600">
+                            <a href="/admin/orders/{{.Code}}">{{.Code}}</a>
+                        </td>
+                        <td class="px-6 py-3">
+                            <span class="font-bold text-gray-900 block">{{.CustomerName}}</span>
+                            <span class="text-gray-400 text-[11px]">{{.CustomerEmail}}</span>
+                        </td>
+                        <td class="px-6 py-3 font-black text-gray-900 text-sm">
+                            {{formatRupiah .TotalCents}}
+                        </td>
+                        <td class="px-6 py-3">
+                            <span class="px-2 py-0.5 rounded-full font-bold text-[10px] {{if eq .Status "completed"}}bg-emerald-50 text-emerald-700 border border-emerald-200{{else if eq .Status "paid"}}bg-blue-50 text-blue-700 border border-blue-200{{else}}bg-gray-50 text-gray-600{{end}}">
+                                {{.Status}}
+                            </span>
+                        </td>
+                        <td class="px-6 py-3 text-gray-400 text-[11px]">
+                            {{.CreatedAt.Format "02 Jan 2006 15:04"}}
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="5" class="px-6 py-8 text-center text-gray-400">Belum ada riwayat transaksi.</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{end}}

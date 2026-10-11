@@ -1,0 +1,14 @@
+# PresKalV - Release Signing Configuration
+# ──────────────────────────────────────────
+# Salin file ini menjadi key.properties dan isi nilainya.
+# File key.properties TIDAK BOLEH di-commit ke git!
+#
+# Cara generate keystore:
+#   keytool -genkey -v -keystore preskalv-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias preskalv
+#
+# Simpan file .jks di lokasi aman (misal: android/app/preskalv-release.jks)
+
+storePassword=GANTI_DENGAN_PASSWORD_STORE
+keyPassword=GANTI_DENGAN_PASSWORD_KEY
+keyAlias=preskalv
+storeFile=app/preskalv-release.jks

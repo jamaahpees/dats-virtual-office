@@ -1,0 +1,31 @@
+node_modules
+dist
+coverage
+.vite
+.env
+
+# Build & tooling artifacts
+build/
+.dart_tool/
+.flutter-plugins-dependencies
+.idea/
+.cocoindex_code/
+.playwright-mcp/
+*.log
+NUL
+
+# Large binaries
+aplikasi_android_versi_sebelumnya/
+*.apks
+*.aab
+*.apk
+
+# SIGNING KEYS & CERTS — JANGAN PERNAH COMMIT
+cert/
+
+# Session/tool state (boleh dibiarkan kalau mau; .omo docs tetap dilacak)
+.omo/run-continuation/
+.omo/boulder.json
+
+# Archive (embedded repo, not part of project)
+dev_archive/

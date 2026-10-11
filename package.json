@@ -1,0 +1,24 @@
+{
+  "name": "dats-office-v4",
+  "version": "4.0.0",
+  "private": true,
+  "dependencies": {
+    "three": "0.128.0"
+  },
+  "description": "DATS virtual office with CEO coordination and Soul Core simulation",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.cjs",
+    "start": "node scripts/dev-server.cjs",
+    "check": "node scripts/check.cjs",
+    "test": "node scripts/check.cjs && node scripts/test.cjs",
+    "test:core": "node tests/office-core.test.cjs && node tests/ceo-coordinator.test.cjs",
+    "test:scene": "node tests/exterior-office.test.cjs && node tests/render-quality.test.cjs",
+    "test:ui": "node tests/command-ui.test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "30.1.2"
+  }
+}
