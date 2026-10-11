@@ -23,9 +23,10 @@
       "production_snapshot_date": "2026-10-11",
       "agent_role": "planned fleet NOC/CVE specialist",
       "agent_status": "planned; source snapshot only",
+      "access_role": "central safeguarded access broker for all VPS",
       "documented_app_url": null,
       "connection_method": "local Paramiko worker via documented Tailscale config",
-      "credential_source": "D:\\coding\\vps_manajemen\\data_vps_detail (external to repo)",
+      "credential_source": "Tencent NOC production runtime/backend (not copied); local VPS docs remain external",
       "url_status": "NOC production source snapshot copied read-only; endpoint and runtime inventory remain unverified"
     },
     {
@@ -44,6 +45,7 @@
       "agent_role": "planned PresKal application specialist",
       "agent_status": "planned; source snapshot only",
       "infrastructure_monitor": "vps",
+      "infrastructure_access_via": "vps",
       "documented_app_url": "https://preskal.hanzserver.online",
       "tailscale_url": "http://100.76.198.36:22999",
       "url_status": "Production source snapshot copied read-only; documented app URLs still require live verification"
