@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:
 const root=path.resolve(__dirname,'..');
 const common=['dist/app.js','dist/office-core.js','scripts/dev-server.cjs','scripts/check.cjs','scripts/test.cjs','tests/office-core.test.cjs','tests/ceo-coordinator.test.cjs','tests/exterior-office.test.cjs','tests/render-quality.test.cjs','tests/command-ui.test.cjs'];
 const modules=['dist/viewer.js','dist/assets/base.js','dist/assets/office.js','dist/assets/statues.js','dist/assets/quality.js'];
-common.push('dist/noc.js','dist/router.js','dist/orchestration.js','scripts/office-orchestrator.cjs','scripts/office-planner.cjs','scripts/hermes-workers.cjs','scripts/development-fixer.cjs','scripts/noc-relay.cjs','scripts/hermes-ceo.cjs','scripts/router-advisor.cjs','tests/noc-relay.test.cjs','tests/noc-ui.test.cjs','tests/router-advisor.test.cjs');
+common.push('dist/noc.js','dist/router.js','dist/orchestration.js','scripts/office-orchestrator.cjs','scripts/office-planner.cjs','scripts/hermes-workers.cjs','scripts/development-fixer.cjs','scripts/auth-gate.cjs','scripts/github-pr.cjs','scripts/noc-relay.cjs','scripts/hermes-ceo.cjs','scripts/router-advisor.cjs','tests/noc-relay.test.cjs','tests/noc-ui.test.cjs','tests/router-advisor.test.cjs');
 for(const file of [...common,...modules]){
  const result=spawnSync(process.execPath,modules.includes(file)?['--input-type=module','--check']:['--check',file],{cwd:root,encoding:'utf8',input:modules.includes(file)?fs.readFileSync(path.join(root,file),'utf8'):undefined});
  if(result.status!==0){console.error('FAIL '+file+'\n'+(result.stderr||result.error?.message||''));process.exit(1);}

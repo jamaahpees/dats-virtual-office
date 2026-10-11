@@ -1,0 +1,27 @@
+[Unit]
+Description=DATS Command Center (CEO orchestration, NOC relay, VPS observer)
+Documentation=https://github.com/jamaahpees/dats-command-center
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/dats-command-center
+EnvironmentFile=-/opt/dats-command-center/.env.local
+Environment=NODE_ENV=production
+Environment=DATS_PORT=12801
+ExecStart=/usr/local/bin/node scripts/dev-server.cjs --port 12801
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=false
+ReadWritePaths=/opt/dats-command-center/logs
+RestrictSUIDSGID=true
+LockPersonality=true
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
