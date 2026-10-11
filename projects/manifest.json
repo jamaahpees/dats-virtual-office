@@ -17,10 +17,16 @@
     {
       "id": "vps",
       "source": "projects/vps",
+      "production_source": "projects/vps/noc-production",
+      "production_host": "Tencent Cloud Ubuntu",
+      "production_remote_path": "/home/ubuntu/noc-rust",
+      "production_snapshot_date": "2026-10-11",
+      "agent_role": "planned fleet NOC/CVE specialist",
+      "agent_status": "planned; source snapshot only",
       "documented_app_url": null,
       "connection_method": "local Paramiko worker via documented Tailscale config",
       "credential_source": "D:\\coding\\vps_manajemen\\data_vps_detail (external to repo)",
-      "url_status": "VPS dashboard source not present locally; documentation contains live credentials and is intentionally excluded"
+      "url_status": "NOC production source snapshot copied read-only; endpoint and runtime inventory remain unverified"
     },
     {
       "id": "store",
@@ -35,9 +41,20 @@
       "production_host": "CT104 LXC via Proxmox",
       "production_remote_path": "/opt/preskal/web",
       "production_snapshot_date": "2026-10-11",
+      "agent_role": "planned PresKal application specialist",
+      "agent_status": "planned; source snapshot only",
+      "infrastructure_monitor": "vps",
       "documented_app_url": "https://preskal.hanzserver.online",
       "tailscale_url": "http://100.76.198.36:22999",
       "url_status": "Production source snapshot copied read-only; documented app URLs still require live verification"
+    },
+    {
+      "id": "truenas",
+      "source": "projects/truenas",
+      "agent_role": "planned TrueNAS storage specialist",
+      "agent_status": "planned; mapping only",
+      "credential_source": "D:\\coding\\vps_manajemen\\data_vps_detail (external to repo)",
+      "url_status": "Documentation mapped; no source copy or runtime connection performed"
     }
   ]
 }

@@ -2,10 +2,10 @@
 
 Peta akses VPS dan dokumentasi operasional berasal dari `D:\coding\vps_manajemen\data_vps_detail`. Folder itu memuat konfigurasi dan kredensial SSH/API dalam teks biasa, sehingga file asli, key, backup, log, dan skrip task tidak disalin ke repo.
 
-Snapshot lokal di proyek lain tetap dipisahkan dari source production. Untuk PresKal web, source acuan sudah disalin read-only dari CT104 (`/opt/preskal/web`) ke `projects/preskal/production-web/`. Source aplikasi NOC/CVE belum ditemukan di workspace lokal dan belum disalin dari production.
+NOC yang memantau seluruh VPS berjalan di Tencent. Source production Rust aktif disalin secara read-only dari `/home/ubuntu/noc-rust/` ke `noc-production/`; snapshot lokal hanya menjadi pembanding. NOC adalah agent spesialis infrastruktur di bawah CEO, bukan parent untuk agent aplikasi.
 
-Dokumentasi menginventarisasi 14 node yang digunakan sebagai jaringan NOC/SOC serta arsitektur dashboard lokal Next.js/Express/Socket.IO dengan modul SSH. Status dan inventory perlu direvalidasi saat runtime; dokumen mencatat sebagian data sebagai historis. Source aplikasi NOC sendiri belum ditemukan di workspace lokal.
+Dokumentasi eksternal menginventarisasi node dan kredensial, serta sebagian isinya sudah kedaluwarsa. Pemeriksaan live read-only menemukan proses `noc-rust` aktif di Tencent; source di production menjadi acuan. Database, inventory host, credentials, konfigurasi environment, dan data runtime tidak disimpan dalam repo.
 
 NOC dan CVE direncanakan sebagai preset pada satu agen VPS. Jalur koneksi worker menggunakan Python Paramiko dari mesin lokal dan dokumentasi Tailscale. Aplikasi hanya boleh membaca konfigurasi akses dari lokasi asal di luar repository. Repo tidak berisi kredensial atau daftar host.
 
-Pemeriksaan live yang dilakukan terbatas pada koneksi SSH ke Proxmox dan pembacaan source PresKal CT104. Tidak ada pemindaian host, perubahan konfigurasi, restart service, atau deployment.
+Pemeriksaan live terbatas pada SSH ke Proxmox untuk membaca status source CT101/CT104 dan menyalin source PresKal CT104, serta SSH Tailscale Tencent untuk membaca source NOC aktif. CT101 saat ini memperlihatkan container `9router` dan `10router`; PresKal web ada di CT104 (`preskal-web`, HTTP 200 lokal). Tidak ada pemindaian fleet, pengambilan inventory/runtime data, perubahan konfigurasi, restart service, atau deployment. Jika angka 101 merujuk ID node NOC, bukan Proxmox VMID 101, pemetaan ID tersebut masih perlu dicocokkan.

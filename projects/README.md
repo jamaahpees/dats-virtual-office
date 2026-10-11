@@ -8,9 +8,10 @@ Folder `preskal/production-web/` adalah snapshot read-only dari VPS production. 
 |---|---|---|
 | `forex/` | `D:\coding\BOT_TRADING` | Snapshot workspace; `.env`, database, build, data pasar, dan log dikecualikan. `reports/trial_log.csv` dipertahankan sebagai bukti riset. Snapshot production belum diambil. |
 | `crypto/` | `D:\coding\BOT_CYRPTO` | Snapshot workspace dan konfigurasi contoh; API key, wallet key, database, dan data operasional dikecualikan. Snapshot production belum diambil. |
-| `vps/` | `D:\coding\vps_manajemen\data_vps_detail` | Folder akses memuat dokumen, skrip diagnostik, kredensial, key, backup, dan hasil pemeriksaan. Hanya ringkasan dokumentasi yang disalin; akses dan secret tetap di luar repo. |
+| `vps/` | `D:\coding\vps_manajemen\data_vps_detail` | Dokumentasi akses disimpan di luar repo; source production NOC Tencent disalin ke `vps/noc-production/`. Inventory VPS, database, kredensial, key, backup, dan log dikecualikan. |
 | `store/` | `D:\coding\store.hanzserver.online` | Snapshot workspace source Go dan tes; binary, database, upload, dan konfigurasi rahasia dikecualikan. Snapshot production belum diambil. |
 | `preskal/production-web/` | CT104, `/opt/preskal/web` | Snapshot source production disalin read-only melalui Proxmox pada 2026-10-11. Kredensial, environment, dependencies, build, data, backup, dan log dikecualikan. Lihat `SOURCE-PROVENANCE.md`. |
 | `preskal/` | `D:\coding\aplikasi absensi pegawai bws kv\aplikasiabsensi` | Snapshot workspace lokal terpisah; credential, sertifikat, build, cache, data, sesi, dan workflow operasional dikecualikan. Gunakan `production-web/` sebagai acuan source web yang live. |
+| `truenas/` | Dokumentasi TrueNAS di luar repo | Scope agent direncanakan sebagai spesialis storage; belum ada source atau akses runtime yang disalin. |
 
 Perubahan di monorepo tidak otomatis disinkronkan ke workspace sumber atau VPS. Semua pembaruan production perlu ditinjau dan diuji sebelum deployment terpisah.
