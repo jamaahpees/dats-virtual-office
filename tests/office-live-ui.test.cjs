@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {JSDOM,VirtualConsole}=require('jsdom');
+const {createOfficeServer}=require('../scripts/dev-server.cjs');
+const directory=fs.mkdtempSync(path.join(os.tmpdir(),'dats-office-live-ui-')),calls={plans:[],workers:[]};
+let finishWorker,dom;
+const app=createOfficeServer({officeOptions:{directory,planner:async input=>{calls.plans.push(input);return {reply:'Usulan cek PresKal; belum ada hasil.',model:'fake-oracle',steps:[{skill:'application_health',params:{target:'preskal'},depends:[]}]};},worker:async input=>{calls.workers.push(input);return new Promise(resolve=>{finishWorker=()=>resolve({status:'completed',summary:'Pemeriksaan fixture PresKal selesai.',evidence:['http','service','errors','dependencies'].map(type=>({type,verified:true,sourceTaskId:input.id,detail:'fixture only'}))});});},oracle:async()=>{throw Error('Oracle escalation is unexpected in success fixture');}},routerInvoke:async()=>{throw Error('Main CEO must use office API, not old router');}});
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(predicate,label){for(let i=0;i<150;i++){if(await predicate())return;await delay(20);}throw Error('Timed out: '+label+'; '+(dom?.window.document.querySelector('#ceo-thread')?.textContent||'')+'; '+(dom?.window.document.querySelector('#orchestration-status')?.textContent||''));}
+async function load(origin){
+ const console=new VirtualConsole();
+ const loaded=await JSDOM.fromURL(origin,{resources:'usable',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:console,beforeParse(w){w.AbortController=AbortController;w.AbortSignal=AbortSignal;w.scrollTo=()=>{};w.fetch=(url,options={})=>fetch(new URL(url,origin),{...options,headers:{...options.headers,...(options.method&&options.method!=='GET'?{origin}:{})}});w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};}});
+ await until(()=>loaded.window.document.querySelectorAll('.quick-agent').length===10,'main app ready');return loaded;
+}
+(async()=>{try{
+ await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+app.server.address().port;
+ dom=await load(origin);let w=dom.window,d=w.document;
+ d.querySelector('.ceo-launcher').click();d.querySelector('#ceo-message').value='preskal aman?';d.querySelector('#ceo-form').dispatchEvent(new w.Event('submit',{cancelable:true}));
+ await until(()=>d.querySelector('#orchestration-plan button'),'backend proposal');await until(()=>!d.querySelector('#ceo-form').hasAttribute('aria-busy'),'main CEO reply');
+ assert.equal(calls.plans.length,1);assert.equal(calls.workers.length,0);assert(d.querySelector('#ceo-thread').textContent.includes('Usulan cek PresKal'));assert.equal(w.eval('core.s.tasks.length'),0);assert.equal(w.eval('core.s.requests.length'),0);assert.equal(app.office.runtime.snapshot().tasks.length,0);assert.equal(d.querySelectorAll('#orchestration-plan button').length,1,'Fresh proposal must not duplicate persisted proposal');
+ const planId=app.office.runtime.snapshot().plans[0].id;dom.window.close();dom=null;
+ dom=await load(origin);w=dom.window;d=w.document;d.querySelector('.ceo-launcher').click();d.querySelector('#orchestration-open').click();await until(()=>d.querySelector('#orchestration-plan button'),'persisted proposal after reload');
+ assert.equal(d.querySelector('#orchestration-plan .orchestration-card').dataset.planId,planId);assert.equal(calls.plans.length,1,'Reloaded proposals need no extra Oracle prompt');assert.equal(calls.workers.length,0,'Reload never confirms a pending proposal');
+ const confirm=d.querySelector('#orchestration-plan button');confirm.click();confirm.click();await until(()=>calls.workers.length===1,'confirmed worker start');assert.equal(app.office.runtime.snapshot().tasks.length,1);assert.equal(w.eval('core.s.tasks.length'),0,'Real worker task never becomes simulated scene work');
+ finishWorker();await until(()=>app.office.runtime.snapshot().tasks[0].status==='completed','worker outcome');await w.OfficeOrchestration.refresh();const task=app.office.runtime.snapshot().tasks[0];assert.equal(task.planId,planId);
+ const report=w.eval('core.s.chats.ceo.find(m=>m.source==="hermes-report")');assert.equal(report.liveTaskId,task.id);assert.equal(report.reportKey,'live:'+task.id+':completed');assert(d.querySelector('#ceo-thread').textContent.includes('Pemeriksaan fixture PresKal selesai.'));assert(d.querySelector('#ceo-thread [data-open-hermes]'));assert.equal(w.eval('core.s.tasks.length'),0);assert.equal(w.eval('core.s.artifacts.length'),0);
+ await w.OfficeOrchestration.refresh();assert.equal(w.eval('core.s.chats.ceo.filter(m=>m.source==="hermes-report").length'),1,'Repeated polling cannot duplicate CEO reports');assert(d.querySelector('#orchestration-tasks').textContent.includes(task.id));assert(d.querySelector('#orchestration-tasks').textContent.includes('fixture only'));assert.equal(d.querySelector('#orchestration-plan button'),null);
+ d.querySelector('#orchestration-close').click();d.querySelector('#ceo-thread [data-open-hermes]').click();await until(()=>d.querySelector('#orchestration-dialog').open,'report evidence link');assert(d.querySelector('#orchestration-tasks').textContent.includes(task.id));
+ console.log('PASS integrated CEO UI + HTTP office API: natural-language request, no simulated jobs, explicit confirmation, persisted proposal review after reload, single worker execution, source-bound evidence reports and report deduplication; fake adapters only.');
+}finally{dom?.window.close();await app.office.close();await app.relay.close();if(app.server.listening)await new Promise(resolve=>{app.server.close(resolve);app.server.closeAllConnections();});assert(path.basename(directory).startsWith('dats-office-live-ui-'));fs.rmSync(directory,{recursive:true,force:true});}})().catch(error=>{console.error(error);process.exitCode=1;});

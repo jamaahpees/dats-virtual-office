@@ -3,7 +3,8 @@
   "version": "4.0.0",
   "private": true,
   "dependencies": {
-    "three": "0.128.0"
+    "three": "0.128.0",
+    "ws": "8.22.0"
   },
   "description": "DATS virtual office with CEO coordination and Soul Core simulation",
   "engines": {

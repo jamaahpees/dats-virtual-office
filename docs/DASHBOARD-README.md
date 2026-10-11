@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Buka http://127.0.0.1:5173. Tidak ada build step. Edit HTML/CSS/JavaScript pada dist/, lalu refresh browser.
+Buka http://127.0.0.1:12801. Tidak ada build step. Edit HTML/CSS/JavaScript pada dist/, lalu refresh browser.
 
 ```bash
 npm test

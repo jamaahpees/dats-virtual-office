@@ -1,0 +1,149 @@
+{
+  "status": "prepared_for_commander_review_not_applied",
+  "target": "9router on CT101, existing four empty combos only",
+  "global_strategy_before": "round-robin",
+  "kind_unchanged": true,
+  "other_combos_unchanged": true,
+  "settings_merge_only_four_combo_strategies": true,
+  "total_entries": 43,
+  "combos": {
+    "dashboard-low": {
+      "id": "e8618cbd-0157-4f07-90da-f88957fdd666",
+      "expected_updated_at": "2026-10-11T04:07:58.947Z",
+      "expected_models": [],
+      "models": [
+        "ag/gemini-3.8-flash-low",
+        "free/clinepass-glm-5.3-flash",
+        "cx/gpt-6-luna",
+        "cc/claude-haiku-4-5-20251001",
+        "ollama/nemotron-3-nano:30b",
+        "ollama/glm-4.7-flash"
+      ],
+      "fallback_strategy": "fallback",
+      "effort_target_for_caller": "low",
+      "verified_basic": [
+        "ag/gemini-3.8-flash-low",
+        "free/clinepass-glm-5.3-flash",
+        "cx/gpt-6-luna"
+      ],
+      "documentation_reserve": [
+        "cc/claude-haiku-4-5-20251001",
+        "ollama/nemotron-3-nano:30b",
+        "ollama/glm-4.7-flash"
+      ]
+    },
+    "dashboard-medium": {
+      "id": "feba6fca-acdf-44c8-b9cc-5dcd17e9121c",
+      "expected_updated_at": "2026-10-11T04:08:21.392Z",
+      "expected_models": [],
+      "models": [
+        "cx/gpt-6.1-sol",
+        "ag/gemini-3.8-flash-medium",
+        "free/10router-deepseek-v4-flash",
+        "gemini/gemini-3.8-flash",
+        "free/clinepass-glm-5.3-flash",
+        "ollama/gpt-oss:120b",
+        "cc/claude-sonnet-5",
+        "free/clinepass/cline-pass/qwen3.7-plus",
+        "free/clinepass/cline-pass/mimo-v2.5",
+        "sh/elf/solar-pro4",
+        "muse/muse-bridge-glimmer-30b"
+      ],
+      "fallback_strategy": "fallback",
+      "effort_target_for_caller": "medium",
+      "verified_basic": [
+        "cx/gpt-6.1-sol",
+        "ag/gemini-3.8-flash-medium",
+        "free/10router-deepseek-v4-flash",
+        "gemini/gemini-3.8-flash",
+        "free/clinepass-glm-5.3-flash",
+        "ollama/gpt-oss:120b"
+      ],
+      "documentation_reserve": [
+        "cc/claude-sonnet-5",
+        "free/clinepass/cline-pass/qwen3.7-plus",
+        "free/clinepass/cline-pass/mimo-v2.5",
+        "sh/elf/solar-pro4",
+        "muse/muse-bridge-glimmer-30b"
+      ]
+    },
+    "dashboard-high": {
+      "id": "fa0721f8-2867-4d12-8a5d-04b2aa6a12c8",
+      "expected_updated_at": "2026-10-11T04:08:31.377Z",
+      "expected_models": [],
+      "models": [
+        "cx/gpt-6.1-sol",
+        "cx/gpt-6-astra",
+        "ag/gemini-3.8-flash-high",
+        "free/clinepass-glm-5.3-flash",
+        "free/10router-deepseek-v4.1-flash",
+        "atr/Atria-Dawn-Preview",
+        "cc/claude-opus-5",
+        "glm/glm-5.3",
+        "nvidia/moonshotai/kimi-k2.6",
+        "ollama/minimax-m3",
+        "free/clinepass/cline-pass/qwen3.7-max",
+        "free/clinepass/cline-pass/mimo-v2.5-pro",
+        "sh/elf/solar-pro4",
+        "muse/muse-bridge-spark-1.3",
+        "gcli/grok-4.7"
+      ],
+      "fallback_strategy": "fallback",
+      "effort_target_for_caller": "high",
+      "verified_basic": [
+        "cx/gpt-6.1-sol",
+        "cx/gpt-6-astra",
+        "ag/gemini-3.8-flash-high",
+        "free/clinepass-glm-5.3-flash",
+        "free/10router-deepseek-v4.1-flash",
+        "atr/Atria-Dawn-Preview"
+      ],
+      "documentation_reserve": [
+        "cc/claude-opus-5",
+        "glm/glm-5.3",
+        "nvidia/moonshotai/kimi-k2.6",
+        "ollama/minimax-m3",
+        "free/clinepass/cline-pass/qwen3.7-max",
+        "free/clinepass/cline-pass/mimo-v2.5-pro",
+        "sh/elf/solar-pro4",
+        "muse/muse-bridge-spark-1.3",
+        "gcli/grok-4.7"
+      ]
+    },
+    "dashboard-ceo-oracle": {
+      "id": "5bb3b66e-918a-4613-b1c8-6cfa00f64608",
+      "expected_updated_at": "2026-10-11T04:07:47.385Z",
+      "expected_models": [],
+      "models": [
+        "cx/gpt-6-astra",
+        "cx/gpt-6.1-sol",
+        "cc/claude-fable-5-1",
+        "glm/glm-5.3",
+        "gcli/grok-4.7",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/deepseek-ai/deepseek-v4-pro",
+        "nvidia/moonshotai/kimi-k2.6",
+        "muse/muse-bridge-spark-1.3",
+        "free/clinepass/cline-pass/mimo-v2.5-pro",
+        "atr/Atria-Dawn-Preview"
+      ],
+      "fallback_strategy": "fallback",
+      "effort_target_for_caller": "high",
+      "verified_basic": [
+        "cx/gpt-6-astra",
+        "cx/gpt-6.1-sol"
+      ],
+      "documentation_reserve": [
+        "cc/claude-fable-5-1",
+        "glm/glm-5.3",
+        "gcli/grok-4.7",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/deepseek-ai/deepseek-v4-pro",
+        "nvidia/moonshotai/kimi-k2.6",
+        "muse/muse-bridge-spark-1.3",
+        "free/clinepass/cline-pass/mimo-v2.5-pro",
+        "atr/Atria-Dawn-Preview"
+      ]
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "ceo",
+      "division": "coordination",
+      "combo": "dashboard-ceo-oracle",
+      "role": "CEO Oracle: koordinasi, analisis hambatan, delegasi sesuai scope; Commander pemilik approval."
+    },
+    {
+      "id": "preskal",
+      "division": "production",
+      "combo": "dashboard-medium",
+      "role": "Spesialis aplikasi absensi PresKal CT104; pemeriksaan operasional berdasarkan bukti."
+    },
+    {
+      "id": "forex",
+      "division": "production",
+      "combo": "dashboard-medium",
+      "role": "Spesialis bot Forex; tidak membuat transaksi atau mengganti strategi live."
+    },
+    {
+      "id": "crypto",
+      "division": "production",
+      "combo": "dashboard-medium",
+      "role": "Spesialis bot Crypto; tidak membuat transaksi atau mengganti strategi live."
+    },
+    {
+      "id": "store",
+      "division": "production",
+      "combo": "dashboard-medium",
+      "role": "Spesialis toko online; kesehatan aplikasi dan dependensi."
+    },
+    {
+      "id": "noc",
+      "division": "production",
+      "combo": "dashboard-medium",
+      "role": "Broker infrastruktur VPS; analisis inventory terverifikasi, tanpa shell bebas."
+    },
+    {
+      "id": "cve",
+      "division": "production",
+      "combo": "dashboard-high",
+      "role": "Analisis kerentanan berdasarkan inventory dan advisori yang diberikan; tanpa exploit atau scan bebas."
+    },
+    {
+      "id": "router",
+      "division": "production",
+      "combo": "dashboard-medium",
+      "role": "Spesialis layanan 9router dan 10router CT101; tidak mengubah credential atau routing tanpa approval."
+    },
+    {
+      "id": "truenas",
+      "division": "production",
+      "combo": "dashboard-medium",
+      "role": "Spesialis storage TrueNAS; analisis kesehatan, kapasitas, disk dan backup berdasarkan bukti."
+    },
+    {
+      "id": "fixer-preskal",
+      "division": "development",
+      "combo": "dashboard-high",
+      "role": "Fixer repo PresKal; tanpa akses atau credential production."
+    },
+    {
+      "id": "fixer-forex",
+      "division": "development",
+      "combo": "dashboard-high",
+      "role": "Fixer repo Forex; tanpa akses atau credential production."
+    },
+    {
+      "id": "fixer-crypto",
+      "division": "development",
+      "combo": "dashboard-high",
+      "role": "Fixer repo Crypto; tanpa akses atau credential production."
+    },
+    {
+      "id": "fixer-store",
+      "division": "development",
+      "combo": "dashboard-high",
+      "role": "Fixer repo toko online; tanpa akses atau credential production."
+    },
+    {
+      "id": "fixer-vps",
+      "division": "development",
+      "combo": "dashboard-high",
+      "role": "Fixer repo NOC VPS; tanpa akses atau credential production."
+    },
+    {
+      "id": "release",
+      "division": "release",
+      "combo": "dashboard-high",
+      "role": "Perencana release; deployment memerlukan persetujuan Commander, tidak dieksekusi oleh adapter ini."
+    }
+  ],
+  "healthTargets": {
+    "preskal": {
+      "url": "https://preskal.hanzserver.online/",
+      "agent": "preskal",
+      "scope": "public HTTP availability only; service/log/dependency access requires NOC broker",
+      "observes": true
+    },
+    "store": {
+      "url": "https://store.hanzserver.online/",
+      "agent": "store",
+      "scope": "public HTTP availability only; checkout/order not exercised",
+      "observes": false
+    },
+    "router": {
+      "agent": "router",
+      "url": "https://ct101-router9.tail5b81a0.ts.net/",
+      "observes": true
+    },
+    "truenas": {
+      "agent": "truenas",
+      "url": "https://cloud.hanzserver.web.id/",
+      "observes": true
+    }
+  }
+}

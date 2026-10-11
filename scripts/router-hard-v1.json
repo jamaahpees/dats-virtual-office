@@ -1,0 +1,76 @@
+{
+  "prompt": "Return only a JSON object q1 through q8. No reasoning explanation and no tools. Answer these independent synthetic tasks exactly.\nq1: Two identical workers, nonpreemptive jobs A..G with durations [5,4,6,3,7,2,4]. Prerequisites: A none; B none; C A; D A and B; E B; F C and D; G E and F. Both workers available at time0. Minimum makespan? Integer.\nq2: 0/1 knapsack capacity31. Item indices1..12. Weights [4, 7, 2, 9, 5, 11, 3, 8, 6, 10, 1, 12], values [9, 15, 6, 20, 12, 24, 8, 17, 14, 22, 3, 27]. Maximize value, break ties by minimum weight, then lexicographically smallest ascending index array. Return [maximumValue,totalWeight,indices].\nq3: Undirected graph vertices1..12, edges [(1, 5), (1, 9), (1, 10), (2, 3), (2, 10), (3, 4), (3, 8), (4, 5), (4, 9), (5, 6), (5, 8), (6, 9), (7, 9), (7, 11), (8, 11), (11, 12)]. Find minimum vertex cover. Tie break lexicographically smallest ascending array of vertices. Return [count,vertices].\nq4: Booleans A..H, exactly four true. Constraints: A implies B; exactly one of C,D; E equals (A XOR F); G implies NOT B; H equals (C AND F); (D OR G) implies E; exactly one of B,H; sum of indices of true variables (A=1 through H=8) equals 22. Return sorted true letters.\nq5: Directed edges (from,to,weight): (A,B,5),(A,C,2),(B,D,2),(C,B,1),(C,E,6),(D,E,-3),(E,F,2),(D,F,5),(C,G,10),(F,H,3),(G,H,1),(E,G,1). Shortest A to H? Return [distance,pathLetters].\nq6: Python: def f(x,acc=[]): acc.append(x); return acc. Then a=f(2); b=f(3); c=list(a); a.append(4). Return JSON equivalent of [a,b,c,a is b].\nq7: Smallest positive integer x with x%11=7, x%13=8, x%17=12? Integer.\nq8: Two independent worker processes share a durable task database. Both may execute one approved task. To ensure only one can claim its planned status before any awaited audit, select: process_local_lock, read_then_write, compare_and_swap. Return string.",
+  "expected": {
+    "q1": 19,
+    "q2": [
+      74,
+      31,
+      [
+        1,
+        3,
+        5,
+        7,
+        9,
+        10,
+        11
+      ]
+    ],
+    "q3": [
+      5,
+      [
+        3,
+        5,
+        9,
+        10,
+        11
+      ]
+    ],
+    "q4": [
+      "C",
+      "E",
+      "F",
+      "H"
+    ],
+    "q5": [
+      4,
+      [
+        "A",
+        "C",
+        "B",
+        "D",
+        "E",
+        "G",
+        "H"
+      ]
+    ],
+    "q6": [
+      [
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        3
+      ],
+      true
+    ],
+    "q7": 216,
+    "q8": "compare_and_swap"
+  },
+  "weights": {
+    "q1": 15,
+    "q2": 15,
+    "q3": 15,
+    "q4": 15,
+    "q5": 10,
+    "q6": 10,
+    "q7": 10,
+    "q8": 10
+  }
+}

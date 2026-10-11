@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "notes": "Non-secret read-only observation specs. Credentials/host-key pins stay outside the repo, referenced by env var name only.",
+  "targets": {
+    "preskal": {
+      "agent": "preskal",
+      "url": "https://preskal.hanzserver.online/",
+      "transport": "ssh",
+      "hostEnv": "DATS_VPS_PRESKAL_HOST",
+      "hostDefault": "100.74.78.52",
+      "user": "root",
+      "authEnv": "DATS_VPS_PRESKAL_KEY",
+      "hostKeyEnv": "DATS_VPS_PRESKAL_HOSTKEY",
+      "checks": [
+        {"kind": "service", "runner": "systemctl", "unit": "nginx"},
+        {"kind": "service", "runner": "systemctl", "unit": "pm2-root"},
+        {"kind": "errors", "runner": "journalctl", "unit": "nginx", "lines": 200},
+        {"kind": "dependencies", "runner": "tcp", "host": "127.0.0.1", "port": 22999},
+        {"kind": "dependencies", "runner": "tcp", "host": "127.0.0.1", "port": 22}
+      ]
+    },
+    "router": {
+      "agent": "router",
+      "url": "https://ct101-router9.tail5b81a0.ts.net/",
+      "transport": "ssh",
+      "hostEnv": "DATS_VPS_ROUTER_HOST",
+      "hostDefault": "100.112.195.84",
+      "user": "root",
+      "authEnv": "DATS_VPS_ROUTER_KEY",
+      "hostKeyEnv": "DATS_VPS_ROUTER_HOSTKEY",
+      "checks": [
+        {"kind": "service", "runner": "docker", "container": "9router"},
+        {"kind": "service", "runner": "docker", "container": "10router"},
+        {"kind": "errors", "runner": "docker-logs", "container": "9router", "lines": 200},
+        {"kind": "dependencies", "runner": "tcp", "host": "127.0.0.1", "port": 20128}
+      ]
+    },
+    "truenas": {
+      "agent": "truenas",
+      "url": "https://cloud.hanzserver.web.id/",
+      "transport": "ssh",
+      "hostEnv": "DATS_VPS_TRUENAS_HOST",
+      "hostDefault": "100.64.84.58",
+      "user": "root",
+      "authEnv": "DATS_VPS_TRUENAS_KEY",
+      "hostKeyEnv": "DATS_VPS_TRUENAS_HOSTKEY",
+      "checks": [
+        {"kind": "service", "runner": "zfs", "dataset": "tank"},
+        {"kind": "service", "runner": "systemctl", "unit": "nextcloud"},
+        {"kind": "errors", "runner": "journalctl", "unit": "nextcloud", "lines": 200},
+        {"kind": "dependencies", "runner": "tcp", "host": "127.0.0.1", "port": 30027}
+      ]
+    }
+  }
+}

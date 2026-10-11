@@ -106,10 +106,61 @@ class OfficeCore{
 
  // The CEO routes supported requests to existing skill schemas. This is a deterministic coordinator.
  ceoSay(text,detail={}){(this.s.chats.ceo??=[]).push({role:'assistant',text,at:this.now(),...clone(detail)});}
+ ceoOracleRequest(text){
+  text=String(text||'').trim().slice(0,2000);if(!text)throw Error('Tulis permintaan untuk CEO.');
+  if(text.startsWith('/')){this.chat('ceo',text);return null;}
+  const message={id:this.id('chat'),role:'user',text,at:this.now()};(this.s.chats.ceo??=[]).push(message);this.emit();return message;
+ }
+ syncLiveOffice(snapshot){
+  if(!snapshot||!Array.isArray(snapshot.tasks)||!Array.isArray(snapshot.agents))throw Error('Snapshot worker tidak valid.');
+  this.liveOffice=clone(snapshot);
+  for(const task of snapshot.tasks){
+   if(!['completed','awaiting_commander','cancelled'].includes(task.status))continue;
+   const reportKey='live:'+task.id+':'+task.status;
+   if((this.s.chats.ceo||[]).some(m=>m.reportKey===reportKey))continue;
+   this.ceoSay('Agent '+task.target+' · '+task.status+': '+String(task.summary||'Tinjau bukti tugas di Pekerjaan Hermes.').slice(0,8000),{source:'hermes-report',reportKey,liveTaskId:task.id});
+  }
+  this.emit();
+ }
+ ceoOraclePlan(plan,model,replyTo){
+  const record=x=>x&&typeof x==='object'&&!Array.isArray(x),chats=this.s.chats.ceo||[],source=chats.find(m=>m.id===replyTo&&m.role==='user');
+  if(!source)throw Error('Pesan sumber CEO tidak ditemukan.');
+  const existing=chats.find(m=>m.replyTo===replyTo&&m.source==='router');if(existing)return existing.requestId?this.request(existing.requestId):null;
+  if(!record(plan)||typeof plan.reply!=='string'||!plan.reply.trim()||plan.reply.length>4000||!Array.isArray(plan.steps)||plan.steps.length>6)throw Error('Rencana Oracle tidak valid.');
+  const allowed=['review_team','pending_approvals','daily_report','vps_diagnose','trade_scan','trade_pnl','hr_attendance','hr_review','news_collect','news_digest','social_draft'];
+  const targets={preskal:'PresKal',forex:'Forex',crypto:'Crypto',store:'Store',router:'Router',truenas:'TrueNAS'};
+  const steps=plan.steps.map((s,i)=>{
+   if(!record(s)||Object.keys(s).some(k=>!['skill','params','depends'].includes(k))||!record(s.params))throw Error('Schema skill Oracle tidak valid.');
+   const depends=s.depends??[];if(!Array.isArray(depends)||depends.some(d=>!Number.isInteger(d)||d<0||d>=i)||new Set(depends).size!==depends.length)throw Error('Urutan delegasi tidak valid.');
+   if(s.skill==='application_health'){
+    if(Object.keys(s.params).join(',')!=='target'||!Object.hasOwn(targets,s.params.target))throw Error('Target atau parameter skill aplikasi tidak valid.');
+    this.check('ceo','review_team',{});return {kind:'external',agent:'ceo',target:s.params.target,skill:s.skill,title:'Periksa kondisi aplikasi '+targets[s.params.target],params:clone(s.params),depends:clone(depends)};
+   }
+   if(!allowed.includes(s.skill))throw Error('skill di luar kewenangan Oracle.');
+   const eligible=this.config.agents.filter(p=>p.safeguard.allowed_skills.includes(s.skill)&&this.s.agents[p.id].active&&!this.s.agents[p.id].suspended);
+   eligible.sort((a,b)=>this.s.tasks.filter(t=>t.agent===a.id&&['queued','running','review'].includes(t.status)).length-this.s.tasks.filter(t=>t.agent===b.id&&['queued','running','review'].includes(t.status)).length);
+   if(!eligible.length)throw Error('Belum ada staf aktif dengan skill '+s.skill+'.');
+   const agent=eligible[0].id;return {kind:'task',agent,skill:s.skill,title:LABELS[s.skill],params:this.check(agent,s.skill,s.params),depends:clone(depends)};
+  });
+  let request=null;if(steps.length){request={id:this.id('request'),text:source.text,status:'planned',steps,taskIds:[],meetingId:null,createdAt:this.now(),updatedAt:this.now(),source:'router',replyTo,model:String(model||'').slice(0,160)};this.s.requests.unshift(request);}
+  this.ceoSay(plan.reply.trim(),{source:'router',model:String(model||'').slice(0,160),replyTo,...(request?{requestId:request.id,plan:true}:{})});
+  this.event(request?'ceo.plan':'ceo.advisory','ceo',plan.reply,{replyTo,requestId:request?.id||null});this.emit();return request;
+ }
+ ceoModelReply(text,model,replyTo=''){
+  text=String(text||'').trim().slice(0,12000);model=String(model||'').trim().slice(0,160);if(!text)throw Error('CEO model mengembalikan jawaban kosong.');
+  const chats=this.s.chats.ceo??=[];
+  if(replyTo&&!chats.some(m=>m.id===replyTo&&m.role==='user'))throw Error('Pesan sumber CEO tidak ditemukan.');
+  const existing=replyTo&&chats.find(m=>m.replyTo===replyTo&&m.source==='router');if(existing)return existing;
+  const message={role:'assistant',text,model,source:'router',replyTo,at:this.now()};chats.push(message);this.event('ceo.advisory','ceo',text,{model,replyTo});this.emit();return message;
+ }
+ ceoModelFailure(message,replyTo=''){
+  const text='Jawaban CEO Oracle gagal: '+String(message||'Koneksi model tidak tersedia.').slice(0,500)+' Tidak ada tugas baru yang dijalankan. Kirim ulang pesan untuk mencoba lagi.';
+  this.ceoSay(text,{source:'router-error',replyTo});this.event('ceo.advisory_failed','ceo',text,{replyTo});this.emit();
+ }
  ceoRequest(text){
   text=String(text||'').trim().slice(0,2000);if(!text)throw Error('Tulis permintaan untuk CEO.');
   if(text.startsWith('/')){this.chat('ceo',text);return null;}
-  (this.s.chats.ceo??=[]).push({role:'user',text,at:this.now()});
+  (this.s.chats.ceo??=[]).push({id:this.id('chat'),role:'user',text,at:this.now()});
   const lower=text.toLowerCase(),steps=[];
   const pick=skill=>{const eligible=this.config.agents.filter(p=>p.safeguard.allowed_skills.includes(skill)&&this.s.agents[p.id].active&&!this.s.agents[p.id].suspended);eligible.sort((a,b)=>this.s.tasks.filter(t=>t.agent===a.id&&['queued','running','review'].includes(t.status)).length-this.s.tasks.filter(t=>t.agent===b.id&&['queued','running','review'].includes(t.status)).length);if(!eligible.length)throw Error('Belum ada staf aktif dengan skill '+LABELS[skill]+'.');return eligible[0].id;};
   const add=(skill,depends=[])=>{if(steps.some(s=>s.skill===skill))return steps.findIndex(s=>s.skill===skill);const agent=pick(skill);steps.push({kind:'task',agent,skill,title:LABELS[skill],params:this.check(agent,skill,{}),depends});return steps.length-1;};
@@ -137,14 +188,19 @@ class OfficeCore{
  delegate(id){
   const r=this.request(id);if(r.status!=='planned')throw Error('Rencana ini sudah diproses.');
   this.check('ceo','review_team',{});if(this.s.requests.filter(x=>x.delegatedAt&&this.now()-x.delegatedAt<3600000).length>=this.profile('ceo').safeguard.max_tasks_per_hour)throw Error('Batas delegasi CEO per jam tercapai.');
-  r.steps.forEach((s,i)=>{if(s.kind==='task'){this.check(s.agent,s.skill,s.params);if(s.depends.some(d=>!Number.isInteger(d)||d<0||d>=i))throw Error('Urutan delegasi tidak valid.');}else if(s.kind!=='meeting')throw Error('Jenis delegasi tidak valid.');});
+  r.steps.forEach((s,i)=>{if(s.kind==='task'){this.check(s.agent,s.skill,s.params);if(s.depends.some(d=>!Number.isInteger(d)||d<0||d>=i))throw Error('Urutan delegasi tidak valid.');}else if(s.kind==='external'){if(s.skill!=='application_health'||!['preskal','forex','crypto','store','router','truenas'].includes(s.target)||s.agent!=='ceo'||Object.keys(s.params).join(',')!=='target'||s.params.target!==s.target||!Array.isArray(s.depends)||s.depends.some(d=>!Number.isInteger(d)||d<0||d>=i))throw Error('Delegasi aplikasi tidak valid.');}else if(s.kind!=='meeting')throw Error('Jenis delegasi tidak valid.');});
   const before=clone(this.s),listeners=this.listeners;this.listeners=[];
   try{
    for(const s of r.steps){if(s.kind==='meeting'){r.meetingId=this.meeting(s.title,s.participants).id;continue;}
+    if(s.kind==='external'){
+     const error='Worker agent '+s.target+' belum terhubung. Pemeriksaan belum dijalankan; kondisi aplikasi belum terverifikasi.';
+     const t={id:this.id('task'),agent:'ceo',target:s.target,external:true,skill:s.skill,params:clone(s.params),title:s.title,notes:'Delegasi Oracle: '+r.text,priority:5,status:'blocked',error,origin:{kind:'ceo',ref:r.id},dependencies:s.depends.map(i=>r.taskIds[i]),createdAt:this.now(),updatedAt:this.now(),runId:null,approvalId:null,outputId:null};
+     this.s.tasks.unshift(t);r.taskIds.push(t.id);this.ceoSay(error,{taskId:t.id,requestId:r.id});this.event('task.worker_unavailable','ceo',error,{taskId:t.id,target:s.target});continue;
+    }
     const t=this.createTask({agent:s.agent,skill:s.skill,params:s.params,title:s.title,notes:'Delegasi CEO: '+r.text,origin:{kind:'ceo',ref:r.id},dependencies:s.depends.map(i=>r.taskIds[i])},true);r.taskIds.push(t.id);
     (this.s.chats[s.agent]??=[]).push({role:'assistant',text:'Delegasi CEO diterima: '+s.title+'. '+(t.status==='review'?'Menunggu persetujuan Commander.':'Saya kerjakan sesuai Soul Core, lalu laporkan hasilnya.'),at:this.now(),taskId:t.id});
    }
-   r.status='active';r.delegatedAt=this.now();r.updatedAt=this.now();this.ceoSay(r.meetingId?'Briefing dijadwalkan. Saya akan memimpin di gathering center.':'Delegasi dikirim ke tim. Saya pantau hasil, hambatan, dan laporan mereka di sini.',{requestId:r.id});this.event('ceo.delegated','ceo',r.text,{requestId:r.id,taskIds:r.taskIds,meetingId:r.meetingId});
+   r.status=r.taskIds.some(id=>this.task(id).status==='blocked')?'attention':'active';r.delegatedAt=this.now();r.updatedAt=this.now();this.ceoSay(r.meetingId?'Briefing dijadwalkan. Saya akan memimpin di gathering center.':r.status==='attention'?'Delegasi tercatat, tetapi ada worker yang belum tersedia. Tinjau hambatan tugas.':'Delegasi dikirim ke tim. Saya pantau hasil, hambatan, dan laporan mereka di sini.',{requestId:r.id});this.event('ceo.delegated','ceo',r.text,{requestId:r.id,taskIds:r.taskIds,meetingId:r.meetingId});
   }catch(e){this.s=before;throw e;}finally{this.listeners=listeners;}
   this.emit();return this.request(id);
  }

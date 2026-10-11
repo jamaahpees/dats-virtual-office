@@ -1,5 +1,7 @@
 # Melanjutkan DATS Office di Codex
 
+Status orkestrasi terbaru: baca [HERMES-ORCHESTRATION.md](HERMES-ORCHESTRATION.md). Chat CEO sudah memakai Oracle nyata melalui backend lokal, 15 profil Hermes CT105, antrean tiga worker, checkpoint/recovery, dan eskalasi. Demo/scene kantor existing tetap simulasi; akses NOC lengkap, deployment, SSO dan draft PR otomatis belum aktif. Bagian fitur simulasi di bawah menjelaskan paket dasar sebelum integrasi ini.
+
 ## Membuka proyek
 
 Ekstrak ZIP dan buka folder dats-office-v4 sebagai workspace. Pastikan package.json, AGENTS.md dan dist/ berada pada root folder.
@@ -11,10 +13,10 @@ npm ci
 npm run dev
 ```
 
-Buka http://127.0.0.1:5173. Gunakan HTTP: file:// tidak cocok untuk fetch konfigurasi dan ES module. Jika port dipakai:
+Buka http://127.0.0.1:12801. Gunakan HTTP: file:// tidak cocok untuk fetch konfigurasi dan ES module. Jika port dipakai:
 
 ```bash
-npm run dev -- --port 5174
+npm run dev -- --port 12802
 ```
 
 Server lokal tidak memakai bundler/hot reload. Refresh browser setelah mengedit. Three.js/OrbitControls ada di dist/assets/vendor/, sehingga aplikasi tidak perlu CDN atau API key. Dependency npm dipakai pengujian.
