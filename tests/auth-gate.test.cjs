@@ -2,7 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const http=require('node:http');
-const {createAuthGate,hashPassword,verifyPassword,COOKIE}=require('../scripts/auth-gate.cjs');
+const {createAuthGate,hashPassword,verifyPassword,generateTotpSecret,totpCode,verifyTotp,otpauthUri,base32Encode,COOKIE}=require('../scripts/auth-gate.cjs');
 
 // undici fetch ignores a Host override, so these tests drive raw http requests.
 function request(port,path,{method='GET',headers={},body}={}){
@@ -26,6 +26,77 @@ test('scrypt hash and verification reject bad inputs and handle correct password
  assert.equal(verifyPassword('salah',hash),false);
  assert.equal(verifyPassword('kunci-rahasia-commander','bukan-hash'),false);
  assert.throws(()=>hashPassword('pendek'),/8-512/);
+});
+
+test('TOTP matches RFC 6238 SHA-1 vectors for 6 digits',()=>{
+ const secret=base32Encode(Buffer.from('12345678901234567890','ascii'));
+ const vectors=[[59,'287082'],[1111111109,'081804'],[1111111111,'050471'],[1234567890,'005924'],[2000000000,'279037']];
+ for(const [seconds,expected] of vectors)assert.equal(totpCode(secret,seconds*1000),expected);
+});
+
+test('TOTP verification enforces 6 digits, drift window and single use',()=>{
+ const secret=generateTotpSecret();
+ const now=1700000000000;
+ const code=totpCode(secret,now);
+ assert.equal(verifyTotp(secret,code,{at:now}).ok,true);
+ assert.equal(verifyTotp(secret,'12345',{at:now}).ok,false);
+ assert.equal(verifyTotp(secret,'abcdef',{at:now}).ok,false);
+ assert.equal(verifyTotp(secret,code,{at:now,lastCounter:Math.floor(now/30000)}).ok,false,'kode yang sama tidak boleh dipakai ulang');
+ const prior=totpCode(secret,now-30000);
+ assert.equal(verifyTotp(secret,prior,{at:now}).ok,true,'satu langkah drift diterima');
+ const stale=totpCode(secret,now-120000);
+ assert.equal(verifyTotp(secret,stale,{at:now}).ok,false,'drift berlebih ditolak');
+ assert.match(otpauthUri(secret),/^otpauth:\/\/totp\/DATS:commander\?secret=[A-Z2-7]+&issuer=DATS/);
+});
+
+test('login requires a valid unused TOTP code when configured',async t=>{
+ const secret=generateTotpSecret();
+ const hash=hashPassword('commander-pass-123');
+ let now=1700000000000;
+ const auth=createAuthGate({user:'commander',passwordHash:hash,totpSecret:secret,clock:()=>now});
+ const server=http.createServer(async(req,res)=>{if(await auth.handle(req,res))return;res.writeHead(200);res.end('ok');});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r));});
+ const port=server.address().port;
+
+ const session=await request(port,'/api/auth/session');
+ assert.equal(JSON.parse(session.text).totpEnabled,true);
+
+ let r=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'commander-pass-123'})});
+ assert.equal(r.status,400,'TOTP wajib disertakan');
+
+ r=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'commander-pass-123',totp:'000000'})});
+ assert.equal(r.status,401,'kode salah ditolak');
+
+ r=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'salah',totp:totpCode(secret,now)})});
+ assert.equal(r.status,401,'password salah ditolak sebelum TOTP');
+
+ const good=totpCode(secret,now);
+ r=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'commander-pass-123',totp:good})});
+ assert.equal(r.status,200);
+ assert.ok(r.headers['set-cookie'][0].includes(COOKIE+'='));
+
+ // Reuse of the same counter is refused even with the correct password.
+ r=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'commander-pass-123',totp:good})});
+ assert.equal(r.status,401,'kode TOTP tidak boleh dipakai dua kali');
+
+ // The next time step is accepted.
+ now+=30000;
+ r=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'commander-pass-123',totp:totpCode(secret,now)})});
+ assert.equal(r.status,200);
+});
+
+test('login without TOTP still works when no secret is configured',async t=>{
+ const hash=hashPassword('commander-pass-123');
+ const auth=createAuthGate({user:'commander',passwordHash:hash});
+ const server=http.createServer(async(req,res)=>{if(await auth.handle(req,res))return;res.writeHead(200);res.end('ok');});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r));});
+ const port=server.address().port;
+ const session=await request(port,'/api/auth/session');
+ assert.equal(JSON.parse(session.text).totpEnabled,false);
+ const r=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'commander-pass-123'})});
+ assert.equal(r.status,200);
 });
 
 test('auth gate: public host requires login; unauthenticated public api gets 401, html gets login page',async t=>{

@@ -36,13 +36,73 @@ function safeEqual(a,b){
  return crypto.timingSafeEqual(left,right);
 }
 
+const BASE32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const STEP_MS=30000;
+
+function base32Encode(buffer){
+ let bits=0,value=0,output='';
+ for(const byte of buffer){
+  value=(value<<8)|byte;bits+=8;
+  while(bits>=5){output+=BASE32[(value>>>(bits-5))&31];bits-=5;}
+ }
+ if(bits>0)output+=BASE32[(value<<(5-bits))&31];
+ return output;
+}
+
+function base32Decode(text){
+ const clean=String(text||'').toUpperCase().replace(/[^A-Z2-7]/g,'');
+ if(!clean)return Buffer.alloc(0);
+ let bits=0,value=0;const out=[];
+ for(const char of clean){
+  const index=BASE32.indexOf(char);
+  if(index<0)return Buffer.alloc(0);
+  value=(value<<5)|index;bits+=5;
+  if(bits>=8){out.push((value>>>(bits-8))&0xff);bits-=8;}
+ }
+ return Buffer.from(out);
+}
+
+function generateTotpSecret(bytes=20){
+ return base32Encode(crypto.randomBytes(bytes));
+}
+
+function totpCode(secret,at=Date.now(),digits=6){
+ const key=base32Decode(secret);
+ if(!key.length)return '';
+ const counter=Math.floor(at/STEP_MS);
+ const message=Buffer.alloc(8);
+ message.writeBigUInt64BE(BigInt(counter));
+ const digest=crypto.createHmac('sha1',key).update(message).digest();
+ const offset=digest[digest.length-1]&0x0f;
+ const binary=((digest[offset]&0x7f)<<24)|((digest[offset+1]&0xff)<<16)|((digest[offset+2]&0xff)<<8)|(digest[offset+3]&0xff);
+ return String(binary%(10**digits)).padStart(digits,'0');
+}
+
+// Accepts the current step plus one step of drift, and refuses to reuse counters.
+function verifyTotp(secret,code,{at=Date.now(),window=1,lastCounter=0}={}){
+ if(typeof code!=='string'||!/^\d{6}$/.test(code))return {ok:false,counter:0};
+ const step=Math.floor(at/STEP_MS);
+ for(let drift=-window;drift<=window;drift++){
+  const counter=step+drift;
+  if(counter<=lastCounter)continue;
+  if(safeEqual(totpCode(secret,counter*STEP_MS),code))return {ok:true,counter};
+ }
+ return {ok:false,counter:0};
+}
+
+function otpauthUri(secret,account='commander',issuer='DATS'){
+ return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
+}
+
 function createAuthGate(options={}){
  const clock=options.clock||Date.now;
  const user=options.user||process.env.DATS_AUTH_USER||'commander';
  const stored=Object.hasOwn(options,'passwordHash')?options.passwordHash:process.env.DATS_AUTH_PASSWORD_HASH||'';
+ const totpSecret=Object.hasOwn(options,'totpSecret')?options.totpSecret:process.env.DATS_AUTH_TOTP_SECRET||'';
  const ttl=Number(options.sessionTtlMs||process.env.DATS_AUTH_SESSION_TTL_MS||43200000);
  const publicOrigin=options.publicOrigin??process.env.DATS_PUBLIC_ORIGIN??'';
  const sessions=new Map(),attempts=new Map();
+ let lastTotpCounter=0;
  let publicHost=null;
  if(publicOrigin){
   let parsed;
@@ -101,9 +161,12 @@ small{display:block;margin-top:14px;color:#64748b;font-size:12px}</style></head>
 <body><form id="f"><h1>DATS Command Center</h1><p>Akses terbatas untuk Commander.</p>
 <label>Username<input name="username" autocomplete="username" required></label>
 <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+${totpSecret?'<label>Kode Authenticator (TOTP)<input name="totp" pattern="[0-9]{6}" inputmode="numeric" placeholder="6 digit" autocomplete="one-time-code" required></label>':''}
 <button type="submit">Masuk</button><small id="m" role="status"></small></form>
 <script>const f=document.getElementById('f'),m=document.getElementById('m');f.addEventListener('submit',async e=>{e.preventDefault();m.textContent='Memeriksa…';const b=new FormData(f);
-try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:b.get('username'),password:b.get('password')})});
+const payload={username:b.get('username'),password:b.get('password')};
+if(b.get('totp'))payload.totp=b.get('totp').trim();
+try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
 const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.reload();}catch(err){m.textContent=err.message;}});</script></body></html>`;
  }
  function normalize(req,port){
@@ -118,18 +181,28 @@ const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.re
   if(!path.startsWith('/api/auth/'))return false;
   if(path==='/api/auth/session'&&req.method==='GET'){
    const s=lookup(req);
-   send(res,200,{authenticated:Boolean(s),user:s?s.user:null,csrf:s?s.csrf:null,enabled});
+   send(res,200,{authenticated:Boolean(s),user:s?s.user:null,csrf:s?s.csrf:null,enabled,totpEnabled:Boolean(totpSecret)});
    return true;
   }
   if(path==='/api/auth/login'&&req.method==='POST'){
    if(!enabled)throw fail(503,'Login belum dikonfigurasi. Set DATS_AUTH_PASSWORD_HASH.');
    limited('login:'+(req.socket.remoteAddress||''),10,300000);
    const body=await readJson(req);
-   if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='password,username')throw fail(400,'Payload login tidak valid.');
-   const {username,password}=body;
+   if(!body||typeof body!=='object'||Array.isArray(body))throw fail(400,'Payload login tidak valid.');
+   const allowedKeys=totpSecret?['password','totp','username']:['password','username'];
+   const keys=Object.keys(body).sort();
+   const validKeys=keys.join(',')===allowedKeys.join(',')||(!totpSecret&&keys.join(',')==='password,username');
+   if(!validKeys)throw fail(400,'Payload login tidak valid.');
+   const {username,password,totp}=body;
    if(typeof username!=='string'||typeof password!=='string'||username.length>80||password.length>512)throw fail(400,'Payload login tidak valid.');
    const ok=username===user&&verifyPassword(password,stored);
    if(!ok)throw fail(401,'Username atau password salah.');
+   if(totpSecret){
+    if(typeof totp!=='string'||!/^\d{6}$/.test(totp))throw fail(400,'Kode TOTP harus 6 digit.');
+    const check=verifyTotp(totpSecret,totp,{at:clock(),window:1,lastCounter:lastTotpCounter});
+    if(!check.ok)throw fail(401,'Kode TOTP tidak valid atau sudah digunakan.');
+    lastTotpCounter=check.counter;
+   }
    const id=crypto.randomBytes(32).toString('base64url');
    const session={id,user,csrf:crypto.randomBytes(24).toString('base64url'),created:clock()};
    sessions.set(id,session);
@@ -191,14 +264,18 @@ const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.re
   normalize(req,port);
   return {allow:true,public:true};
  }
- return {handle,authorize,gate,enabled,publicHost,verifyPassword,hashPassword,lookup,sessions,ACK};
+ return {handle,authorize,gate,enabled,publicHost,verifyPassword,hashPassword,lookup,sessions,ACK,totpEnabled:Boolean(totpSecret),generateTotpSecret,otpauthUri,resetTotpCounter:()=>{lastTotpCounter=0;}};
 }
 
-module.exports={createAuthGate,hashPassword,verifyPassword,COOKIE,ACK};
+module.exports={createAuthGate,hashPassword,verifyPassword,base32Encode,base32Decode,generateTotpSecret,totpCode,verifyTotp,otpauthUri,COOKIE,ACK,STEP_MS};
 
 if(require.main===module){
  const args=process.argv.slice(2);
- if(args.includes('--hash')){
+ if(args.includes('--totp-secret')){
+  const secret=generateTotpSecret();
+  const account=process.env.DATS_AUTH_USER||'commander';
+  process.stdout.write(JSON.stringify({secret,account,uri:otpauthUri(secret,account),currentCode:totpCode(secret)},null,2)+'\n');
+ }else if(args.includes('--hash')){
   let data='';
   process.stdin.setEncoding('utf8');
   process.stdin.on('data',chunk=>{data+=chunk;if(data.length>4096){console.error('Input terlalu panjang.');process.exit(1);}});

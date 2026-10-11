@@ -82,3 +82,6 @@ projects/store/web/assets/css/dist.css
 /playlist sound/
 /dats-office-v4/
 /logs/
+
+logs/.totp-enrollment.txt
+logs/.last-rotated.txt
