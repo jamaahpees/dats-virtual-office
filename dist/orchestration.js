@@ -11,10 +11,21 @@
   const labels = {planned:'Menunggu konfirmasi',queued:'Mengantre',running:'Bekerja',peer_queued:'Mengantre analisis tambahan',peer_running:'Analisis tambahan',resuming:'Memulihkan progres',reconciling:'Memeriksa progres terakhir',escalating:'Eskalasi CEO',blocked:'Tertahan',done:'Selesai',completed:'Selesai',failed:'Gagal',cancelled:'Dibatalkan',canceled:'Dibatalkan',awaiting_commander:'Menunggu Commander'};
   function node(tag, text, className) { const el = d.createElement(tag); if (text !== undefined) el.textContent = String(text); if (className) el.className = className; return el; }
   function message(text, failed = false) { status.textContent = text; status.classList.toggle('orchestration-error', failed); }
+  // Shared CSRF token: the public (Cloudflare) origin rejects mutating requests without it.
+  async function csrf() {
+    if (window.datsCsrf) return window.datsCsrf;
+    try {
+      const r = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
+      if (r.ok) { const d = await r.json(); if (d && typeof d.csrf === 'string' && d.csrf) window.datsCsrf = d.csrf; }
+    } catch {}
+    return window.datsCsrf || '';
+  }
   async function request(path, method = 'GET', body) {
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), method === 'POST' && path === '/plan' ? 100000 : 20000);
     try {
-      const response = await fetch('/api/office' + path, {method, credentials:'same-origin', headers:body === undefined ? {} : {'Content-Type':'application/json'}, ...(body === undefined ? {} : {body:JSON.stringify(body)}), signal:controller.signal});
+      const token = ['GET','HEAD'].includes(method) ? '' : await csrf();
+      const headers = {...(body === undefined ? {} : {'Content-Type':'application/json'}), ...(token ? {'X-DATS-CSRF':token} : {})};
+      const response = await fetch('/api/office' + path, {method, credentials:'same-origin', headers, ...(body === undefined ? {} : {body:JSON.stringify(body)}), signal:controller.signal});
       let data; try { data = await response.json(); } catch { throw Error('Respons orkestrasi tidak valid.'); }
       if (!response.ok) throw Error(typeof data.error === 'string' ? data.error : 'Orkestrasi belum tersedia (' + response.status + ').');
       return data;

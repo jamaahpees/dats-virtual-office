@@ -2,6 +2,16 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const paths={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',cube:'m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M16 3a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-4 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',flag:'M4 22V3 M4 4c5-4 10 4 16 0v12c-6 4-11-4-16 0',pulse:'M2 12h5l3-9 4 18 3-9h5',clock:'M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',check:'m5 12 4 4L19 6',arrow:'M4 12h16 m-6-6 6 6-6 6',plus:'M12 4v16 M4 12h16',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',shield:'m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6z m-5 10 3 3 7-7',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',search:'M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',expand:'M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5',close:'m6 6 12 12 M6 18 18 6'};
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[n]||paths.cube}"/></svg>`;
 function icons(){ $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon)); } icons();
+// CSRF token for the authenticated Commander session (public/Cloudflare origin).
+window.datsCsrf = window.datsCsrf || '';
+async function refreshDatsCsrf(){
+ try{
+  const r=await fetch('/api/auth/session',{credentials:'same-origin',cache:'no-store'});
+  if(r.ok){const d=await r.json();if(d&&typeof d.csrf==='string'&&d.csrf)window.datsCsrf=d.csrf;}
+ }catch{}
+ return window.datsCsrf;
+}
+refreshDatsCsrf();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastTimer;function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3300);}
 let core=null,currentPage='base',viewer=null,viewerPromise=null,sceneRequest=0,lastSelectedAgent=null;
@@ -124,7 +134,13 @@ $('#ceo-form').onsubmit=async e=>{
   if(window.OfficeOrchestration){
    const data=await window.OfficeOrchestration.plan(text);core.ceoModelReply(data.reply,data.model||'dashboard-ceo-oracle',replyTo);status.textContent=data.duplicateTaskId?'Progres tugas aktif ditampilkan.':data.planId?'Rencana siap ditinjau di Pekerjaan Hermes.':'CEO Oracle menanggapi percakapan.';return;
   }
-  const response=await fetch('/api/router/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:text}),signal:controller.signal});
+  const planBody=JSON.stringify({prompt:text});
+  const withCsrf=token=>({'Content-Type':'application/json',...(token?{'X-DATS-CSRF':token}:{})});
+  let response=await fetch('/api/router/plan',{method:'POST',headers:withCsrf(window.datsCsrf),body:planBody,signal:controller.signal});
+  if(response.status===403){
+   const retry=await refreshDatsCsrf();
+   if(retry)response=await fetch('/api/router/plan',{method:'POST',headers:withCsrf(retry),body:planBody,signal:controller.signal});
+  }
   let data;try{data=await response.json();}catch{throw Error('Respons API CEO tidak valid (HTTP '+response.status+').');}
   if(!response.ok)throw Error(data?.error||'Konsultasi CEO gagal (HTTP '+response.status+').');
   if(typeof data?.reply!=='string'||!data.reply.trim())throw Error('CEO model mengembalikan jawaban kosong.');

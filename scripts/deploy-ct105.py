@@ -16,7 +16,7 @@ import tarfile
 import time
 
 APPROVAL = "DEPLOY_DATS_CT105"
-EXCLUDES = {".git", "node_modules", "logs", ".env", ".env.local"}
+EXCLUDES = {".git", "node_modules", "logs", ".env", ".env.local", "projects", "model object", "playlist sound"}
 
 
 def bridge():
@@ -35,7 +35,7 @@ def build_archive(root, out_path):
             parts = relative.parts
             if any(part in EXCLUDES for part in parts):
                 continue
-            if path.suffix == ".log" or not path.is_file():
+            if path.suffix in {".log", ".zip", ".mp3", ".mp4", ".glb", ".ex5", ".apk", ".aab"} or not path.is_file():
                 continue
             archive.add(path, arcname=str(relative))
             count += 1

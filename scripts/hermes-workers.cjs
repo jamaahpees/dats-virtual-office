@@ -1,4 +1,5 @@
 'use strict';
+const PYTHON=process.env.HERMES_PYTHON||(process.platform==='win32'?'python':'python3');
 const {spawn}=require('node:child_process');
 const path=require('node:path');
 const config=require('../config/agent-profiles.json');
@@ -12,7 +13,7 @@ function validateOutcome(data){
 function invoke(payload,{signal}={},validate=validateOutcome){
  return new Promise((resolve,reject)=>{
   if(signal?.aborted){reject(Error('Worker cancelled'));return;}
-  const child=spawn(process.env.HERMES_PYTHON||'python',['-X','utf8',path.join(__dirname,'hermes-worker-ssh.py')],{windowsHide:true,stdio:['pipe','pipe','pipe']});
+  const child=spawn(PYTHON,['-X','utf8',path.join(__dirname,'hermes-worker-ssh.py')],{windowsHide:true,stdio:['pipe','pipe','pipe']});
   let done=false,size=0;const chunks=[];
   const finish=(err,value)=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);err?reject(err):resolve(value);};
   const abort=()=>{child.kill();finish(Error('Worker cancelled'));};
@@ -52,6 +53,6 @@ module.exports={invokeWorker,invokeOracle,invokeFixerModel,validateOutcome,profi
 if(require.main===module){
  try{process.loadEnvFile(path.resolve(__dirname,'../.env.local'));}catch(e){if(e.code!=='ENOENT')throw e;}
  const mode=process.argv.includes('--provision')?'provision':'probe';
- const child=spawn(process.env.HERMES_PYTHON||'python',['-X','utf8',path.join(__dirname,'hermes-worker-ssh.py')],{windowsHide:true,stdio:['pipe','inherit','ignore']});
+ const child=spawn(PYTHON,['-X','utf8',path.join(__dirname,'hermes-worker-ssh.py')],{windowsHide:true,stdio:['pipe','inherit','ignore']});
  child.stdin.end(JSON.stringify({mode}));child.on('exit',code=>{process.exitCode=code||0;});
 }

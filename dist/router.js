@@ -7,6 +7,13 @@ let pending=false;
 async function request(url,options={},timeout=135000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
  try{
+  const method=(options.method||'GET').toUpperCase();
+  if(!['GET','HEAD'].includes(method)){
+   if(!window.datsCsrf){
+    try{const s=await fetch('/api/auth/session',{credentials:'same-origin',cache:'no-store'});if(s.ok){const d=await s.json();if(d&&d.csrf)window.datsCsrf=d.csrf;}}catch{}
+   }
+   options={...options,headers:{...(options.headers||{}),...(window.datsCsrf?{'X-DATS-CSRF':window.datsCsrf}:{})}};
+  }
   const response=await fetch(url,{...options,signal:controller.signal});
   let data;try{data=await response.json();}catch{throw Error('Respons server tidak terbaca. Coba lagi.');}
   if(!response.ok)throw Error(data.error||'Permintaan gagal. Coba lagi.');

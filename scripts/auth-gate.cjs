@@ -178,7 +178,10 @@ const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.re
    res.end(loginPage());
    return {allow:false,public:true};
   }
-  if(!['GET','HEAD'].includes(req.method)){
+  // /api/noc/* carries its own X-NOC-CSRF token and session; only the office/router
+  // APIs rely on this gate's CSRF header.
+  const needsDatsCsrf = !['GET','HEAD'].includes(req.method) && !path.startsWith('/api/noc/');
+  if(needsDatsCsrf){
    const csrf=req.headers['x-dats-csrf'];
    if(!safeEqual(typeof csrf==='string'?csrf:'',s.csrf)){
     send(res,403,{error:'Token CSRF tidak valid.'});

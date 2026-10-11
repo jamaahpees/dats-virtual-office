@@ -1,4 +1,5 @@
 'use strict';
+const PYTHON=process.env.HERMES_PYTHON||(process.platform==='win32'?'python':'python3');
 const {spawn}=require('node:child_process'),path=require('node:path');
 const registry=require('../config/agent-profiles.json');
 const COMBO='dashboard-ceo-oracle',TARGETS=['preskal','forex','crypto','store','router','truenas','noc','vps'];
@@ -31,7 +32,7 @@ function invokePlanner({prompt,context=[]},{signal}={}){
  if(request.length>4000)return Promise.reject(Error('Konteks rencana terlalu panjang.'));
  return new Promise((resolve,reject)=>{
   if(signal?.aborted){reject(Error('Permintaan dibatalkan.'));return;}
-  const child=spawn(process.env.HERMES_PYTHON||'python',['-X','utf8',path.join(__dirname,'router-advisor-ssh.py')],{windowsHide:true,stdio:['pipe','pipe','pipe']});
+  const child=spawn(PYTHON,['-X','utf8',path.join(__dirname,'router-advisor-ssh.py')],{windowsHide:true,stdio:['pipe','pipe','pipe']});
   let done=false,size=0;const chunks=[];
   const finish=(err,value)=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);err?reject(err):resolve(value);};
   const abort=()=>{child.kill();finish(Error('Permintaan dibatalkan.'));};signal?.addEventListener('abort',abort,{once:true});

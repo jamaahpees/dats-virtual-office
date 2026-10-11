@@ -1,4 +1,5 @@
 'use strict';
+const PYTHON=process.env.HERMES_PYTHON||(process.platform==='win32'?'python':'python3');
 const {spawn}=require('node:child_process');
 const path=require('node:path');
 const config=require('../config/vps-targets.json');
@@ -79,7 +80,7 @@ function observeVps(targetKey,options={}){
 
  return new Promise(resolve=>{
   const child=spawn(
-   process.env.HERMES_PYTHON||'python',
+   PYTHON,
    ['-X','utf8',path.join(__dirname,'vps-observer-ssh.py')],
    {windowsHide:true,stdio:['pipe','pipe','pipe']}
   );

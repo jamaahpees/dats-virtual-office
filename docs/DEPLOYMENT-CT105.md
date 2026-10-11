@@ -28,7 +28,12 @@ DATS_PUBLIC_ORIGIN=https://dats.hanzserver.web.id
 DATS_PORT=12801
 HERMES_SSH_DOC=/root/...path-doc-vps...
 HERMES_SSH_HOSTKEY_SHA256=SHA256:...
+HERMES_PYTHON=/usr/bin/python3
 ```
+
+> Ubuntu/CT105 tidak menyediakan binary `python` polos. Selalu set `HERMES_PYTHON=/usr/bin/python3`, atau pasang `python-is-python3`. Modul Node di repo sudah default ke `python3` pada non-Windows, tetapi env eksplisit lebih aman.
+
+> Kredensial awal Commander **tidak** disimpan di dalam `/opt/dats-command-center`, karena `install-ct105.sh` memakai `rsync --delete`. Simpan di luar aplikasi, mis. `/root/.dats-commander-initial-password` (mode 600).
 
 ### 3. Pemasangan & Menjalankan Service
 ```bash

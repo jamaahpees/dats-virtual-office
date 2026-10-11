@@ -1,4 +1,5 @@
 'use strict';
+const PYTHON=process.env.HERMES_PYTHON||(process.platform==='win32'?'python':'python3');
 const {spawn}=require('node:child_process');
 const path=require('node:path');
 const BASE='https://ct101-router9.tail5b81a0.ts.net/v1';
@@ -47,7 +48,7 @@ const FAILURES={
 function failure(code){const [status,message]=FAILURES[code]||FAILURES.upstream;return Object.assign(Error(message),{status});}
 function createRouterAdvisor(options={}){
  const invoke=options.invoke||((payload,{signal}={})=>new Promise((resolve,reject)=>{
-  const child=spawn(process.env.HERMES_PYTHON||'python',['-X','utf8',path.join(__dirname,'router-advisor-ssh.py')],{windowsHide:true,stdio:['pipe','pipe','pipe']});
+  const child=spawn(PYTHON,['-X','utf8',path.join(__dirname,'router-advisor-ssh.py')],{windowsHide:true,stdio:['pipe','pipe','pipe']});
   const chunks=[];let size=0,done=false;
   const finish=(err,data)=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);err?reject(err):resolve(data);};
   const abort=()=>{child.kill();finish(failure('upstream'));};

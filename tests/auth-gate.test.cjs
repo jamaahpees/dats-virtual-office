@@ -108,6 +108,37 @@ test('auth gate: public host requires login; unauthenticated public api gets 401
  assert.equal(r.status,401);
 });
 
+test('NOC panel keeps its own CSRF scheme while still requiring the Commander session',async t=>{
+ const hash=hashPassword('commander-pass-123');
+ const auth=createAuthGate({publicOrigin:'https://dats.hanzserver.web.id',passwordHash:hash,user:'commander'});
+ const server=http.createServer(async(req,res)=>{
+  if(await auth.handle(req,res))return;
+  const verdict=auth.gate(req,res,server.address().port);
+  if(!verdict.allow)return;
+  res.writeHead(200,{'Content-Type':'application/json'});
+  res.end('{"relay":"ok"}');
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r));});
+ const port=server.address().port;
+
+ // Unauthenticated NOC call on the public host is blocked by the session gate.
+ let r=await request(port,'/api/noc/session',{headers:{Host:'dats.hanzserver.web.id'}});
+ assert.equal(r.status,401);
+
+ const login=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'commander-pass-123'})});
+ const cookie=login.headers['set-cookie'][0].split(';')[0];
+
+ // Mutating NOC request is allowed without X-DATS-CSRF; the relay enforces X-NOC-CSRF itself.
+ r=await request(port,'/api/noc/approvals',{method:'POST',headers:{Host:'dats.hanzserver.web.id',Cookie:cookie},body:JSON.stringify({})});
+ assert.equal(r.status,200);
+ assert.equal(JSON.parse(r.text).relay,'ok');
+
+ // Office mutations still demand the gate CSRF token.
+ r=await request(port,'/api/office/plan',{method:'POST',headers:{Host:'dats.hanzserver.web.id',Cookie:cookie},body:JSON.stringify({prompt:'x'})});
+ assert.equal(r.status,403);
+});
+
 test('public host fails closed with 503 if DATS_AUTH_PASSWORD_HASH is unset',async t=>{
  const auth=createAuthGate({publicOrigin:'https://dats.hanzserver.web.id',passwordHash:''});
  const server=http.createServer((req,res)=>{
