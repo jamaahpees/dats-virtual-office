@@ -54,7 +54,10 @@ class OfficeOrchestrator{
     if(!FINAL.has(t.status)&&!['queued','running','reconciling','escalating','peer_queued','peer_running','paused'].includes(t.status))throw Error('Status tugas tersimpan tidak valid.');
     if(['running','peer_running','reconciling'].includes(t.status)){t.status='reconciling';t.recovering=true;t.summary='Memulihkan checkpoint dan memeriksa progres terakhir sebelum melanjutkan.';}
    }
-   this.factory.reconcileTasks([]);this.syncFactory();
+   this.factory.reconcileTasks([]);
+   // Reconcile a crash between durable completion and the separate XP write.
+   for(const task of this.s.tasks)if(task.status==='completed'&&this.factory.s.employees.some(a=>a.id===task.agentId&&a.lifecycle!=='archived')){try{this.factory.awardTask(task);}catch{}}
+   this.syncFactory();
    this.s.repairCooldowns??={};
    if(!record(this.s.repairCooldowns)||Object.entries(this.s.repairCooldowns).some(([alias,at])=>!Object.hasOwn(CONNECTORS,alias)||!Number.isFinite(at)))throw Error('Checkpoint cooldown tidak valid.');
    this.persist();if(options.autoStart!==false)this.schedule();
@@ -82,13 +85,19 @@ class OfficeOrchestrator{
    const a=this.s.agents.find(a=>a.id===p.id);if(!a)this.s.agents.push({id:p.id,label:p.label,division:p.division,preset:p.combo,enabled:p.enabled,factory:true,profileVersion:p.version,runtimeStatus:p.runtimeStatus});
    else if(p.version>1||!registry.profiles.some(x=>x.id===p.id)){Object.assign(a,{label:p.label,division:p.division,preset:p.combo,enabled:p.enabled,factory:true,profileVersion:p.version,runtimeStatus:p.runtimeStatus});}
    else if(p.lifecycle!=='active'){a.enabled=false;}
+   const current=this.s.agents.find(a=>a.id===p.id);Object.assign(current,{templateId:p.templateId,factoryManaged:p.id!==p.templateId||p.version>1,progression:clone(p.progression)});
   }
-  for(const a of this.s.agents)if(this.factory.get(a.id).lifecycle==='archived')a.enabled=false;
+  for(const a of this.s.agents)if(this.factory.get(a.id).lifecycle==='archived'){a.enabled=false;a.lifecycle='archived';}
+ }
+ actorFor(step){
+  const requested=actorFor(step);
+  if(['factory_task','agent_analysis'].includes(step.skill)&&this.factory.s.employees.some(a=>a.id===requested&&a.lifecycle==='active'))return requested;
+  return this.factory.profiles().find(p=>p.templateId===requested&&p.enabled)?.id||requested;
  }
  factoryAction(action,id,body){
   if(!record(body))throw error('Body harus objek.');
-  const allowed={create:['templateId','id'],propose:['expectedRevision','patch'],evaluate:['expectedRevision'],activate:['expectedRevision','digest'],disable:['expectedRevision'],enable:['expectedRevision'],archive:['expectedRevision'],restore:['expectedRevision','version']}[action];
-  if(!allowed||Object.keys(body).some(k=>!allowed.includes(k))||allowed.some(k=>!Object.hasOwn(body,k)))throw error('Parameter factory tidak valid.');
+  const allowed={create:['templateId','id','displayName'],propose:['expectedRevision','patch'],evaluate:['expectedRevision'],activate:['expectedRevision','digest'],disable:['expectedRevision'],enable:['expectedRevision'],archive:['expectedRevision'],restore:['expectedRevision','version']}[action];
+  if(!allowed||Object.keys(body).some(k=>!allowed.includes(k))||allowed.filter(k=>action!=='create'||k!=='displayName').some(k=>!Object.hasOwn(body,k)))throw error('Parameter factory tidak valid.');
   if(['activate','enable','archive'].includes(action)&&this.s.tasks.some(t=>t.agentId===id&&!['completed','cancelled','awaiting_commander'].includes(t.status)))throw error('Agent memiliki tugas belum selesai; pause/cancel atau drain dahulu.',409);
   const result=action==='create'?this.factory.create(body):this.factory[action](id,body);
   if(action==='enable'){const a=this.s.agents.find(a=>a.id===id);if(a)a.enabled=true;}
@@ -106,7 +115,7 @@ class OfficeOrchestrator{
  task(id){const t=this.s.tasks.find(t=>t.id===id);if(!t)throw error('Tugas tidak ditemukan.',404);return t;}
  snapshot(){
   const oracleBusy=!!this.oracleJob||[...this.active.keys()].some(id=>{const t=this.task(id);return t.skill==='infra_repair'&&t.checkpoint?.stage==='oracle_decision';});
-  return clone({maxWorkers:3,activeWorkers:this.active.size,oracleBusy,agents:this.s.agents.map(a=>({...a,busy:a.id==='ceo'?oracleBusy||this.planning>0:[...this.active.values()].some(j=>j.agentId===a.id)})),tasks:this.s.tasks,plans:this.s.plans.filter(p=>p.status==='planned'),events:this.s.events.slice(-80)});
+  return clone({maxWorkers:3,activeWorkers:this.active.size,oracleBusy,agents:this.s.agents.filter(a=>a.lifecycle!=='archived').map(a=>({...a,busy:a.id==='ceo'?oracleBusy||this.planning>0:[...this.active.values()].some(j=>j.agentId===a.id)})),tasks:this.s.tasks,plans:this.s.plans.filter(p=>p.status==='planned'),events:this.s.events.slice(-80)});
  }
  async plan(prompt,{signal}={}){
   if(typeof prompt!=='string'||!prompt.trim()||prompt.length>2000||sensitive(prompt))throw error('Pesan kosong, terlalu panjang, atau memuat credential.');
@@ -119,7 +128,7 @@ class OfficeOrchestrator{
   const context=()=>{this.s.context.push({role:'user',text:prompt.trim()},{role:'assistant',text:validated.reply});this.s.context=this.s.context.slice(-12);};
   const output={...validated,model:String(answer.model||'dashboard-ceo-oracle').slice(0,160),combo:'dashboard-ceo-oracle'};
   if(!validated.steps.length){context();this.persist();return output;}
-  for(const s of validated.steps){const agent=this.s.agents.find(a=>a.id===actorFor(s));if(!agent?.enabled)throw error('Agent '+actorFor(s)+' standby; aktivasi eksplisit diperlukan.',409);}
+  for(const s of validated.steps){const agent=this.s.agents.find(a=>a.id===this.actorFor(s));if(!agent?.enabled)throw error('Agent '+this.actorFor(s)+' standby; aktivasi eksplisit diperlukan.',409);}
   const stepKeys=validated.steps.map(s=>key(scope(s))),existing=stepKeys.map(k=>this.s.tasks.find(t=>t.scopeKey===k&&!['completed','cancelled'].includes(t.status)));
   if(existing.every(Boolean)){context();this.persist();return {...output,reply:'Tugas dengan tujuan dan target ini masih aktif. '+existing.map(t=>t.id+': '+t.status).join('; '),duplicateTaskId:existing[0].id,taskIds:existing.map(t=>t.id)};}
   const fingerprint=key(validated.steps.map(scope)),old=this.s.plans.find(p=>p.fingerprint===fingerprint&&p.status==='planned'&&p.expiresAt>this.clock());
@@ -131,14 +140,14 @@ class OfficeOrchestrator{
   if(p.status==='confirmed')return {planId:p.id,taskIds:[...p.taskIds],alreadyConfirmed:true};
   if(p.status!=='planned'||p.expiresAt<=this.clock())throw error('Rencana kedaluwarsa atau sudah dibatalkan.',409);
   validatePlan({reply:p.reply,steps:p.steps},{profiles:this.factory.profiles()});if(key(p.steps.map(scope))!==p.fingerprint)throw error('Scope rencana berubah.',409);
-  for(const step of p.steps)if(!this.s.agents.find(a=>a.id===actorFor(step))?.enabled)throw error('Agent standby; rencana belum dijalankan.',409);
+  for(const step of p.steps)if(!this.s.agents.find(a=>a.id===this.actorFor(step))?.enabled)throw error('Agent standby; rencana belum dijalankan.',409);
   if(this.s.tasks.filter(t=>!FINAL.has(t.status)).length+p.steps.filter((s,i)=>!this.s.tasks.some(t=>t.scopeKey===p.stepKeys[i]&&!['completed','cancelled'].includes(t.status))).length>100)throw error('Antrean mencapai batas 100 tugas.',429);
   const before=clone(this.s);
   try{
    for(let i=0;i<p.steps.length;i++){
     const step=p.steps[i],existing=this.s.tasks.find(t=>t.scopeKey===p.stepKeys[i]&&!['completed','cancelled'].includes(t.status));if(existing){p.taskIds.push(existing.id);continue;}
-    const t={id:crypto.randomUUID(),planId:p.id,skill:step.skill,params:clone(step.params),target:step.params.target,agentId:actorFor(step),title:({application_health:'Periksa kondisi ',infra_repair:'Pulihkan tunnel ',development_fix:'Perbaiki source ',agent_analysis:'Analisis ',release_plan:'Rencana release '}[step.skill])+step.params.target,objective:step.params.instruction||step.params.question||p.prompt,priority:['application_health','infra_repair'].includes(step.skill)&&/down|gangguan|mati|error|darurat|urgent/i.test(p.prompt)?0:1,status:'queued',phase:'worker',scopeKey:p.stepKeys[i],dependencies:step.depends.map(n=>p.taskIds[n]),createdAt:this.clock(),updatedAt:this.clock(),summary:'Delegasi dikonfirmasi Commander; menunggu slot worker.',evidence:[],history:[],escalationRound:0,checkpoint:{phase:'queued'},approval:{actor:'commander',at:this.clock()}};
-    if(step.skill==='factory_task'){const profile=this.factory.profile(t.agentId);t.title='Spesialis '+step.params.target;t.profileVersion=profile.version;t.profileDigest=profile.digest;}
+    const t={id:crypto.randomUUID(),planId:p.id,skill:step.skill,params:clone(step.params),target:step.params.target,agentId:this.actorFor(step),title:({application_health:'Periksa kondisi ',infra_repair:'Pulihkan tunnel ',development_fix:'Perbaiki source ',agent_analysis:'Analisis ',release_plan:'Rencana release '}[step.skill])+step.params.target,objective:step.params.instruction||step.params.question||p.prompt,priority:['application_health','infra_repair'].includes(step.skill)&&/down|gangguan|mati|error|darurat|urgent/i.test(p.prompt)?0:1,status:'queued',phase:'worker',scopeKey:p.stepKeys[i],dependencies:step.depends.map(n=>p.taskIds[n]),createdAt:this.clock(),updatedAt:this.clock(),summary:'Delegasi dikonfirmasi Commander; menunggu slot worker.',evidence:[],history:[],escalationRound:0,checkpoint:{phase:'queued'},approval:{actor:'commander',at:this.clock()}};
+    if(step.skill==='factory_task'){const profile=this.factory.profile(t.agentId);t.title='Spesialis '+step.params.target;t.profileVersion=profile.version;t.profileDigest=profile.digest;t.modelCombo=step.params.complexity?'dashboard-'+step.params.complexity:profile.combo;}
     t.approval.fingerprint=this.fingerprint(t);this.s.tasks.push(t);p.taskIds.push(t.id);this.event('task.confirmed',t.id,{planId:p.id});
    }
    p.status='confirmed';p.confirmedAt=this.clock();this.persist();
@@ -218,7 +227,7 @@ class OfficeOrchestrator{
      }
     });
     else if(t.phase!=='peer'&&t.skill==='factory_task'){
-     const profile=this.factory.profile(agentId);
+     const baseProfile=this.factory.profile(agentId),profile={...baseProfile,combo:t.params.complexity?'dashboard-'+t.params.complexity:baseProfile.combo};
      if(t.params.project!=='analysis'){
       const developmentTask={...clone(t),target:t.params.project,params:{target:t.params.project,instruction:t.params.instruction},preset:profile.combo};
       out=await runDevelopmentTask(developmentTask,{signal:controller.signal,invokeModel:data=>this.factoryWorker(profile,{taskId:t.id,...data},{mode:'fixer',signal:controller.signal}),...(process.env.DATS_TEST_SANDBOX_IMAGE?{sandbox:{image:process.env.DATS_TEST_SANDBOX_IMAGE}}:{})});
@@ -226,17 +235,17 @@ class OfficeOrchestrator{
      if(!controller.signal.aborted&&out.status==='completed'){
       const review=await this.factoryWorker({...this.factory.profile('ceo'),combo:'dashboard-ceo-oracle'},{taskId:t.id,instruction:t.params.instruction,acceptanceCriteria:t.params.acceptanceCriteria,workerOutput:out},{signal:controller.signal,mode:'review'});
       if(!review?.verified||review.model!=='dashboard-ceo-oracle'||!Array.isArray(review.criteria)||review.criteria.length!==t.params.acceptanceCriteria.length||review.criteria.some((c,i)=>c.criterion!==t.params.acceptanceCriteria[i]||c.passed!==true)||review.accepted!==true){out={status:'incapable',summary:review?.summary||'CEO belum menerima hasil spesialis.',evidence:out.evidence||[],artifacts:out.artifacts||[]};}
-      else{out={...out,evidence:[...(Array.isArray(out.evidence)?out.evidence:[out.evidence]),{type:'ceo-review',verified:true,model:review.model,taskId:t.id,criteria:review.criteria,summary:review.summary}]};this.factory.markVerified(agentId,profile.combo);}
+      else{out={...out,evidence:[...(Array.isArray(out.evidence)?out.evidence:[out.evidence]),{type:'ceo-review',verified:true,model:review.model,taskId:t.id,criteria:review.criteria,summary:review.summary,...(review.staffDevelopment?{staffDevelopment:review.staffDevelopment}:{})}]};this.factory.markVerified(agentId,profile.combo);}
      }
     }
     else if(t.phase!=='peer'&&t.skill==='development_fix')out=await this.development({...clone(t),preset:this.s.agents.find(a=>a.id===agentId).preset},{signal:controller.signal});
-    else if(!registry.profiles.some(p=>p.id===agentId)||this.factory.profile(agentId)?.version>1&&t.skill==='agent_analysis')out=await this.factoryWorker(this.factory.profile(agentId),{taskId:t.id,instruction:t.objective,acceptanceCriteria:['Berikan analisis sesuai scope dan bukti; ungkapkan asumsi serta hambatan.'],evidence:clone(t.evidence)},{signal:controller.signal,mode:'analysis'});
-    else out=await this.worker({id:t.id,agentId,target:t.target,kind:t.phase==='peer'||t.skill!=='application_health'?'analysis':'application_health',objective:t.objective,evidence:clone(t.evidence),combo:this.s.agents.find(a=>a.id===agentId).preset},{signal:controller.signal});
+    else if(!registry.profiles.some(p=>p.id===this.factory.get(agentId).templateId)||t.skill==='agent_analysis'&&(agentId!==this.factory.get(agentId).templateId||this.factory.profile(agentId)?.version>1))out=await this.factoryWorker(this.factory.profile(agentId),{taskId:t.id,instruction:t.objective,acceptanceCriteria:['Berikan analisis sesuai scope dan bukti; ungkapkan asumsi serta hambatan.'],evidence:clone(t.evidence)},{signal:controller.signal,mode:'analysis'});
+    else out=await this.worker({id:t.id,agentId:this.factory.get(agentId).templateId,target:t.target,kind:t.phase==='peer'||t.skill!=='application_health'?'analysis':'application_health',objective:t.objective,evidence:clone(t.evidence),combo:this.s.agents.find(a=>a.id===agentId).preset},{signal:controller.signal});
     if(this.closed||controller.signal.aborted||['cancelled','paused'].includes(t.status))return;
     out=boundedOutcome(out);if(out.retryable&&t.skill!=='infra_repair'){t.status=t.phase==='peer'?'peer_queued':'queued';t.retryAt=this.clock()+2000;t.summary='Worker Hermes sedang penuh; tugas tetap mengantre tanpa eskalasi palsu.';this.persist();return;}
     t.history.push({phase:t.phase,agentId,at:this.clock(),outcome:out});t.history=t.history.slice(-10);t.evidence=[...t.evidence,...out.evidence].slice(-30);t.summary=out.summary;t.updatedAt=this.clock();if(out.artifacts.length)t.artifacts=out.artifacts;t.checkpoint={...t.checkpoint,phase:'outcome_received',receivedAt:this.clock()};
     const complete=out.status==='completed'&&(t.skill!=='application_health'||t.phase==='worker'&&!t.observationUnavailable&&healthVerified([...t.healthObservations||[],...out.evidence],t.healthObservations||[]))&&(t.skill!=='infra_repair'||repairVerified(t,out.evidence))&&(t.skill!=='development_fix'||t.phase==='worker'&&out.evidence.some(e=>e?.verification?.testsExecuted===true&&e?.verification?.sandbox?.passed===true))&&(t.skill!=='factory_task'||t.phase==='worker'&&out.evidence.some(e=>e?.type==='ceo-review'&&e.verified===true)&&(t.params.project==='analysis'||out.evidence.some(e=>e?.verification?.testsExecuted===true&&e?.verification?.sandbox?.passed===true)));
-    if(complete){t.status='completed';this.event('task.completed',t.id);}
+    if(complete){t.status='completed';this.persist();this.event('task.completed',t.id);try{this.factory.awardTask(t);}catch(e){this.event('factory.xp-skipped',t.id,{reason:'verified-achievement-required'});}}
     else if(t.skill==='infra_repair'){t.status='awaiting_commander';t.summary=out.summary+' Perbaikan dibatasi; Commander perlu meninjau bukti.';this.event('task.commander_required',t.id);}
     else{t.status='escalating';t.summary=out.summary+' CEO Oracle meninjau hambatan.';this.event('task.escalated',t.id,{round:t.escalationRound});}
     this.persist();
@@ -255,6 +264,8 @@ class OfficeOrchestrator{
     else if(t.skill==='factory_task'){t.status='awaiting_commander';t.summary+=' Satu unit kerja spesialis telah ditinjau Oracle; scope, input, atau pengujian perlu diperbaiki sebelum tugas baru. Tidak ada retry mutasi otomatis.';}
     else{
      const candidates=t.skill==='factory_task'?[t.target,this.factory.template(this.factory.get(t.target).templateId).escalation.reviewer].filter(id=>this.s.agents.some(a=>a.id===id)):t.skill==='development_fix'?['fixer-'+t.target,t.target,'noc']:t.skill==='release_plan'?['release','fixer-'+t.target,t.target]:[t.target,'noc','fixer-'+t.target];
+     const mappedCandidates=candidates.map(id=>this.actorFor({skill:'application_health',params:{target:id}}));
+     candidates.splice(0,candidates.length,...mappedCandidates);
      const tried=t.history.filter(h=>h.phase==='peer').map(h=>h.agentId);
      const eligible=id=>candidates.includes(id)&&this.s.agents.some(a=>a.id===id&&a.enabled)&&id!=='ceo';
      const next=eligible(out.nextAgent)&&!tried.includes(out.nextAgent)?out.nextAgent:candidates.find(id=>eligible(id)&&!tried.includes(id))||candidates.find(eligible);
@@ -270,11 +281,11 @@ class OfficeOrchestrator{
 }
 function createOfficeApi(options={}){
  let runtime=null;const initialize=()=>runtime??=(options.runtime||new OfficeOrchestrator(options));
- const attempts=new Map(),chatOptions=options.chatOptions||{},chat=options.chat||createOfficeChat({...chatOptions,profiles:()=>initialize().factory.profiles().map(p=>{const old=registry.profiles.find(a=>a.id===p.id);return old&&p.role===initialize().factory.template(p.templateId).soul?{...old,combo:p.combo}:{...p,factory:true};}),invoke:chatOptions.invoke||(async(payload)=>{
+ const attempts=new Map(),chatOptions=options.chatOptions||{},chat=options.chat||createOfficeChat({...chatOptions,profiles:()=>initialize().factory.profiles().map(p=>{const old=registry.profiles.find(a=>a.id===p.templateId);return old&&p.id===old.id&&p.version===1&&p.role===initialize().factory.template(p.templateId).soul?{...old,combo:p.combo}:{...p,factory:true,legacySkills:!!old};}),invoke:chatOptions.invoke||(async(payload)=>{
   const office=initialize(),p=office.factory.profile(payload.agentId);if(!p?.enabled)throw error('Agent standby; aktivasi eksplisit diperlukan.',409);
   if(office.snapshot().agents.find(a=>a.id===p.id)?.busy)throw error('Agent sedang bekerja; tunggu sebelum chat langsung.',409);
-  if(registry.profiles.some(a=>a.id===p.id)&&p.role===office.factory.template(p.templateId).soul)return require('./hermes-workers.cjs').invokeHermesChat(payload);
-  const response=await office.factoryWorker({...p,combo:p.combo},{text:payload.text,attachments:payload.attachments.map(a=>({filename:a.filename,size:a.size})),attachmentContentAvailable:false},{mode:'chat'});office.factory.markVerified(p.id,p.combo);office.syncFactory();office.persist();return response;
+  if(registry.profiles.some(a=>a.id===p.id)&&p.version===1&&p.role===office.factory.template(p.templateId).soul)return require('./hermes-workers.cjs').invokeHermesChat(payload);
+  const response=await office.factoryWorker({...p,combo:p.combo},{text:payload.text,selectedSkills:payload.skills,attachments:payload.attachments.map(a=>({filename:a.filename,size:a.size})),attachmentContentAvailable:false},{mode:'chat'});office.factory.markVerified(p.id,p.combo);office.syncFactory();office.persist();return response;
  })});
  const send=(res,status,body)=>{if(res.destroyed||res.writableEnded)return;res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(body));};
  const authorize=(req,mutating=false)=>{if(options.authorize)options.authorize(req,{mutating});};
@@ -321,7 +332,7 @@ function createOfficeApi(options={}){
    else if(req.method==='PATCH'&&url.pathname==='/api/office/chat/settings')result=input(()=>chat.updateSettings(body));
    else if(req.method==='PATCH'&&url.pathname.match(/^\/api\/office\/chat\/agents\/([a-z][a-z0-9-]{1,39})$/)){
     const id=url.pathname.split('/').at(-1);input(()=>chat.validateAgentPatch(id,body));const agent=office.snapshot().agents.find(a=>a.id===id);if(agent?.busy)throw error('Agent sedang bekerja; ubah preset saat idle.',409);
-    if('preset'in body)office.updateAgent(id,{preset:body.preset});result=chat.updateAgent(id,body);
+    if('preset'in body)office.updateAgent(id,{preset:body.preset});const remaining={...body};delete remaining.preset;result=Object.keys(remaining).length?chat.updateAgent(id,remaining):chat.settings().agents.find(a=>a.id===id);
    }else if(req.method==='POST'&&url.pathname.match(/^\/api\/office\/chat\/([a-z][a-z0-9-]{1,39})$/)){
     if(Object.keys(body).some(k=>!['text','attachmentIds'].includes(k))||typeof body.text!=='string'||body.attachmentIds!==undefined&&!Array.isArray(body.attachmentIds))throw error('Pesan chat tidak valid.');
     const entry=attempts.get(peer),now=Date.now();if(entry&&entry.until>now&&entry.chatCount>=30)throw error('Batas chat tercapai; coba sebentar lagi.',429);attempts.set(peer,entry&&entry.until>now?{...entry,chatCount:(entry.chatCount||0)+1}:{until:now+60000,count:0,chatCount:1});
@@ -334,7 +345,7 @@ function createOfficeApi(options={}){
    }else{
     const confirm=url.pathname.match(/^\/api\/office\/plans\/([a-f0-9-]{36})\/confirm$/),action=url.pathname.match(/^\/api\/office\/tasks\/([a-f0-9-]{36})\/(cancel|pause|resume)$/),agent=url.pathname.match(/^\/api\/office\/agents\/([a-z][a-z0-9-]{1,39})$/);
     if(req.method==='POST'&&(confirm||action)){if(Object.keys(body).length)throw error('Parameter tindakan tidak valid.');result=confirm?office.confirm(confirm[1]):office[action[2]](action[1]);}
-    else if(req.method==='PATCH'&&agent){result=office.updateAgent(agent[1],body);if('preset'in body)chat.updateAgent(agent[1],{preset:body.preset});}
+    else if(req.method==='PATCH'&&agent){result=office.updateAgent(agent[1],body);if('preset'in body)chat.settings();}
     else throw error('Endpoint tidak tersedia.',404);
    }
    send(res,200,result);

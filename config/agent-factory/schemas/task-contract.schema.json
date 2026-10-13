@@ -1,0 +1,313 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "parentTaskId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tenantId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "requesterId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "coordinatorId": {
+      "const": "ceo"
+    },
+    "assigneeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "profileTemplateId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "profileVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "policyVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "needs-input",
+        "ready",
+        "running",
+        "needs-review",
+        "completed",
+        "blocked",
+        "failed",
+        "cancelled",
+        "reconciling"
+      ]
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16000
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "ref",
+          "purpose"
+        ]
+      },
+      "maxItems": 20
+    },
+    "deliverables": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "maxItems": 100,
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "acceptanceCriteria": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "maxItems": 100,
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "targetIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 100,
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "resourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 100,
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "environment": {
+          "enum": [
+            "sandbox",
+            "staging-readonly"
+          ]
+        },
+        "allowedActions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 100,
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "maxClassification": {
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "outOfScope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 100,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "targetIds",
+        "resourceIds",
+        "environment",
+        "allowedActions",
+        "maxClassification",
+        "outOfScope"
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxModelCalls": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxToolCalls": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxInputTokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxOutputTokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxTransportRetries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxSelfRevisionRounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxDelegationDepth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxCostUSD": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "maxModelCalls",
+        "maxToolCalls",
+        "maxInputTokens",
+        "maxOutputTokens",
+        "maxTransportRetries",
+        "maxSelfRevisionRounds",
+        "maxDelegationDepth",
+        "maxCostUSD"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deadlineAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "grantId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reviewerProfileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "acceptanceAuthority": {
+          "enum": [
+            "ceo",
+            "commander"
+          ]
+        }
+      },
+      "required": [
+        "reviewerProfileId",
+        "required",
+        "acceptanceAuthority"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "taskId",
+    "correlationId",
+    "parentTaskId",
+    "tenantId",
+    "projectId",
+    "requesterId",
+    "coordinatorId",
+    "assigneeId",
+    "profileTemplateId",
+    "profileVersion",
+    "policyVersion",
+    "status",
+    "goal",
+    "inputs",
+    "deliverables",
+    "acceptanceCriteria",
+    "scope",
+    "budget",
+    "createdAt",
+    "deadlineAt",
+    "grantId",
+    "review"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dats:task-contract:1",
+  "title": "DATS task contract (baseline sandbox/read-only)"
+}

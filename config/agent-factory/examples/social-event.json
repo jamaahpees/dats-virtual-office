@@ -1,0 +1,13 @@
+{
+  "eventId": "example-social-copy-001",
+  "eventType": "social.copy.requested",
+  "occurredAt": "2026-10-12T08:00:00+08:00",
+  "expiresAt": "2026-10-12T08:15:00+08:00",
+  "idempotencyKey": "example-project-post-v1",
+  "correlationId": "example-social-campaign-001",
+  "depth": 0,
+  "payload": {
+    "brief": "Buat tiga draft caption portofolio proyek dari fakta pada artifact terlampir. Jangan mengarang persentase progres atau nama klien. Hasil untuk ditinjau, belum untuk diposting.",
+    "sourceRefs": ["example-artifact:approved-project-brief"]
+  }
+}

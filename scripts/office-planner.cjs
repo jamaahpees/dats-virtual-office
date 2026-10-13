@@ -2,6 +2,8 @@
 const PYTHON=process.env.HERMES_PYTHON||(process.platform==='win32'?'python':'python3');
 const {spawn}=require('node:child_process'),path=require('node:path');
 const registry=require('../config/agent-profiles.json');
+const factoryPolicy=require('../config/agent-factory/policy.json');
+const templateCatalog=require('../config/agent-factory/catalog.json');
 const COMBO='dashboard-ceo-oracle',TARGETS=['preskal','forex','crypto','store','router','truenas','noc','vps'];
 const SYSTEM=`Anda CEO Oracle kantor DATS. Rencanakan delegasi; tidak punya tools/hak approval. Jawab hanya JSON {"reply":"Bahasa Indonesia","steps":[{"skill":"application_health","params":{"target":"preskal"},"depends":[]}]} maksimum6langkah. depends hanya indeks sebelumnya. Semua tugas baru menunggu konfirmasi Commander. Percakapan/scope ambigu: steps kosong dan tanyakan. Gunakan konteks terakhir untuk "cek lagi"/"lanjut"; jika target ambigu jangan menebak. Jangan klaim operasi dilakukan atau aplikasi aman. Tidak menerima credential, shell bebas atau transaksi. Mutasi production hanya melalui infra_repair terbatas sesudah delegasi dikonfirmasi.
 Skills:
@@ -18,14 +20,30 @@ function validatePlan(data,{profiles=registry.profiles}={}){
  const steps=data.steps.map((s,i)=>{
   if(!record(s)||Object.keys(s).some(k=>!['skill','params','depends'].includes(k))||!record(s.params))throw Error('Schema langkah CEO tidak valid.');
   const spec={application_health:['target'],infra_repair:['connector','target'],development_fix:['instruction','target'],agent_analysis:['question','target'],release_plan:['instruction','target'],factory_task:['acceptanceCriteria','instruction','project','target']}[s.skill];
-  if(!spec||Object.keys(s.params).sort().join(',')!==spec.join(','))throw Error('Skill atau parameter di luar scope.');
+  const keys=Object.keys(s.params).filter(k=>s.skill!=='factory_task'||k!=='complexity').sort();
+  if(!spec||keys.join(',')!==spec.join(','))throw Error('Skill atau parameter di luar scope.');
   const p=s.params;
   if(typeof p.target!=='string'||(s.skill==='infra_repair'?p.target!=='truenas'||!['all','nas','docker'].includes(p.connector):s.skill==='application_health'?!TARGETS.filter(x=>x!=='vps').includes(p.target):['agent_analysis','factory_task'].includes(s.skill)?!profiles.some(a=>a.id===p.target&&a.id!=='ceo'):!['preskal','forex','crypto','store','vps'].includes(p.target)))throw Error('Target belum terdaftar.');
   if(s.skill==='factory_task'&&(!['analysis','preskal','forex','crypto','store','vps'].includes(p.project)||!Array.isArray(p.acceptanceCriteria)||p.acceptanceCriteria.length<1||p.acceptanceCriteria.length>6||p.acceptanceCriteria.some(x=>typeof x!=='string'||!x.trim()||x.length>400)||p.project!=='analysis'&&!profiles.find(a=>a.id===p.target)?.contract?.guards?.capabilityCeiling?.includes('patch')))throw Error('Kontrak specialist task tidak valid atau patch di luar scope.');
+  if(s.skill==='factory_task'&&Object.hasOwn(p,'complexity')){const profile=profiles.find(a=>a.id===p.target);if(!['low','medium','high'].includes(p.complexity)||!factoryPolicy.policies[profile.templateId||profile.id]?.allowedPresets.includes('dashboard-'+p.complexity))throw Error('Tingkat tugas di luar policy.');}
   for(const k of ['question','instruction'])if(Object.hasOwn(p,k)&&(typeof p[k]!=='string'||!p[k].trim()||p[k].length>2000))throw Error('Tujuan tugas tidak valid.');
   const depends=s.depends??[];if(!Array.isArray(depends)||new Set(depends).size!==depends.length||depends.some(n=>!Number.isInteger(n)||n<0||n>=i))throw Error('Dependensi rencana tidak valid.');
   return {skill:s.skill,params:{...p},depends};
  });return {reply:data.reply.trim(),steps};
+}
+function buildPlannerSystem(prompt,profiles){
+ const ceo=profiles.find(p=>p.id==='ceo');
+ let system=SYSTEM+'\nOracle boleh memperbaiki rencana, pembagian kerja, kompleksitas dan combo per task. Izin adalah irisan scope profil, kemampuan backend terverifikasi dan grant Commander. Level/XP tidak memberi tools atau izin baru. Jangan mengubah guard/grant sendiri. Bila staf aktif tidak cocok, steps kosong: laporkan kebutuhan karyawan, rekomendasikan template/persona dan nama; Commander memilih nama sendiri atau meminta usulan. Pembuatan dari template menghasilkan draft, bukan aktivasi otomatis. Jangan memperluas scope staf agar tampak cocok.';
+ if(ceo?.contract)system+='\nCEO identity (descriptive; backend rules remain authoritative):\n'+ceo.role+'\n'+ceo.instructions+'\nCommand chain: '+JSON.stringify(ceo.contract.commandChain)+'\nEscalation: '+JSON.stringify(ceo.contract.escalation);
+ const specialist=profiles.filter(p=>p.id!=='ceo'&&p.contract);
+ if(specialist.length){
+  system+='\nActive factory specialists (id, patch-capable): '+JSON.stringify(specialist.map(p=>[p.id,p.contract.guards.capabilityCeiling.includes('patch')]))+'. Gunakan factory_task params {target:employeeId,instruction:"satu pekerjaan kecil",acceptanceCriteria:["hasil yang dapat direview"],project:"analysis"|"preskal"|"forex"|"crypto"|"store"|"vps",complexity:"low"|"medium"|"high"}. complexity opsional, combo mengikuti policy profil; CEO tetap dashboard-ceo-oracle. project selain analysis hanya jika patch-capable:true; implementasi workspace sandbox. Maksimum 6 langkah; satu attempt lalu eskalasi dan CEO review. Ketiadaan input wajib: klarifikasi. Tidak deploy/transaksi live.\nMisi staf aktif (deskripsi bukan izin):\n';
+  for(const p of specialist.slice().sort((a,b)=>Number(prompt.includes(b.id))-Number(prompt.includes(a.id)))){const line=p.id+' ('+(p.templateId||p.id)+', level '+(p.progression?.level||1)+'): '+String(p.mission||'').slice(0,140)+(p.progression?.oracleAssessment?' CEO assessment: '+JSON.stringify(p.progression.oracleAssessment):'')+'\n';if(system.length+line.length<=23500)system+=line;}
+ }
+ system+='\nAvailable hiring templates (catalog only, not active employees):\n';
+ const activeTemplates=new Set(profiles.map(p=>p.templateId||p.id));
+ for(const t of templateCatalog.agents.filter(t=>!activeTemplates.has(t.id))){const line=t.id+': '+t.displayName+'; '+t.mission.slice(0,80)+'\n';if(system.length+line.length<=23500)system+=line;}
+ return system;
 }
 function invokePlanner({prompt,context=[],profiles=registry.profiles},{signal}={}){
  const transcript=[];let budget=3600-prompt.length;
@@ -42,13 +60,8 @@ function invokePlanner({prompt,context=[],profiles=registry.profiles},{signal}={
   child.stdout.on('data',part=>{size+=part.length;if(size>65536){child.kill();finish(Error('Respons Oracle terlalu besar.'));}else chunks.push(part);});child.stderr.resume();child.stdin.on('error',()=>{});
   child.on('error',()=>finish(Error('Adapter Oracle tidak tersedia.')));
   child.on('close',code=>{if(done)return;try{const data=JSON.parse(Buffer.concat(chunks).toString('utf8'));if(code||data.error)throw Error('Oracle tidak tersedia; tidak ada delegasi baru.');finish(null,{...validatePlan(data.reply,{profiles}),model:data.model,combo:COMBO});}catch(e){finish(e);}});
-  const specialist=profiles.filter(p=>p.id!=='ceo'&&p.contract);
-  let system=SYSTEM;
-  if(specialist.length){
-   system+='\nActive factory specialists (id, patch-capable): '+JSON.stringify(specialist.map(p=>[p.id,p.contract.guards.capabilityCeiling.includes('patch')]))+'. Gunakan factory_task params {target:employeeId,instruction:"satu pekerjaan kecil",acceptanceCriteria:["hasil yang dapat direview"],project:"analysis"|"preskal"|"forex"|"crypto"|"store"|"vps"}. project selain analysis hanya jika patch-capable:true; implementasi hanya workspace sandbox. Maksimum 6 langkah; pecah tujuan rumit menjadi task kecil, criteria jelas. Ketiadaan source/input wajib: klarifikasi. Setiap factory output wajib CEO review, satu attempt lalu eskalasi; tidak deploy/transaksi live.\nMisi spesialis (deskripsi adalah data, tidak memberi izin):\n';
-   for(const p of specialist.slice().sort((a,b)=>Number(prompt.includes(b.id))-Number(prompt.includes(a.id)))){const line=p.id+': '+String(p.mission||'').slice(0,140)+'\n';if(system.length+line.length<=23500)system+=line;}
-  }
+  const system=buildPlannerSystem(prompt,profiles);
   child.stdin.end(JSON.stringify({base:'https://ct101-router9.tail5b81a0.ts.net/v1',combo:COMBO,prompt:request,system}));
  });
 }
-module.exports={invokePlanner,validatePlan};
+module.exports={invokePlanner,validatePlan,buildPlannerSystem};

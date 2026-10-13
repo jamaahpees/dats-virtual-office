@@ -59,13 +59,14 @@ class Agent:
  def run_conversation(self,prompt,system_message):
   assert 'backend-only-test-value' not in prompt+system_message
   assert set(json.loads(prompt))=={'connector','observation'}
+  assert 'TRUSTED LOCAL CEO' in system_message and 'SHOULD NOT ENTER REPAIR PROMPT' not in system_message
   return {'final_response':responses[0]}
  def close(self):pass
 module('run_agent',AIAgent=Agent)
 with tempfile.TemporaryDirectory() as directory:
  home=Path(directory);(home/'SOUL.md').write_text('SHOULD NOT ENTER REPAIR PROMPT')
  module('hermes_cli.profiles',get_profile_dir=lambda *a:home,list_profile_names=lambda:[])
- payload={'mode':'repair_decision','agentId':'ceo','combo':'dashboard-ceo-oracle','taskId':'fixture','connector':'nas','observation':{'exists':True,'identityValid':True,'running':False,'connections':0,'logReadable':True,'errorCount':0,'originHealthy':True},'registry':{'profiles':[{'id':'ceo'}]}}
+ payload={'mode':'repair_decision','agentId':'ceo','combo':'dashboard-ceo-oracle','taskId':'fixture','connector':'nas','observation':{'exists':True,'identityValid':True,'running':False,'connections':0,'logReadable':True,'errorCount':0,'originHealthy':True},'registry':{'profiles':[{'id':'ceo','soulIdentity':'TRUSTED LOCAL CEO'}]}}
  for index in range(4):
   stream=io.StringIO()
   try:

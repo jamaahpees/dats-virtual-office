@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "taskId": "task-crypto-fix-001",
+  "correlationId": "goal-crypto-quality-001",
+  "parentTaskId": "plan-crypto-quality-001",
+  "tenantId": "achmad-office",
+  "projectId": "crypto-paper-bot",
+  "requesterId": "commander-achmad",
+  "coordinatorId": "ceo",
+  "assigneeId": "fixer-crypto",
+  "profileTemplateId": "fixer-crypto",
+  "profileVersion": "1.1.0",
+  "policyVersion": "1.0.0",
+  "status": "draft",
+  "goal": "Reproduksi dan perbaiki perhitungan fee pada simulasi bot; pertahankan perilaku yang tidak terkait.",
+  "inputs": [
+    {
+      "ref": "artifact:reproduction-001",
+      "purpose": "Langkah reproduksi, expected/actual, source revision tersanitasi"
+    }
+  ],
+  "deliverables": [
+    "Patch terbatas beserta diff",
+    "Hasil tes fee dan regresi",
+    "Risiko, asumsi dan langkah rollback"
+  ],
+  "acceptanceCriteria": [
+    "AC-1: hasil fee sesuai fixture yang disetujui",
+    "AC-2: tes regresi terkait lulus dengan evidence backend",
+    "AC-3: tidak ada jalur live trading atau secret yang diakses"
+  ],
+  "scope": {
+    "targetIds": [
+      "repo:crypto-paper-bot"
+    ],
+    "resourceIds": [
+      "workspace:crypto-fix-001"
+    ],
+    "environment": "sandbox",
+    "allowedActions": [
+      "artifact.read",
+      "workspace.patch",
+      "test.run"
+    ],
+    "maxClassification": "internal",
+    "outOfScope": [
+      "live trading",
+      "API key",
+      "leverage",
+      "production deploy",
+      "wallet signing"
+    ]
+  },
+  "budget": {
+    "maxModelCalls": 6,
+    "maxToolCalls": 12,
+    "maxCostUSD": 1.0,
+    "maxTransportRetries": 1,
+    "maxSelfRevisionRounds": 1,
+    "maxInputTokens": 48000,
+    "maxOutputTokens": 6000,
+    "maxDelegationDepth": 0
+  },
+  "createdAt": "2026-10-13T11:00:00+08:00",
+  "deadlineAt": "2026-10-13T11:15:00+08:00",
+  "grantId": "grant-example-not-issued",
+  "review": {
+    "reviewerProfileId": "qa-engineer",
+    "required": true,
+    "acceptanceAuthority": "ceo"
+  }
+}

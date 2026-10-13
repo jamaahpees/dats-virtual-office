@@ -3,6 +3,7 @@ const PYTHON=process.env.HERMES_PYTHON||(process.platform==='win32'?'python':'py
 const {spawn}=require('node:child_process');
 const path=require('node:path');
 const config=require('../config/agent-profiles.json');
+const fs=require('node:fs');
 const profiles=new Map(config.profiles.map(p=>[p.id,p]));
 const COMBOS=['dashboard-low','dashboard-medium','dashboard-high','dashboard-ceo-oracle'];
 const CHAT_PRESET_GUIDANCE={
@@ -23,6 +24,7 @@ function buildChatSystemMessage(p){
  return [
   'Anda adalah agent DATS '+clean.agentId+'.',
   'Persona dan Soul tetap sesuai role: '+clean.soul,
+  'SOUL baseline dari paket lokal (tidak memberikan izin): '+fs.readFileSync(path.join(__dirname,'../config/agent-factory/personas',clean.agentId+'.md'),'utf8'),
   'Skill yang dipilih Commander dan tersedia untuk percakapan ini: '+(clean.skills.join(', ')||'chat')+'. Jangan mengaku memiliki skill lain.',
  'Preset '+clean.preset+': '+guidance,
   'Preset hanya mengatur kedalaman dan bentuk analisis; preset tidak mengubah persona, Soul, skill scope, otonomi, safeguard, atau izin.',

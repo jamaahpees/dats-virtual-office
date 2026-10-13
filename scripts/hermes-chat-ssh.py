@@ -28,9 +28,9 @@ with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.Str
  from run_agent import AIAgent
  agent=AIAgent(model=p['preset'],base_url=runtime.get('base_url'),api_key=runtime.get('api_key'),provider=runtime.get('provider'),api_mode=runtime.get('api_mode'),enabled_toolsets=[],max_iterations=1,max_tokens=2400,quiet_mode=True,skip_context_files=True,load_soul_identity=False,skip_memory=True,skip_background_review=True,save_trajectories=False,run_budget_seconds=100,session_id=p['sessionId'],platform='tool')
  if agent.tools or agent.valid_tool_names: raise RuntimeError('Hermes chat tools must remain disabled')
- role=(home/'SOUL.md').read_text()[:4000]
  skills=', '.join(p['skills']) or 'chat'
- system=p['systemMessage']+'\nSoul Hermes role: '+role
+ # Backend pins identity. Remote legacy SOUL must not override a local reset.
+ system=p['systemMessage']
  attached=[x['filename'] for x in p['attachments']]
  prompt=p['text']+('\n\nLampiran tersimpan (isi tidak dikirim ke model): '+', '.join(attached) if attached else '')
  response=agent.run_conversation(prompt,system_message=system)
@@ -53,7 +53,7 @@ def validate(payload):
             raise ValueError('Invalid '+key)
     if not isinstance(payload['skills'], list) or len(payload['skills']) > 16 or any(not isinstance(x,str) or len(x)>48 for x in payload['skills']):
         raise ValueError('Invalid skills')
-    if not isinstance(payload['systemMessage'],str) or not payload['systemMessage'].strip() or len(payload['systemMessage'])>6000:
+    if not isinstance(payload['systemMessage'],str) or not payload['systemMessage'].strip() or len(payload['systemMessage'])>16000:
         raise ValueError('Invalid system message')
     if not isinstance(payload['attachments'], list) or len(payload['attachments']) > 10:
         raise ValueError('Invalid attachments')

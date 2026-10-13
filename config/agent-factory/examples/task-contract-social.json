@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "taskId": "task-instagram-draft-001",
+  "correlationId": "goal-kaliman-content-001",
+  "parentTaskId": "plan-kaliman-content-001",
+  "tenantId": "achmad-office",
+  "projectId": "kaliman-social",
+  "requesterId": "commander-achmad",
+  "coordinatorId": "ceo",
+  "assigneeId": "instagram-specialist",
+  "profileTemplateId": "instagram-specialist",
+  "profileVersion": "1.1.0",
+  "policyVersion": "1.0.0",
+  "status": "draft",
+  "goal": "Buat draft carousel progres proyek dari fakta yang tersedia; tandai fakta yang belum dikonfirmasi.",
+  "inputs": [
+    {
+      "ref": "artifact:brand-and-project-brief",
+      "purpose": "Fakta proyek dan panduan brand yang diizinkan"
+    }
+  ],
+  "deliverables": [
+    "Draft slide dan caption",
+    "Daftar fakta/sumber",
+    "Pertanyaan untuk data yang belum tersedia"
+  ],
+  "acceptanceCriteria": [
+    "AC-1: setiap angka dan klaim proyek memiliki sumber",
+    "AC-2: gaya sesuai brief brand",
+    "AC-3: tidak ada posting, DM atau iklan yang dijalankan"
+  ],
+  "scope": {
+    "targetIds": [
+      "brand:kaliman"
+    ],
+    "resourceIds": [
+      "artifact:instagram-draft"
+    ],
+    "environment": "sandbox",
+    "allowedActions": [
+      "artifact.read",
+      "artifact.draft.write"
+    ],
+    "maxClassification": "internal",
+    "outOfScope": [
+      "social.publish",
+      "message.send",
+      "ads.spend",
+      "data pelanggan mentah"
+    ]
+  },
+  "budget": {
+    "maxModelCalls": 4,
+    "maxToolCalls": 12,
+    "maxCostUSD": 0.5,
+    "maxTransportRetries": 1,
+    "maxSelfRevisionRounds": 1,
+    "maxInputTokens": 24000,
+    "maxOutputTokens": 4000,
+    "maxDelegationDepth": 0
+  },
+  "createdAt": "2026-10-13T11:00:00+08:00",
+  "deadlineAt": "2026-10-13T11:08:00+08:00",
+  "grantId": "grant-example-not-issued",
+  "review": {
+    "reviewerProfileId": "brand-editor",
+    "required": true,
+    "acceptanceAuthority": "ceo"
+  }
+}

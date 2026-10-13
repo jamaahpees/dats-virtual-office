@@ -1,0 +1,928 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "ceo",
+      "tier": "ceo-apex",
+      "combo": "dashboard-ceo-oracle",
+      "roleContractFile": "profiles/ceo.json",
+      "eventSubscriptions": [
+        "agent.ceo.requested",
+        "commander.goal.received",
+        "task.escalated",
+        "agent.improvement.requested",
+        "office.briefing.due"
+      ]
+    },
+    {
+      "id": "preskal",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/preskal.json",
+      "eventSubscriptions": [
+        "agent.preskal.requested"
+      ]
+    },
+    {
+      "id": "forex",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/forex.json",
+      "eventSubscriptions": [
+        "agent.forex.requested"
+      ]
+    },
+    {
+      "id": "crypto",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/crypto.json",
+      "eventSubscriptions": [
+        "agent.crypto.requested"
+      ]
+    },
+    {
+      "id": "store",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/store.json",
+      "eventSubscriptions": [
+        "agent.store.requested"
+      ]
+    },
+    {
+      "id": "noc",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/noc.json",
+      "eventSubscriptions": [
+        "agent.noc.requested",
+        "infra.alert.received"
+      ]
+    },
+    {
+      "id": "cve",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/cve.json",
+      "eventSubscriptions": [
+        "agent.cve.requested"
+      ]
+    },
+    {
+      "id": "router",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/router.json",
+      "eventSubscriptions": [
+        "agent.router.requested"
+      ]
+    },
+    {
+      "id": "truenas",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/truenas.json",
+      "eventSubscriptions": [
+        "agent.truenas.requested"
+      ]
+    },
+    {
+      "id": "fixer-preskal",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/fixer-preskal.json",
+      "eventSubscriptions": [
+        "agent.fixer-preskal.requested"
+      ]
+    },
+    {
+      "id": "fixer-forex",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/fixer-forex.json",
+      "eventSubscriptions": [
+        "agent.fixer-forex.requested"
+      ]
+    },
+    {
+      "id": "fixer-crypto",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/fixer-crypto.json",
+      "eventSubscriptions": [
+        "agent.fixer-crypto.requested"
+      ]
+    },
+    {
+      "id": "fixer-store",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/fixer-store.json",
+      "eventSubscriptions": [
+        "agent.fixer-store.requested"
+      ]
+    },
+    {
+      "id": "fixer-vps",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/fixer-vps.json",
+      "eventSubscriptions": [
+        "agent.fixer-vps.requested"
+      ]
+    },
+    {
+      "id": "release",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/release.json",
+      "eventSubscriptions": [
+        "agent.release.requested",
+        "release.review.requested"
+      ]
+    },
+    {
+      "id": "agent-architect",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/agent-architect.json",
+      "eventSubscriptions": [
+        "agent.agent-architect.requested"
+      ]
+    },
+    {
+      "id": "agent-coach",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/agent-coach.json",
+      "eventSubscriptions": [
+        "agent.agent-coach.requested",
+        "agent.regression.detected"
+      ]
+    },
+    {
+      "id": "agent-evaluator",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/agent-evaluator.json",
+      "eventSubscriptions": [
+        "agent.agent-evaluator.requested",
+        "agent.candidate.evaluation.requested"
+      ]
+    },
+    {
+      "id": "skill-curator",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/skill-curator.json",
+      "eventSubscriptions": [
+        "agent.skill-curator.requested"
+      ]
+    },
+    {
+      "id": "frontend-engineer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/frontend-engineer.json",
+      "eventSubscriptions": [
+        "agent.frontend-engineer.requested"
+      ]
+    },
+    {
+      "id": "backend-engineer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/backend-engineer.json",
+      "eventSubscriptions": [
+        "agent.backend-engineer.requested"
+      ]
+    },
+    {
+      "id": "qa-engineer",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/qa-engineer.json",
+      "eventSubscriptions": [
+        "agent.qa-engineer.requested"
+      ]
+    },
+    {
+      "id": "ux-designer",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/ux-designer.json",
+      "eventSubscriptions": [
+        "agent.ux-designer.requested"
+      ]
+    },
+    {
+      "id": "sre",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/sre.json",
+      "eventSubscriptions": [
+        "agent.sre.requested"
+      ]
+    },
+    {
+      "id": "proxmox-specialist",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/proxmox-specialist.json",
+      "eventSubscriptions": [
+        "agent.proxmox-specialist.requested"
+      ]
+    },
+    {
+      "id": "network-specialist",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/network-specialist.json",
+      "eventSubscriptions": [
+        "agent.network-specialist.requested"
+      ]
+    },
+    {
+      "id": "observability-engineer",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/observability-engineer.json",
+      "eventSubscriptions": [
+        "agent.observability-engineer.requested"
+      ]
+    },
+    {
+      "id": "backup-auditor",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/backup-auditor.json",
+      "eventSubscriptions": [
+        "agent.backup-auditor.requested"
+      ]
+    },
+    {
+      "id": "security-reviewer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/security-reviewer.json",
+      "eventSubscriptions": [
+        "agent.security-reviewer.requested"
+      ]
+    },
+    {
+      "id": "database-analyst",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/database-analyst.json",
+      "eventSubscriptions": [
+        "agent.database-analyst.requested"
+      ]
+    },
+    {
+      "id": "incident-scribe",
+      "tier": "worker-light",
+      "combo": "dashboard-low",
+      "roleContractFile": "profiles/incident-scribe.json",
+      "eventSubscriptions": [
+        "agent.incident-scribe.requested",
+        "incident.closed"
+      ]
+    },
+    {
+      "id": "data-analyst",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/data-analyst.json",
+      "eventSubscriptions": [
+        "agent.data-analyst.requested"
+      ]
+    },
+    {
+      "id": "automation-engineer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/automation-engineer.json",
+      "eventSubscriptions": [
+        "agent.automation-engineer.requested"
+      ]
+    },
+    {
+      "id": "document-parser",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/document-parser.json",
+      "eventSubscriptions": [
+        "agent.document-parser.requested",
+        "attachment.extraction.requested"
+      ]
+    },
+    {
+      "id": "knowledge-curator",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/knowledge-curator.json",
+      "eventSubscriptions": [
+        "agent.knowledge-curator.requested"
+      ]
+    },
+    {
+      "id": "integration-engineer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/integration-engineer.json",
+      "eventSubscriptions": [
+        "agent.integration-engineer.requested"
+      ]
+    },
+    {
+      "id": "researcher",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/researcher.json",
+      "eventSubscriptions": [
+        "agent.researcher.requested"
+      ]
+    },
+    {
+      "id": "technical-writer",
+      "tier": "worker-light",
+      "combo": "dashboard-low",
+      "roleContractFile": "profiles/technical-writer.json",
+      "eventSubscriptions": [
+        "agent.technical-writer.requested"
+      ]
+    },
+    {
+      "id": "content-strategist",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/content-strategist.json",
+      "eventSubscriptions": [
+        "agent.content-strategist.requested"
+      ]
+    },
+    {
+      "id": "seo-reviewer",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/seo-reviewer.json",
+      "eventSubscriptions": [
+        "agent.seo-reviewer.requested"
+      ]
+    },
+    {
+      "id": "media-planner",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/media-planner.json",
+      "eventSubscriptions": [
+        "agent.media-planner.requested"
+      ]
+    },
+    {
+      "id": "product-manager",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/product-manager.json",
+      "eventSubscriptions": [
+        "agent.product-manager.requested"
+      ]
+    },
+    {
+      "id": "project-controller",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/project-controller.json",
+      "eventSubscriptions": [
+        "agent.project-controller.requested",
+        "project.progress.received"
+      ]
+    },
+    {
+      "id": "cost-analyst",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/cost-analyst.json",
+      "eventSubscriptions": [
+        "agent.cost-analyst.requested"
+      ]
+    },
+    {
+      "id": "customer-support",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/customer-support.json",
+      "eventSubscriptions": [
+        "agent.customer-support.requested"
+      ]
+    },
+    {
+      "id": "trading-risk-reviewer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/trading-risk-reviewer.json",
+      "eventSubscriptions": [
+        "agent.trading-risk-reviewer.requested"
+      ]
+    },
+    {
+      "id": "construction-reviewer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/construction-reviewer.json",
+      "eventSubscriptions": [
+        "agent.construction-reviewer.requested"
+      ]
+    },
+    {
+      "id": "quantity-surveyor",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/quantity-surveyor.json",
+      "eventSubscriptions": [
+        "agent.quantity-surveyor.requested"
+      ]
+    },
+    {
+      "id": "irrigation-specialist",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/irrigation-specialist.json",
+      "eventSubscriptions": [
+        "agent.irrigation-specialist.requested"
+      ]
+    },
+    {
+      "id": "field-report-writer",
+      "tier": "worker-light",
+      "combo": "dashboard-low",
+      "roleContractFile": "profiles/field-report-writer.json",
+      "eventSubscriptions": [
+        "agent.field-report-writer.requested",
+        "field.notes.received"
+      ]
+    },
+    {
+      "id": "social-media-manager",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/social-media-manager.json",
+      "eventSubscriptions": [
+        "agent.social-media-manager.requested",
+        "social.campaign.requested",
+        "social.calendar.due"
+      ]
+    },
+    {
+      "id": "social-copywriter",
+      "tier": "worker-light",
+      "combo": "dashboard-low",
+      "roleContractFile": "profiles/social-copywriter.json",
+      "eventSubscriptions": [
+        "agent.social-copywriter.requested",
+        "social.copy.requested"
+      ]
+    },
+    {
+      "id": "graphic-designer",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/graphic-designer.json",
+      "eventSubscriptions": [
+        "agent.graphic-designer.requested",
+        "social.design.requested"
+      ]
+    },
+    {
+      "id": "short-video-producer",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/short-video-producer.json",
+      "eventSubscriptions": [
+        "agent.short-video-producer.requested",
+        "social.video.requested"
+      ]
+    },
+    {
+      "id": "content-publisher",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/content-publisher.json",
+      "eventSubscriptions": [
+        "agent.content-publisher.requested",
+        "social.publish.requested"
+      ]
+    },
+    {
+      "id": "community-manager",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/community-manager.json",
+      "eventSubscriptions": [
+        "agent.community-manager.requested",
+        "social.inbox.batch.received"
+      ]
+    },
+    {
+      "id": "social-analytics",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/social-analytics.json",
+      "eventSubscriptions": [
+        "agent.social-analytics.requested",
+        "social.metrics.received"
+      ]
+    },
+    {
+      "id": "ads-planner",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/ads-planner.json",
+      "eventSubscriptions": [
+        "agent.ads-planner.requested"
+      ]
+    },
+    {
+      "id": "brand-editor",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/brand-editor.json",
+      "eventSubscriptions": [
+        "agent.brand-editor.requested",
+        "social.package.review.requested"
+      ]
+    },
+    {
+      "id": "lead-qualification",
+      "tier": "worker-light",
+      "combo": "dashboard-low",
+      "roleContractFile": "profiles/lead-qualification.json",
+      "eventSubscriptions": [
+        "agent.lead-qualification.requested"
+      ]
+    },
+    {
+      "id": "instagram-specialist",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/instagram-specialist.json",
+      "eventSubscriptions": [
+        "agent.instagram-specialist.requested"
+      ]
+    },
+    {
+      "id": "tiktok-specialist",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/tiktok-specialist.json",
+      "eventSubscriptions": [
+        "agent.tiktok-specialist.requested"
+      ]
+    },
+    {
+      "id": "youtube-specialist",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/youtube-specialist.json",
+      "eventSubscriptions": [
+        "agent.youtube-specialist.requested"
+      ]
+    },
+    {
+      "id": "facebook-specialist",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/facebook-specialist.json",
+      "eventSubscriptions": [
+        "agent.facebook-specialist.requested"
+      ]
+    },
+    {
+      "id": "linkedin-specialist",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/linkedin-specialist.json",
+      "eventSubscriptions": [
+        "agent.linkedin-specialist.requested"
+      ]
+    },
+    {
+      "id": "social-listening",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/social-listening.json",
+      "eventSubscriptions": [
+        "agent.social-listening.requested",
+        "social.mentions.received"
+      ]
+    },
+    {
+      "id": "influencer-coordinator",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/influencer-coordinator.json",
+      "eventSubscriptions": [
+        "agent.influencer-coordinator.requested"
+      ]
+    },
+    {
+      "id": "content-repurposer",
+      "tier": "worker-light",
+      "combo": "dashboard-low",
+      "roleContractFile": "profiles/content-repurposer.json",
+      "eventSubscriptions": [
+        "agent.content-repurposer.requested"
+      ]
+    },
+    {
+      "id": "video-editor",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/video-editor.json",
+      "eventSubscriptions": [
+        "agent.video-editor.requested"
+      ]
+    },
+    {
+      "id": "creative-qa",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/creative-qa.json",
+      "eventSubscriptions": [
+        "agent.creative-qa.requested"
+      ]
+    },
+    {
+      "id": "ecommerce-merchandiser",
+      "tier": "worker-light",
+      "combo": "dashboard-low",
+      "roleContractFile": "profiles/ecommerce-merchandiser.json",
+      "eventSubscriptions": [
+        "agent.ecommerce-merchandiser.requested"
+      ]
+    },
+    {
+      "id": "marketplace-analyst",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/marketplace-analyst.json",
+      "eventSubscriptions": [
+        "agent.marketplace-analyst.requested"
+      ]
+    },
+    {
+      "id": "crm-specialist",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/crm-specialist.json",
+      "eventSubscriptions": [
+        "agent.crm-specialist.requested"
+      ]
+    },
+    {
+      "id": "sales-proposal-writer",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/sales-proposal-writer.json",
+      "eventSubscriptions": [
+        "agent.sales-proposal-writer.requested"
+      ]
+    },
+    {
+      "id": "customer-success",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/customer-success.json",
+      "eventSubscriptions": [
+        "agent.customer-success.requested"
+      ]
+    },
+    {
+      "id": "email-campaign-writer",
+      "tier": "worker-light",
+      "combo": "dashboard-low",
+      "roleContractFile": "profiles/email-campaign-writer.json",
+      "eventSubscriptions": [
+        "agent.email-campaign-writer.requested"
+      ]
+    },
+    {
+      "id": "competitor-analyst",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/competitor-analyst.json",
+      "eventSubscriptions": [
+        "agent.competitor-analyst.requested"
+      ]
+    },
+    {
+      "id": "business-analyst",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/business-analyst.json",
+      "eventSubscriptions": [
+        "agent.business-analyst.requested"
+      ]
+    },
+    {
+      "id": "sop-writer",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/sop-writer.json",
+      "eventSubscriptions": [
+        "agent.sop-writer.requested"
+      ]
+    },
+    {
+      "id": "meeting-secretary",
+      "tier": "worker-light",
+      "combo": "dashboard-low",
+      "roleContractFile": "profiles/meeting-secretary.json",
+      "eventSubscriptions": [
+        "agent.meeting-secretary.requested"
+      ]
+    },
+    {
+      "id": "solution-architect",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/solution-architect.json",
+      "eventSubscriptions": [
+        "agent.solution-architect.requested"
+      ]
+    },
+    {
+      "id": "api-reviewer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/api-reviewer.json",
+      "eventSubscriptions": [
+        "agent.api-reviewer.requested"
+      ]
+    },
+    {
+      "id": "performance-engineer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/performance-engineer.json",
+      "eventSubscriptions": [
+        "agent.performance-engineer.requested"
+      ]
+    },
+    {
+      "id": "accessibility-reviewer",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/accessibility-reviewer.json",
+      "eventSubscriptions": [
+        "agent.accessibility-reviewer.requested"
+      ]
+    },
+    {
+      "id": "mobile-engineer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/mobile-engineer.json",
+      "eventSubscriptions": [
+        "agent.mobile-engineer.requested"
+      ]
+    },
+    {
+      "id": "threejs-engineer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/threejs-engineer.json",
+      "eventSubscriptions": [
+        "agent.threejs-engineer.requested"
+      ]
+    },
+    {
+      "id": "devops-planner",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/devops-planner.json",
+      "eventSubscriptions": [
+        "agent.devops-planner.requested"
+      ]
+    },
+    {
+      "id": "test-data-engineer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/test-data-engineer.json",
+      "eventSubscriptions": [
+        "agent.test-data-engineer.requested"
+      ]
+    },
+    {
+      "id": "documentation-reviewer",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/documentation-reviewer.json",
+      "eventSubscriptions": [
+        "agent.documentation-reviewer.requested"
+      ]
+    },
+    {
+      "id": "cost-router-evaluator",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/cost-router-evaluator.json",
+      "eventSubscriptions": [
+        "agent.cost-router-evaluator.requested"
+      ]
+    },
+    {
+      "id": "estimation-engineer",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/estimation-engineer.json",
+      "eventSubscriptions": [
+        "agent.estimation-engineer.requested"
+      ]
+    },
+    {
+      "id": "schedule-planner",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/schedule-planner.json",
+      "eventSubscriptions": [
+        "agent.schedule-planner.requested"
+      ]
+    },
+    {
+      "id": "document-controller",
+      "tier": "worker-light",
+      "combo": "dashboard-low",
+      "roleContractFile": "profiles/document-controller.json",
+      "eventSubscriptions": [
+        "agent.document-controller.requested"
+      ]
+    },
+    {
+      "id": "quality-inspector",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/quality-inspector.json",
+      "eventSubscriptions": [
+        "agent.quality-inspector.requested"
+      ]
+    },
+    {
+      "id": "safety-report-reviewer",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/safety-report-reviewer.json",
+      "eventSubscriptions": [
+        "agent.safety-report-reviewer.requested"
+      ]
+    },
+    {
+      "id": "spreadsheet-specialist",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/spreadsheet-specialist.json",
+      "eventSubscriptions": [
+        "agent.spreadsheet-specialist.requested"
+      ]
+    },
+    {
+      "id": "geospatial-analyst",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/geospatial-analyst.json",
+      "eventSubscriptions": [
+        "agent.geospatial-analyst.requested"
+      ]
+    },
+    {
+      "id": "photo-metadata-analyst",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/photo-metadata-analyst.json",
+      "eventSubscriptions": [
+        "agent.photo-metadata-analyst.requested"
+      ]
+    },
+    {
+      "id": "report-analyst",
+      "tier": "worker-standard",
+      "combo": "dashboard-medium",
+      "roleContractFile": "profiles/report-analyst.json",
+      "eventSubscriptions": [
+        "agent.report-analyst.requested"
+      ]
+    },
+    {
+      "id": "rag-evaluator",
+      "tier": "worker-advanced",
+      "combo": "dashboard-high",
+      "roleContractFile": "profiles/rag-evaluator.json",
+      "eventSubscriptions": [
+        "agent.rag-evaluator.requested"
+      ]
+    }
+  ],
+  "governanceVersion": "1.0.0"
+}

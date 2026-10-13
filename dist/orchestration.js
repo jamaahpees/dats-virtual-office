@@ -88,6 +88,10 @@
     }
     for (const agent of snapshot.agents) {
       const card = node('div', undefined, 'orchestration-card'); card.append(node('h4', agent.label || agent.id), node('p', (agent.division || '') + ' · ' + (agent.enabled === false ? 'Standby' : agent.busy ? 'Bekerja' : 'Idle')));
+      if (agent.factoryManaged) {
+        card.append(node('p', 'Lv ' + (agent.progression?.level || 1) + '/999 · ' + (agent.progression?.xp || 0) + ' XP · ' + agent.preset));
+        card.append(action('Kelola profil di Factory', () => { dialog.close(); byId('factory-open')?.click(); })); agentMount.append(card); continue;
+      }
       const label = node('label', 'Preset '), select = node('select'); select.setAttribute('aria-label', 'Preset ' + (agent.label || agent.id));
       for (const preset of presets.filter(preset => agent.id === 'ceo' ? preset === 'dashboard-ceo-oracle' : preset !== 'dashboard-ceo-oracle')) { const option = node('option', preset); option.value = preset; select.append(option); }
       if (agent.preset && !presets.includes(agent.preset)) { const option = node('option', agent.preset); option.value = agent.preset; select.append(option); }

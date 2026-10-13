@@ -1046,5 +1046,6 @@
         "dashboard-high"
       ]
     }
-  }
+  },
+  "governancePolicyRef": "config/governance-policy.json"
 }

@@ -1,5 +1,7 @@
 # Melanjutkan DATS Office di Codex
 
+Pembaruan 2026-10-13: [Agent Factory reset dan level](AGENT-FACTORY-RESET-AND-LEVELS.md) menjadi acuan roster terbaru. Katalog 100 template, CEO berversi, instance staf baru, nama/persona, XP level 1–999 dan rekomendasi perkembangan Oracle. Karyawan lama diarsipkan bersama histori. Reset maintenance lokal memakai backup/lock; tidak deploy ke CT105.
+
 Status orkestrasi terbaru: baca [HERMES-ORCHESTRATION.md](HERMES-ORCHESTRATION.md). Chat CEO sudah memakai Oracle nyata melalui backend lokal, 15 profil Hermes CT105, antrean tiga worker, checkpoint/recovery, dan eskalasi. Demo/scene kantor existing tetap simulasi; akses NOC lengkap, deployment, SSO dan draft PR otomatis belum aktif. Bagian fitur simulasi di bawah menjelaskan paket dasar sebelum integrasi ini.
 
 ## Membuka proyek

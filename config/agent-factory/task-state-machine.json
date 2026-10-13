@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "authoritativeActor": "backend",
+  "transitions": {
+    "draft": [
+      "needs-input",
+      "ready",
+      "blocked",
+      "cancelled"
+    ],
+    "needs-input": [
+      "draft",
+      "cancelled"
+    ],
+    "ready": [
+      "running",
+      "blocked",
+      "cancelled"
+    ],
+    "running": [
+      "needs-review",
+      "needs-input",
+      "blocked",
+      "failed",
+      "cancelled",
+      "reconciling"
+    ],
+    "reconciling": [
+      "running",
+      "needs-review",
+      "blocked",
+      "failed",
+      "cancelled"
+    ],
+    "needs-review": [
+      "running",
+      "completed",
+      "blocked",
+      "cancelled"
+    ],
+    "blocked": [
+      "draft",
+      "cancelled"
+    ],
+    "failed": [
+      "draft",
+      "cancelled"
+    ],
+    "completed": [],
+    "cancelled": []
+  },
+  "readyRequires": [
+    "contract validation",
+    "resolved target/source",
+    "scoped authorization",
+    "pinned active profile/policy",
+    "route/runtime proof",
+    "budget reservation"
+  ],
+  "completedRequires": [
+    "deliverables stored",
+    "acceptance criteria verified",
+    "independent review if required",
+    "CEO/Commander acceptance",
+    "evidence provenance verified"
+  ],
+  "terminalRetry": "new attempt/task with fresh authorization; no silent revival",
+  "visualStateNeverMutatesTask": true
+}

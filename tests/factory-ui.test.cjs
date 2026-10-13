@@ -15,9 +15,9 @@ w.fetch=async(url,options={})=>{calls.push({url,options});if(url==='/api/auth/se
 w.eval(fs.readFileSync(path.join(root,'factory-ui.js'),'utf8'));
 async function run(){try{
  d.querySelector('#factory-open').click();await settle();assert(d.querySelector('#factory-dialog-panel'),'Factory UI opens from its button');
- assert(d.querySelector('#factory-template'),'Templates load from backend');
+ assert(d.querySelector('#factory-template'),'Templates load from backend');assert(d.querySelector('#factory-create-form [name=displayName]'),'Commander can name a new hire');d.querySelector('#factory-create-form [name=displayName]').value='Budi Writer';
  d.querySelector('#factory-create-form [name=id]').value='writer-1';d.querySelector('#factory-create-form').dispatchEvent(new w.SubmitEvent('submit',{bubbles:true,cancelable:true}));await settle();
- assert(calls.some(c=>c.url==='/api/office/factory/employees'&&c.options.method==='POST'));
+ assert(calls.some(c=>c.url==='/api/office/factory/employees'&&c.options.method==='POST'&&JSON.parse(c.options.body).displayName==='Budi Writer'));assert.match(d.querySelector('#factory-list').textContent,/Lv 1\/999/);assert.match(d.querySelector('#factory-list').textContent,/0 XP/);
  d.querySelector('#factory-profile-form [name=soul]').value='Updated writer soul';d.querySelector('#factory-profile-form').dispatchEvent(new w.SubmitEvent('submit',{bubbles:true,cancelable:true}));await settle();
  assert(calls.some(c=>c.url.endsWith('/writer-1')&&c.options.method==='PATCH'));assert(d.querySelector('[data-factory-evaluate]'));
  d.querySelector('[data-factory-evaluate]').click();await settle();d.querySelector('[data-factory-activate]').click();await settle();

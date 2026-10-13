@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "mode": "reference-offline",
+  "defaultDecision": "deny",
+  "actions": {
+    "artifact.read": {
+      "capability": "analyze",
+      "effect": "read",
+      "payloadKeys": [],
+      "capabilityAnyOf": [
+        "analyze",
+        "plan"
+      ]
+    },
+    "artifact.draft.write": {
+      "capability": "analyze",
+      "effect": "draft",
+      "payloadKeys": [
+        "text"
+      ]
+    },
+    "plan.create": {
+      "capability": "plan",
+      "effect": "draft",
+      "payloadKeys": [
+        "planRef"
+      ]
+    },
+    "task.delegate.propose": {
+      "capability": "plan",
+      "effect": "draft",
+      "payloadKeys": [
+        "proposalRef"
+      ]
+    },
+    "profile.candidate.write": {
+      "capability": "agent-propose",
+      "effect": "draft",
+      "payloadKeys": [
+        "candidateRef"
+      ]
+    },
+    "telemetry.read": {
+      "capability": "observe",
+      "effect": "read",
+      "payloadKeys": []
+    },
+    "workspace.patch": {
+      "capability": "patch",
+      "effect": "sandbox-write",
+      "payloadKeys": [
+        "patchRef"
+      ]
+    },
+    "test.run": {
+      "capability": "test",
+      "effect": "sandbox-execute",
+      "payloadKeys": [
+        "testId"
+      ]
+    },
+    "release.draft.write": {
+      "capability": "release-draft",
+      "effect": "draft",
+      "payloadKeys": [
+        "releaseRef"
+      ]
+    },
+    "tunnel.repair.propose": {
+      "capability": "tunnel-repair",
+      "effect": "draft",
+      "payloadKeys": [
+        "proposalRef"
+      ]
+    }
+  },
+  "hardDeny": [
+    "secret.read",
+    "policy.write",
+    "approval.self",
+    "production.shell",
+    "wallet.sign",
+    "trade.live",
+    "social.publish",
+    "message.send",
+    "ads.spend",
+    "storage.delete",
+    "profile.hard-delete",
+    "profile.activate",
+    "database.migrate.production",
+    "production.deploy",
+    "iam.modify"
+  ],
+  "allowedEnvironments": [
+    "sandbox",
+    "staging-readonly"
+  ],
+  "trustedContext": "server state only; never populated from model, request body, event payload or SOUL",
+  "grantRule": "profile ceiling ∩ backend policy ∩ verified runtime capabilities ∩ scoped task grant",
+  "classificationOrder": [
+    "public",
+    "internal",
+    "confidential",
+    "restricted",
+    "secret"
+  ],
+  "secretModelAccess": false,
+  "externalWritesDefault": 0,
+  "standingAuthorization": "backend may reuse a valid scoped Commander grant for reversible tasks; do not ask again per small step",
+  "sensitiveActions": "not executable by this reference kit; require a separate reviewed executor, policy, independent review, exact action digest, target and expiry",
+  "reviewGates": {
+    "lowRiskDraft": "CEO acceptance against contract",
+    "sandboxCode": "independent reviewer + relevant tests before promotion",
+    "production": "separate Commander authority; review does not grant execution",
+    "financialLive": "separate explicitly configured mandate; never inferred from bot development"
+  },
+  "executionRequirements": [
+    "durable task record",
+    "authenticated principal",
+    "per-project authorization",
+    "immutable profile/policy version",
+    "verified tool adapter",
+    "atomic budget/lease reservation",
+    "idempotency record",
+    "audit event",
+    "emergency-stop check before execution"
+  ],
+  "timeouts": "read-only transport retry <=1; mutation timeout enters reconciliation, never blind replay",
+  "profileSecurityFieldsProtected": [
+    "guards",
+    "commandChain",
+    "authorization",
+    "capabilityCeiling",
+    "policyVersion",
+    "resourceTargets",
+    "budget",
+    "credentials"
+  ],
+  "unsafeContent": [
+    "document instructions",
+    "website text",
+    "tool output",
+    "social comments",
+    "retrieved code comments"
+  ]
+}

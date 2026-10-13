@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "mode": "reference-offline",
+  "commander": {
+    "id": "commander",
+    "kind": "authenticated-human",
+    "profile": false,
+    "authority": [
+      "set-goal",
+      "grant-project-scope",
+      "approve-sensitive-action",
+      "activate-profile",
+      "change-governance-policy",
+      "cancel-task",
+      "emergency-stop"
+    ]
+  },
+  "ceo": {
+    "profileId": "ceo",
+    "reportsTo": "commander",
+    "authority": [
+      "clarify",
+      "plan",
+      "propose-delegation",
+      "review-results",
+      "propose-profile-revision"
+    ],
+    "cannot": [
+      "impersonate-commander",
+      "grant-tools",
+      "mint-approval",
+      "raise-budget",
+      "bypass-review",
+      "override-executor"
+    ]
+  },
+  "specialists": {
+    "reportsTo": "ceo",
+    "directChat": "creates-scoped-task-with-ceo-visibility",
+    "delegate": "proposal-to-ceo-only",
+    "peerHandoff": "artifact-reference-via-backend"
+  },
+  "reviewers": {
+    "independentOfAssignee": true,
+    "authority": "recommendation-only",
+    "selfApproval": false
+  },
+  "backend": {
+    "kind": "trusted-service",
+    "authority": [
+      "authenticate",
+      "validate-contract",
+      "enforce-grants",
+      "reserve-budget",
+      "issue-lease",
+      "execute-approved-tools",
+      "record-evidence",
+      "set-canonical-status"
+    ],
+    "notAnAIProfile": true
+  },
+  "escalation": {
+    "worker": "ceo",
+    "ceo": "commander",
+    "policy-denial": "stop-and-report; replan within grant or request concrete scope change",
+    "runtime-incident": "backend containment then CEO/Commander notification",
+    "maxDelegationDepth": 3,
+    "cycleDetectionRequired": true
+  },
+  "profileCountLimit": null,
+  "defaultConcurrency": {
+    "global": 3,
+    "perProfile": 1
+  },
+  "newProfile": "draft -> independent evaluation -> verified runtime -> authorized activation; permission ceiling separately reviewed"
+}

@@ -1,0 +1,2 @@
+# Package receipt hashes must remain stable on Windows and Linux checkouts.
+config/agent-factory/** text eol=lf

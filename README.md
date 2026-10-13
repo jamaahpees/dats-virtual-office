@@ -65,6 +65,8 @@ Source UI diedit di dist/ tanpa migrasi framework. Peta kode selengkapnya di [AG
 
 ## Agent, Soul, preset dan skill
 
+Paket Agent Factory terbaru: **0.4.0**, 100 template SOUL/kontrak **1.1.0**. Reset lokal mengarsipkan karyawan lama lalu membuat instance operasional baru dari template; tambahan staf dibuat sesuai kebutuhan, diberi nama, direview dan diaktifkan. Oracle memilih kompleksitas task/combo, menilai perkembangan, dan melaporkan kebutuhan staf bila tidak ada persona yang cocok. Level **1–999**/XP berasal dari task berbukti; tidak membuka izin produksi. Panduan, backup dan batas pengujian: [reset dan level Agent Factory](docs/AGENT-FACTORY-RESET-AND-LEVELS.md).
+
 [config/agent-profiles.json](config/agent-profiles.json) memuat 15 profil Hermes:
 
 | Divisi | Profil |
@@ -74,7 +76,7 @@ Source UI diedit di dist/ tanpa migrasi framework. Peta kode selengkapnya di [AG
 | Development | fixer-preskal, fixer-forex, fixer-crypto, fixer-store, fixer-vps |
 | Release | release |
 
-Field role menjadi persona/Soul Hermes. Whitelist chat di scripts/office-chat.cjs dan scripts/hermes-workers.cjs mencakup percakapan, kesehatan aplikasi, observasi infrastruktur, riset berita, analisis trading, perbaikan/review kode, review release, dan katalog vision/video/web/image. Skill dibatasi role. Kapabilitas eksternal harus didukung dan diverifikasi runtime; skill tidak memberikan izin OS atau VPS.
+Registry 15 profil di atas menjadi alias executor legacy; roster aktif dan SOUL berversi berasal dari Agent Factory. Whitelist chat di scripts/office-chat.cjs dan scripts/hermes-workers.cjs mencakup percakapan, kesehatan aplikasi, observasi infrastruktur, riset berita, analisis trading, perbaikan/review kode, review release, dan katalog vision/video/web/image. Skill dibatasi role. Kapabilitas eksternal harus didukung dan diverifikasi runtime; skill tidak memberikan izin OS atau VPS.
 
 Combo default: CEO dashboard-ceo-oracle; PresKal/Forex/Crypto/Store/NOC/Router/TrueNAS dashboard-medium; CVE/Fixer/Release dashboard-high. Agent idle dapat memilih Low/Medium/High; CEO Oracle terkunci. Preset mengubah kedalaman analisis, bukan Soul, whitelist skill, otonomi, safeguard, atau izin.
 
