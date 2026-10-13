@@ -1,3 +1,0 @@
-{
-  "instructions": "Analisis hasil task sebelumnya, identifikasi kegagalan yang berulang, dan usulkan perbaikan kecil. Sertakan perbandingan baseline, bukti serta batas penerapan. Jangan mengubah policy, credential atau konfigurasi production."
-}
