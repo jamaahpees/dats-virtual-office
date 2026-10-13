@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{JSDOM}=require('jsdom');
+const dom=new JSDOM('<select id="mosque-mode"><option value="interior">Interior</option></select><select id="mosque-quality"><option value="low">Low</option></select><select id="timezone-select"><option value="Asia/Makassar" selected>WITA</option></select><select id="prayer-province"><option value="Kalimantan Utara">Kalimantan Utara</option></select><select id="prayer-city"><option value="Kota Tarakan">Kota Tarakan</option></select><input id="prayer-automation" type="checkbox"><small id="prayer-status"></small><button id="prayer-import"></button><small id="mosque-status"></small>',{url:'http://dats.test',runScripts:'outside-only'}),w=dom.window,d=w.document;
+const storage={};let saved=null;let instance=null;class Schedule{constructor(){instance=this;this.config={enabled:false};this.ready=false;}configure(value){this.config=value;this.ready=!!value.dates;return {ready:this.ready,errors:[]};}save(){saved=this.config;return saved;}status(){return {ready:this.ready,enabled:this.config.enabled,available:false,date:'2026-10-12'};}tick(){return []; }static load(){return new Schedule();}}
+w.DatsPrayerSchedule={PrayerSchedule:Schedule};w.DatsEquranPrayer={fetchTarakanMonth:async()=>({enabled:false,month:10,year:2026,location:{name:'Tarakan',latitude:3.3,longitude:117.63},source:{type:'dated-manual',name:'EQuran'},dates:{'2026-10-12':{subuh:'04:40',zuhur:'12:00',asar:'15:14',magrib:'18:01',isya:'19:09'}}}),fetchSchedule:async()=>({enabled:false,month:10,year:2026,location:{name:'Tarakan',latitude:3.3,longitude:117.63},source:{type:'dated-manual',name:'EQuran'},dates:{'2026-10-12':{subuh:'04:40',zuhur:'12:00',asar:'15:14',magrib:'18:01',isya:'19:09'}}})};
+const changed=[];w.datsViewer={mosqueMode:x=>(changed.push(['mode',x]),true),mosqueQuality:async x=>(changed.push(['quality',x]),true),idleAgents:()=>[],enqueueVisual:()=>true};
+Object.defineProperty(d,'hidden',{value:false,configurable:true});const adzanPlayed=[];w.datsAudioManager={playAdzan:url=>adzanPlayed.push(url)};
+w.eval(fs.readFileSync(path.resolve(__dirname,'../dist/office-integrations.js'),'utf8'));
+const settle=()=>new Promise(r=>setTimeout(r,5));
+(async()=>{try{
+ d.querySelector('#prayer-import').click();await settle();assert.equal(saved.enabled,false,'Import cannot enable automatic events');assert.match(d.querySelector('#prayer-status').textContent,/Pemicu tetap nonaktif/);
+ const toggle=d.querySelector('#prayer-automation');toggle.checked=true;toggle.dispatchEvent(new w.Event('change',{bubbles:true}));assert.equal(saved.enabled,true,'Commander enables the imported schedule explicitly');
+ d.querySelector('#mosque-mode').dispatchEvent(new w.Event('change',{bubbles:true}));d.querySelector('#mosque-quality').dispatchEvent(new w.Event('change',{bubbles:true}));await settle();assert.deepEqual(changed,[['mode','interior'],['quality','low']]);
+ instance.tick=()=>[{id:'prayer:test',type:'prayer.started',at:Date.now()}];instance.config.enabled=true;
+ await new Promise(resolve=>setTimeout(resolve,1050));assert.deepEqual(adzanPlayed,['adzan/mecca_56_22.mp3'],'Prayer tick plays the configured adzan');
+ console.log('PASS office integration UI: EQuran import stays disabled, Commander opt-in persists, prayer triggers adzan, mosque controls call viewer lifecycle.');
+}catch(error){console.error(error);process.exitCode=1;}finally{dom.window.close();}})();

@@ -8,7 +8,7 @@ Keputusan wawancara: setiap tugas yang didelegasikan CEO menunggu konfirmasi Com
 
 ## Target deployment
 
-Dashboard dan backend orkestrasi akan ditempatkan di CT105 bersama Hermes, sebagai service tersendiri; port dashboard `12801`. Komunikasi antar-VPS menggunakan Tailscale. Akses publik direncanakan melalui Cloudflare Tunnel yang sudah tersedia; Commander akan menyiapkan konfigurasi domain/tunnel di Cloudflare. Deployment dan publikasi belum dilakukan.
+Dashboard dan backend orkestrasi dapat ditempatkan di CT105 bersama Hermes, sebagai service tersendiri; port dashboard `12801`. Semua akses antarmesin menggunakan Tailscale. Jalur publik, Cloudflare Tunnel route, dan port-forward untuk Office dilarang. Deployment belum dilakukan.
 
 ## Identitas dan login
 

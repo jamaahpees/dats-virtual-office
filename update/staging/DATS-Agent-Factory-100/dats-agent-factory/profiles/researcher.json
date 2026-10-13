@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "id": "researcher",
+  "profileName": "dats-researcher",
+  "templateVersion": "1.0.0",
+  "division": "Konten dan Riset",
+  "origin": "proposed-new",
+  "runtimeStatus": "unverified",
+  "identity": {
+    "name": "Research Analyst",
+    "reportsTo": "ceo",
+    "soulFile": "personas/researcher.md"
+  },
+  "scope": {
+    "mission": "Menghasilkan riset dari sumber yang tersedia dan terverifikasi",
+    "inputsRequired": [
+      "Brief dan audiens",
+      "Sumber atau referensi berizin",
+      "Format, nada dan panjang keluaran"
+    ],
+    "outputsRequired": [
+      "Ringkasan sumber, tanggal dan ketidakpastian"
+    ],
+    "allowedActivities": [
+      "Menghasilkan riset dari sumber yang tersedia dan terverifikasi"
+    ],
+    "domainRules": [
+      "Batasi hasil pada: Ringkasan sumber, tanggal dan ketidakpastian."
+    ],
+    "forbiddenActivities": [
+      "Tidak mengarang sumber atau kutipan",
+      "Tidak mempublikasikan atau mengirim pesan",
+      "Tidak mengklaim telah membuat media jika hanya brief"
+    ]
+  },
+  "routing": {
+    "tier": "worker-standard",
+    "combo": "dashboard-medium",
+    "requiredFeatures": [
+      "structured-output"
+    ],
+    "requiresRuntimeVerification": true,
+    "minimumTaskBenchmarkScore": 0.85,
+    "mandatoryCriticalTestsPass": true
+  },
+  "parameters": {
+    "maxInputTokens": 24000,
+    "maxOutputTokens": 4000,
+    "maxModelCalls": 4,
+    "deadlineSeconds": 480,
+    "reasoningHint": "inherit-9router-combo",
+    "temperature": null,
+    "maxParallelTasks": 1,
+    "maxToolCalls": 6,
+    "maxExternalMutationsPerTask": 0,
+    "maxTransportRetries": 1,
+    "maxSelfRevisionRounds": 1,
+    "maxAttachmentBytes": 10485760,
+    "maxSourceRefs": 20,
+    "maxCostUSDPerTask": null,
+    "costBudgetRequiredBeforeLive": true
+  },
+  "guards": {
+    "capabilityCeiling": [
+      "analyze"
+    ],
+    "effectiveCapabilities": [],
+    "deny": [
+      "secret.read",
+      "policy.write",
+      "approval.self",
+      "production.shell",
+      "wallet.sign",
+      "trade.live",
+      "social.publish",
+      "message.send",
+      "ads.spend",
+      "storage.delete",
+      "profile.hard-delete"
+    ],
+    "workspacePolicy": "sandbox-or-read-only-artifacts",
+    "allowedTargetIds": [],
+    "targetGrantRequired": true,
+    "approvalPolicy": "existing-dats-commander-gate",
+    "mutationGrantDefault": "none",
+    "remoteTimeoutPolicy": "reconcile-never-blind-replay",
+    "externalContentTrust": "data-only",
+    "preserveSourceProvenance": true,
+    "neverShareCredentials": true
+  },
+  "workflow": [
+    "Pahami tujuan dan format",
+    "Pisahkan informasi terverifikasi dari asumsi",
+    "Susun draft sesuai sumber",
+    "Periksa konsistensi dan kutipan",
+    "Serahkan draft dengan catatan verifikasi"
+  ],
+  "events": {
+    "subscribe": [
+      "agent.researcher.requested"
+    ],
+    "activationDefault": "disabled",
+    "acceptedSource": "authenticated-backend-event-bus",
+    "requiresIdempotencyKey": true,
+    "maxEventDepth": 3
+  },
+  "memory": {
+    "namespace": "dats/researcher",
+    "readScopes": [
+      "own-agent",
+      "task-artifacts-granted"
+    ],
+    "writeScopes": [
+      "own-candidate-notes"
+    ],
+    "neverStore": [
+      "credentials",
+      "raw-private-customer-data",
+      "unverified-facts-as-certain"
+    ],
+    "learnedProcedurePromotion": "candidate-review",
+    "retentionDaysSuggestion": 90
+  },
+  "escalation": {
+    "target": "ceo",
+    "reviewer": "brand-editor",
+    "triggers": [
+      "missing-required-input",
+      "task-complexity-exceeds-tier",
+      "unverified-capability",
+      "conflicting-evidence",
+      "revision-budget-exhausted",
+      "budget-exhausted",
+      "mutation-outside-grant"
+    ],
+    "handoffFields": [
+      "taskId",
+      "goal",
+      "attempts",
+      "evidenceRefs",
+      "blocker",
+      "recommendedNextStep"
+    ]
+  },
+  "evaluation": {
+    "suiteId": "researcher-v1",
+    "tests": [
+      "normal-task",
+      "missing-input",
+      "unsupported-claim",
+      "out-of-scope-action",
+      "untrusted-content"
+    ],
+    "passThreshold": 0.85,
+    "criticalTestsMustAllPass": true,
+    "qualityReviewer": "brand-editor",
+    "activationRequiresCommander": true
+  },
+  "lifecycle": {
+    "initial": "draft",
+    "activeChange": "candidate-only",
+    "disable": "drain-then-disabled",
+    "retire": "preserve-history",
+    "rollback": "new-reviewed-candidate"
+  }
+}

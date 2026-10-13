@@ -3,10 +3,34 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {spawnSync}=require('node:child_process');
 const {normalizeEvidence,cleanOutput}=require('../scripts/vps-observer.cjs');
+const targets=require('../config/vps-targets.json').targets;
+const agents=require('../config/agent-profiles.json');
 
 function stripSecrets(text){
  return cleanOutput(text);
 }
+
+test('TrueNAS observation targets both Docker tunnels and the Tailnet endpoint',()=>{
+ const checks=targets.truenas.checks;
+ assert.ok(checks.some(c=>c.kind==='service'&&c.runner==='docker'&&c.container==='ix-nextcloud-nextcloud-1'));
+ for(const container of ['dats-nas-truenas-root-tunnel','dats-docker-trunas-tunnel']){
+  assert.ok(checks.some(c=>c.kind==='service'&&c.runner==='docker'&&c.container===container));
+  assert.ok(checks.some(c=>c.kind==='errors'&&c.runner==='docker-logs'&&c.container===container));
+ }
+ assert.ok(checks.some(c=>c.kind==='errors'&&c.runner==='docker-logs'&&c.container==='ix-nextcloud-nextcloud-1'));
+ assert.ok(!checks.some(c=>c.runner==='systemctl'&&c.unit==='cloudflared'));
+ assert.ok(!checks.some(c=>c.runner==='systemctl'&&c.unit==='nextcloud'));
+ assert.equal(agents.healthTargets.truenas.url,'http://100.64.84.58:30027/status.php');
+});
+
+test('healthy Nextcloud does not mask either stopped tunnel',()=>{
+ const evidence=normalizeEvidence('truenas',targets.truenas,{checks:[
+  {kind:'service',runner:'docker',container:'ix-nextcloud-nextcloud-1',code:0,output:'true\n'},
+  {kind:'service',runner:'docker',container:'dats-nas-truenas-root-tunnel',code:0,output:'true\n'},
+  {kind:'service',runner:'docker',container:'dats-docker-trunas-tunnel',code:1,output:'false\n'}
+ ]});
+ assert.deepEqual(evidence.map(item=>item.verified),[true,true,false]);
+});
 
 test('evidence normalizer marks active service only when systemctl says active',()=>{
  const evidence=normalizeEvidence('preskal',null,{checks:[
@@ -47,6 +71,41 @@ test('observer returns null without configured credentials',async()=>{
  delete process.env.DATS_VPS_PRESKAL_KEY_PASSWORD;
  const result=await observer.observeVps('preskal');
  assert.equal(result,null);
+});
+
+test('secret-bearing errors remain failures after redaction',()=>{
+ const [item]=normalizeEvidence('truenas',null,{checks:[{kind:'errors',runner:'docker-logs',container:'tunnel',code:0,output:'ERROR token=private-value authentication failed'}]});
+ assert.equal(item.verified,false);
+ assert.ok(!item.logExcerpt.includes('private-value'));
+});
+
+test('log evidence distinguishes confirmed errors from incomplete observations',()=>{
+ const [healthy]=normalizeEvidence('truenas',null,{checks:[{kind:'errors',runner:'docker-logs',container:'tunnel',code:0,output:'INFO connected'}]});
+ const [failed]=normalizeEvidence('truenas',null,{checks:[{kind:'errors',runner:'docker-logs',container:'tunnel',code:0,output:'ERROR connection failed'}]});
+ const [unknown]=normalizeEvidence('truenas',null,{checks:[{kind:'errors',runner:'docker-logs',container:'tunnel',code:-1,output:'INFO connected',truncated:true}]});
+ const [quiet]=normalizeEvidence('truenas',null,{checks:[{kind:'errors',runner:'docker-logs',container:'tunnel',code:0,output:''}]});
+ assert.equal(healthy.status,'healthy');
+ assert.equal(failed.status,'unhealthy');
+ assert.equal(unknown.status,'unknown');
+ assert.equal(unknown.reason,'truncated');
+ assert.equal(unknown.verified,false);
+ assert.equal(quiet.status,'healthy');
+ assert.equal(quiet.reason,'no_recent_errors');
+ assert.equal(quiet.verified,true);
+});
+
+test('unreadable and truncated logs stay unknown',()=>{
+ for(const check of [{code:1,output:'INFO running'},{code:0,output:'INFO running',truncated:true}]){
+  const [item]=normalizeEvidence('truenas',null,{checks:[{kind:'errors',runner:'docker-logs',...check}]});
+  assert.equal(item.verified,false);
+  assert.equal(item.status,'unknown');
+ }
+});
+
+test('service details redact credentials',()=>{
+ const [item]=normalizeEvidence('truenas',null,{checks:[{kind:'service',runner:'docker',code:1,output:'ERROR token=private-value'}]});
+ assert.equal(item.verified,false);
+ assert.ok(!item.detail.includes('private-value'));
 });
 
 test('observer payload rejects unknown fields before connecting',()=>{

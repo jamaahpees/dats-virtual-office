@@ -53,7 +53,7 @@
       "id": "truenas",
       "division": "production",
       "combo": "dashboard-medium",
-      "role": "Spesialis storage TrueNAS; analisis kesehatan, kapasitas, disk dan backup berdasarkan bukti."
+      "role": "Spesialis TrueNAS dan Nextcloud; analisis Docker, storage, serta tunnel berdasarkan bukti. Perubahan tunnel memerlukan approval Commander."
     },
     {
       "id": "fixer-preskal",
@@ -112,7 +112,8 @@
     },
     "truenas": {
       "agent": "truenas",
-      "url": "https://cloud.hanzserver.web.id/",
+      "url": "http://100.64.84.58:30027/status.php",
+      "scope": "Tailnet-only Nextcloud HTTP; Docker and tunnel checked separately over pinned SSH",
       "observes": true
     }
   }

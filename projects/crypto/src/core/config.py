@@ -5,12 +5,15 @@ import yaml
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
+from src.quant.safeguard_policy import PolicyLimits
+
 load_dotenv()
 
 class BotSettings(BaseModel):
     name: str = "SolQuant-LP-Bot"
     version: str = "1.0.0"
     paper_trading: bool = True
+    live_adapter_enabled: bool = False
     poll_interval_sec: float = 5.0
 
 class SolanaSettings(BaseModel):
@@ -112,6 +115,7 @@ class AppConfig(BaseModel):
     quant: QuantSettings = Field(default_factory=QuantSettings)
     trading: TradingSettings = Field(default_factory=TradingSettings)
     lp_bot: LPBotSettings = Field(default_factory=LPBotSettings)
+    safeguards: PolicyLimits = Field(default_factory=PolicyLimits)
 
 def load_config(config_path: Optional[str] = None) -> AppConfig:
     if config_path is None:
@@ -169,6 +173,7 @@ def load_config(config_path: Optional[str] = None) -> AppConfig:
         min_unclaimed_fees_usd=lp_raw.get("fee_harvesting", {}).get("min_unclaimed_fees_usd", 5.0),
         max_tolerated_il_pct=lp_raw.get("impermanent_loss", {}).get("max_tolerated_il_pct", 8.0)
     )
+    safeguard_limits = PolicyLimits(**raw_data.get("safeguards", {}))
 
     return AppConfig(
         bot=bot_settings,
@@ -177,5 +182,6 @@ def load_config(config_path: Optional[str] = None) -> AppConfig:
         safety_filter=safety_settings,
         quant=quant_settings,
         trading=trading_settings,
-        lp_bot=lp_settings
+        lp_bot=lp_settings,
+        safeguards=safeguard_limits,
     )

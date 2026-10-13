@@ -53,6 +53,12 @@ a{color:var(--primary);text-decoration:none}
 .section-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
 .section-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
 .section-hdr h3{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.safeguard-decisions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;padding:12px 16px;font-size:11px;color:var(--muted)}
+.safeguard-item{padding:9px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.safeguard-item>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.safeguard-item b{color:var(--red)}
+.safeguard-item.eligible b{color:var(--green)}
+.safeguard-item span,.safeguard-item time{color:var(--muted2)}.safeguard-item time{margin-left:auto}
+.safeguard-item ul{margin:7px 0 0;padding-left:16px;color:var(--text)}
 .badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
 .badge-green{background:rgba(82,196,26,.15);color:var(--green)}
 .badge-purple{background:rgba(153,69,255,.15);color:var(--primary)}
@@ -560,6 +566,10 @@ th[data-tip]:hover{color:var(--secondary);border-bottom-color:var(--secondary)}
       </div>
     </div>
     <button class="bot-switch-btn" id="tab-arb-switch-btn" onclick="toggleModuleAuto('arb')">ARBITRASE AUTO: OFF ⚪</button>
+  </div>
+  <div class="section-card safeguard-card">
+    <div class="section-hdr"><h3>🛡 Safeguard paper</h3><span class="badge badge-blue">Bukti &amp; keputusan</span></div>
+    <div id="safeguard-decisions" class="safeguard-decisions" aria-live="polite"><p>Belum ada keputusan safeguard.</p></div>
   </div>
   <div class="section-card">
     <div class="section-hdr">
@@ -1782,7 +1792,18 @@ function initTooltipSystem(){
 async function fetchState(){
   try{const r=await fetch('/api/state');S=await r.json();render();}catch(e){console.warn(e);}
 }
-function render(){renderEquity();renderHeader();renderOpenPositions();renderPreLaunch();renderGraduated();renderUnlistedGraded();renderTrades();renderLP();renderArb();}
+function render(){renderEquity();renderHeader();renderOpenPositions();renderPreLaunch();renderGraduated();renderUnlistedGraded();renderTrades();renderLP();renderArb();renderSafeguards();}
+
+function renderSafeguards(){
+  const el=document.getElementById('safeguard-decisions');if(!el)return;
+  const rows=S.safeguard_decisions||[];
+  if(!rows.length){el.innerHTML='<p>Belum ada keputusan safeguard. Event tanpa bukti lengkap akan diblokir.</p>';return;}
+  el.innerHTML=rows.slice(0,12).map(item=>{
+    const reasons=(item.reasons||[]).map(reason=>`<li>${esc(reason)}</li>`).join('');
+    const state=item.eligible?'Lolos simulasi':'Diblokir';
+    return `<article class="safeguard-item ${item.eligible?'eligible':'blocked'}"><div><b>${esc(state)}</b><span>${esc(item.action||'')}</span><time>${new Date(item.timestamp*1000).toLocaleString('id-ID')}</time></div><ul>${reasons||'<li>Keputusan tanpa alasan tambahan</li>'}</ul></article>`;
+  }).join('');
+}
 
 function renderHeader(){
   const p=S.portfolio||{};const el=document.getElementById('hdr-balance');
@@ -2020,12 +2041,13 @@ async function executeArbNow(){
       body: JSON.stringify({mint: activeArb.mint})
     });
     const d = await r.json();
-    if(d.status === 'ok'){
-      showToast('✓ Arbitrase berhasil dieksekusi: +' + fSol(d.net_profit_sol) + ' SOL', 'success');
+    if(d.status === 'simulated'){
+      showToast('Paper arb tersimulasi: +' + fSol(d.net_profit_sol) + ' SOL', 'success');
       closeArbModal();
       fetchState();
     } else {
       showToast('⚠ ' + (d.msg || 'Gagal eksekusi'), 'error');
+      fetchState();
     }
   }catch(e){
     showToast('⚠ Error komunikasi server', 'error');

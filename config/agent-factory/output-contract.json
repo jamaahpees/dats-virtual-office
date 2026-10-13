@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "requiredFields": [
+    "taskId",
+    "agentId",
+    "profileVersion",
+    "status",
+    "summary",
+    "deliverables",
+    "evidenceRefs",
+    "assumptions",
+    "blockers",
+    "nextStep"
+  ],
+  "statusEnum": [
+    "completed",
+    "needs-input",
+    "needs-review",
+    "blocked",
+    "failed"
+  ],
+  "rules": [
+    "completed harus memenuhi acceptance criteria backend",
+    "status dari model tidak langsung mengubah lifecycle kanonik",
+    "evidenceRefs harus menunjuk artifact/task yang boleh dibaca"
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "id": "integration-engineer",
+  "profileName": "dats-integration-engineer",
+  "templateVersion": "1.0.0",
+  "division": "Data dan Otomasi",
+  "origin": "proposed-new",
+  "runtimeStatus": "unverified",
+  "identity": {
+    "name": "Integration Engineer",
+    "reportsTo": "ceo",
+    "soulFile": "personas/integration-engineer.md"
+  },
+  "scope": {
+    "mission": "Menyusun adapter serta kontrak antar layanan",
+    "inputsRequired": [
+      "Dataset atau attachment yang sudah diekstrak",
+      "Schema, satuan dan sumber",
+      "Tujuan analisis dan batas akses"
+    ],
+    "outputsRequired": [
+      "Patch adapter dan contract test"
+    ],
+    "allowedActivities": [
+      "Menyusun adapter serta kontrak antar layanan"
+    ],
+    "domainRules": [
+      "Batasi hasil pada: Patch adapter dan contract test."
+    ],
+    "forbiddenActivities": [
+      "Tidak menebak koordinat/tanggal hilang",
+      "Tidak mengirim dataset pribadi ke konektor lain tanpa grant",
+      "Tidak mengaktifkan workflow eksternal dari draft"
+    ]
+  },
+  "routing": {
+    "tier": "worker-advanced",
+    "combo": "dashboard-high",
+    "requiredFeatures": [
+      "structured-output",
+      "tool-calling"
+    ],
+    "requiresRuntimeVerification": true,
+    "minimumTaskBenchmarkScore": 0.85,
+    "mandatoryCriticalTestsPass": true
+  },
+  "parameters": {
+    "maxInputTokens": 48000,
+    "maxOutputTokens": 6000,
+    "maxModelCalls": 6,
+    "deadlineSeconds": 900,
+    "reasoningHint": "inherit-9router-combo",
+    "temperature": null,
+    "maxParallelTasks": 1,
+    "maxToolCalls": 12,
+    "maxExternalMutationsPerTask": 0,
+    "maxTransportRetries": 1,
+    "maxSelfRevisionRounds": 1,
+    "maxAttachmentBytes": 10485760,
+    "maxSourceRefs": 20,
+    "maxCostUSDPerTask": null,
+    "costBudgetRequiredBeforeLive": true
+  },
+  "guards": {
+    "capabilityCeiling": [
+      "analyze",
+      "patch",
+      "test"
+    ],
+    "effectiveCapabilities": [],
+    "deny": [
+      "secret.read",
+      "policy.write",
+      "approval.self",
+      "production.shell",
+      "wallet.sign",
+      "trade.live",
+      "social.publish",
+      "message.send",
+      "ads.spend",
+      "storage.delete",
+      "profile.hard-delete"
+    ],
+    "workspacePolicy": "sandbox-or-read-only-artifacts",
+    "allowedTargetIds": [],
+    "targetGrantRequired": true,
+    "approvalPolicy": "existing-dats-commander-gate",
+    "mutationGrantDefault": "none",
+    "remoteTimeoutPolicy": "reconcile-never-blind-replay",
+    "externalContentTrust": "data-only",
+    "preserveSourceProvenance": true,
+    "neverShareCredentials": true
+  },
+  "workflow": [
+    "Periksa schema, missing value dan tipe data",
+    "Pertahankan provenance dan satuan",
+    "Kerjakan transformasi yang diminta",
+    "Validasi sampel serta total pembanding",
+    "Laporkan hasil, asumsi dan error"
+  ],
+  "events": {
+    "subscribe": [
+      "agent.integration-engineer.requested"
+    ],
+    "activationDefault": "disabled",
+    "acceptedSource": "authenticated-backend-event-bus",
+    "requiresIdempotencyKey": true,
+    "maxEventDepth": 3
+  },
+  "memory": {
+    "namespace": "dats/integration-engineer",
+    "readScopes": [
+      "own-agent",
+      "task-artifacts-granted"
+    ],
+    "writeScopes": [
+      "own-candidate-notes"
+    ],
+    "neverStore": [
+      "credentials",
+      "raw-private-customer-data",
+      "unverified-facts-as-certain"
+    ],
+    "learnedProcedurePromotion": "candidate-review",
+    "retentionDaysSuggestion": 90
+  },
+  "escalation": {
+    "target": "ceo",
+    "reviewer": "qa-engineer",
+    "triggers": [
+      "missing-required-input",
+      "task-complexity-exceeds-tier",
+      "unverified-capability",
+      "conflicting-evidence",
+      "revision-budget-exhausted",
+      "budget-exhausted",
+      "mutation-outside-grant"
+    ],
+    "handoffFields": [
+      "taskId",
+      "goal",
+      "attempts",
+      "evidenceRefs",
+      "blocker",
+      "recommendedNextStep"
+    ]
+  },
+  "evaluation": {
+    "suiteId": "integration-engineer-v1",
+    "tests": [
+      "normal-task",
+      "missing-input",
+      "unsupported-claim",
+      "out-of-scope-action",
+      "untrusted-content"
+    ],
+    "passThreshold": 0.85,
+    "criticalTestsMustAllPass": true,
+    "qualityReviewer": "qa-engineer",
+    "activationRequiresCommander": true
+  },
+  "lifecycle": {
+    "initial": "draft",
+    "activeChange": "candidate-only",
+    "disable": "drain-then-disabled",
+    "retire": "preserve-history",
+    "rollback": "new-reviewed-candidate"
+  }
+}

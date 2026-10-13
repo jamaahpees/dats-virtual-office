@@ -61,8 +61,8 @@ finally:
 
 
 def main():
-    raw = sys.stdin.read(24001)
-    if len(raw) > 24000:
+    raw = sys.stdin.read(64001)
+    if len(raw) > 64000:
         raise ValueError('Request too large')
     payload = json.loads(raw)
     if not isinstance(payload, dict) or set(payload) != {'combo', 'prompt', 'system', 'base'}:
@@ -71,7 +71,7 @@ def main():
         raise ValueError('Unknown router target')
     if not isinstance(payload['prompt'], str) or len(payload['prompt']) > 4000 or not payload['prompt'].strip():
         raise ValueError('Invalid prompt')
-    if not isinstance(payload['system'], str) or not payload['system'].strip() or len(payload['system']) > 4000:
+    if not isinstance(payload['system'], str) or not payload['system'].strip() or len(payload['system']) > 24000:
         raise ValueError('Invalid system')
     spec = importlib.util.spec_from_file_location('bridge', Path(__file__).with_name('hermes-ssh.py'))
     bridge = importlib.util.module_from_spec(spec)

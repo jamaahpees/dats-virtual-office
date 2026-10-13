@@ -1,7 +1,18 @@
 'use strict';
 const path=require('node:path'),{spawnSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
-for(const file of ['office-core.test.cjs','ceo-coordinator.test.cjs','oracle-delegation.test.cjs','exterior-office.test.cjs','render-quality.test.cjs','command-ui.test.cjs','noc-relay.test.cjs','noc-ui.test.cjs','router-advisor.test.cjs','hermes-workers.test.cjs','development-fixer.test.cjs','orchestration-ui.test.cjs','office-orchestrator.test.cjs','office-api.test.cjs','office-live-ui.test.cjs','vps-observer.test.cjs','auth-gate.test.cjs','github-pr.test.cjs']){
+const python=process.env.HERMES_PYTHON||(process.platform==='win32'?'python':'python3');
+const executorTests=spawnSync(python,['-X','utf8',path.join(root,'tests/truenas-executor.test.py')],{cwd:root,stdio:'inherit',windowsHide:true});
+if(executorTests.status!==0){if(executorTests.error)console.error(executorTests.error.message);process.exit(executorTests.status||1);}
+const privateEnvTests=spawnSync(python,['-X','utf8','-m','unittest','tests.test_ct105_private_env','-v'],{cwd:root,stdio:'inherit',windowsHide:true});
+if(privateEnvTests.status!==0){if(privateEnvTests.error)console.error(privateEnvTests.error.message);process.exit(privateEnvTests.status||1);}
+const factoryAdapterTests=spawnSync(python,['-X','utf8',path.join(root,'tests/factory-adapter.test.py')],{cwd:root,stdio:'inherit',windowsHide:true});
+if(factoryAdapterTests.status!==0){if(factoryAdapterTests.error)console.error(factoryAdapterTests.error.message);process.exit(factoryAdapterTests.status||1);}
+for(const file of ['truenas-repair.test.cjs','repair-oracle.test.cjs']){
+ const result=spawnSync(process.execPath,[path.join(root,'tests',file)],{cwd:root,stdio:'inherit'});
+ if(result.status!==0)process.exit(result.status||1);
+}
+for(const file of ['office-core.test.cjs','ceo-coordinator.test.cjs','oracle-delegation.test.cjs','exterior-office.test.cjs','render-quality.test.cjs','command-ui.test.cjs','ceo-discussion-ui.test.cjs','crypto-subdashboard.test.cjs','crypto-relay.test.cjs','dev-server-network.test.cjs','noc-relay.test.cjs','noc-ui.test.cjs','router-advisor.test.cjs','hermes-workers.test.cjs','hermes-chat.test.cjs','office-chat.test.cjs','development-fixer.test.cjs','orchestration-ui.test.cjs','office-orchestrator.test.cjs','office-api.test.cjs','office-live-ui.test.cjs','vps-observer.test.cjs','auth-gate.test.cjs','github-pr.test.cjs','factory-backend.test.cjs','factory-api.test.cjs','factory-integration.test.cjs','factory-ui.test.cjs','mosque-assets.test.cjs','prayer-office.test.cjs','prayer-schedule.test.cjs','equran-prayer.test.cjs','office-integrations.test.cjs','visual-events.test.cjs','office-layout.test.cjs']){
  const result=spawnSync(process.execPath,[path.join(root,'tests',file)],{cwd:root,stdio:'inherit'});
  if(result.status!==0){if(result.error)console.error(result.error.message);process.exit(result.status||1);}
 }

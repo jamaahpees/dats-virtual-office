@@ -10,6 +10,7 @@ from src.core.wallet import SolanaWallet
 from src.lp_bot.impermanent_loss import ImpermanentLossCalculator
 from src.lp_bot.rebalancer import LPRebalancer
 from src.lp_bot.pool_screener import LPPoolScreener
+from src.quant.safeguard_policy import SafeguardPolicy, SafeguardLedger
 
 logger = logging.getLogger(__name__)
 
@@ -34,11 +35,21 @@ class LPPosition:
 
 class SolanaLPManager:
     """Automated Liquidity Provider Engine for Solana (Meteora DLMM & Raydium CLMM)"""
-    def __init__(self, config: AppConfig, rpc_manager: SolanaRPCManager, wallet: SolanaWallet):
+    def __init__(
+        self,
+        config: AppConfig,
+        rpc_manager: SolanaRPCManager,
+        wallet: SolanaWallet,
+        safeguard_policy: Optional[SafeguardPolicy] = None,
+        safeguard_ledger: Optional[SafeguardLedger] = None,
+    ):
         self.config = config
         self.settings: LPBotSettings = config.lp_bot
         self.rpc_manager = rpc_manager
         self.wallet = wallet
+        self.safeguard_policy = safeguard_policy
+        self.safeguard_ledger = safeguard_ledger
+        self.last_safeguard_decision: Optional[Dict[str, Any]] = None
         self.positions: Dict[str, LPPosition] = {}
         self.is_paper = config.bot.paper_trading
         self.pool_screener = LPPoolScreener(
@@ -54,9 +65,27 @@ class SolanaLPManager:
         deposit_usd: float,
         current_price: float,
         strategy: str = "curve",
-        range_width_pct: float = 15.0
-    ) -> LPPosition:
+        range_width_pct: float = 15.0,
+        safeguard_event: Optional[Dict[str, Any]] = None,
+    ) -> Optional[LPPosition]:
         """Create a new concentrated liquidity LP position"""
+        if self.safeguard_policy:
+            event = dict(safeguard_event or {})
+            event.setdefault("mode", "paper" if self.is_paper else "live")
+            event.setdefault("kind", "lp")
+            event.setdefault("simulation_ok", True)
+            result = self.safeguard_policy.evaluate(event)
+            if self.safeguard_ledger:
+                self.last_safeguard_decision = self.safeguard_ledger.record(
+                    "lp.entry", result, subject=pair_name
+                )
+            if not result.eligible:
+                logger.warning(
+                    "[SAFEGUARD BLOCK] lp.entry %s: %s",
+                    pair_name,
+                    ", ".join(result.reasons),
+                )
+                return None
         lower_price, upper_price = LPRebalancer.calculate_range(
             current_price=current_price,
             strategy=strategy,
@@ -235,9 +264,10 @@ class SolanaLPManager:
                     strategy=opp.get("strategy", "curve"),
                     range_width_pct=opp.get("range_width_pct", 15.0)
                 )
-                opened.append(pos)
-                active_count += 1
-                existing_pairs.add(pair_name)
+                if pos is not None:
+                    opened.append(pos)
+                    active_count += 1
+                    existing_pairs.add(pair_name)
 
         return opened
 

@@ -1,0 +1,34 @@
+const {JSDOM}=require('jsdom'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+
+const dist=path.resolve(__dirname,'../dist');
+const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
+const app=fs.readFileSync(path.join(dist,'app.js'),'utf8');
+const config=JSON.parse(fs.readFileSync(path.join(dist,'assets/office-config.json'),'utf8'));
+const run=fs.readFileSync(path.resolve(__dirname,'../projects/crypto/run.py'),'utf8');
+const server=fs.readFileSync(path.resolve(__dirname,'../projects/crypto/src/web/server.py'),'utf8');
+const manifest=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../projects/manifest.json'),'utf8'));
+
+assert.match(html,/id="crypto-page"/,'Office needs a dedicated Crypto sub-dashboard page');
+assert.match(html,/data-crypto-view="simple"/,'Crypto page needs a simple view');
+assert.match(html,/data-crypto-view="full"/,'Crypto page needs a full view');
+for(const id of ['crypto-todo','crypto-pnl','crypto-plan'])assert.match(html,new RegExp(`id="${id}"`),`Simple view needs ${id}`);
+assert.match(html,/id="crypto-dashboard-frame"[^>]+src="about:blank"/,'Crypto full view must not hardcode a public endpoint');
+assert.match(html,/id="crypto-dashboard-link"[^>]+href="\/crypto\/" target="_blank" rel="noopener noreferrer"/,'Crypto dashboard must provide a same-origin standalone link');
+assert.match(app,/\/crypto\//,'Full dashboard must use the same-origin Office proxy');
+assert.match(app,/\/api\/crypto\/summary/,'Simple view must read the sanitized paper summary');
+assert.match(app,/function renderCryptoOffice\(/,'Simple mode must render live OfficeCore task and plan data');
+assert.match(app,/data-crypto-view/,'Simple and Full mode buttons must be interactive');
+assert.doesNotMatch(app,/location\.hostname\}:12803/,'Browser must not connect directly to the bot port');
+assert.match(html,/data-page="crypto"/,'Crypto dashboard must be reachable from Office work navigation');
+assert.doesNotMatch(html,/8080/,'Office must not use the reserved port 8080');
+assert.match(run,/default=12803/,'Crypto runner must default to port 12803');
+assert.match(server,/port: int = 12803/,'Crypto dashboard server must default to port 12803');
+assert.match(manifest.projects.find(project=>project.id==='crypto').documented_app_url,/^\/crypto\/$/);
+assert.match(JSON.stringify(manifest.projects.find(project=>project.id==='crypto')),/same-origin Office proxy/i,'Crypto must be documented as integrated through Office');
+assert.match(server,/add_get\("\/", self\.handle_demo\)/,'Crypto service root must serve the paper dashboard');
+assert.match(app,/crypto:\[/,'Crypto must be addressable through Office navigation');
+assert.match(app,/data-office-page="crypto"/,'Trader desk must link to the Crypto sub-dashboard');
+const trader=config.agents.find(agent=>agent.id==='trader');
+assert(trader,'Trader agent is the Office Crypto specialist');
+assert.match(trader.role,/Solana.*paper/i,'Trader role must describe the Solana paper engine');
+console.log('PASS Office Crypto sub-dashboard route, Tailnet paper iframe, Trader desk entry and Solana role.');

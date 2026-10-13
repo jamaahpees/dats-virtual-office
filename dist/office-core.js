@@ -16,7 +16,7 @@ class OfficeCore{
  constructor(config,saved,legacy,clock=()=>Date.now()){
   this.config=clone(config);this.clock=clock;this.listeners=[];this.skills=Object.fromEntries(config.skills.map(s=>[s.id,s]));
   this.s=saved?.version===2?clone(saved):{version:2,mode:'simulation',createdAt:clock(),offset:0,auto:false,agents:{},tasks:[],runs:[],approvals:[],events:[],artifacts:[],meetings:[],chats:{},jobs:[],posts:[],news:[],portfolios:{},sequence:0};
-  this.s.mode='simulation';this.s.auto=false;this.s.requests??=[];this.s.reports??=[];
+  this.s.mode='simulation';this.s.auto=false;this.s.requests??=[];this.s.reports??=[];this.s.chats.ceo??=[];this.s.chats.ceoDiscussion??=[];
   config.agents.forEach(a=>{this.s.agents[a.id]??={active:a.active,suspended:false,autonomy:a.safeguard.autonomy,consecutiveErrors:0,done:0,errors:0,warnings:0,heartbeat:this.now(),kill:false,hourRuns:[]};this.s.portfolios[a.id]??={equity:a.safeguard.hard_limits.paper_equity||10000,pnl:0,positions:[],day:this.day()};});
   if(!saved?.version){this.s.jobs=config.jobs.map(j=>({...clone(j),enabled:j.enabled!==false,timezone:config.timezone,nextAt:this.next(j.schedule),lastRun:null}));
    if(legacy?.missions)legacy.missions.forEach(m=>{this.s.tasks.push({id:this.id('task'),title:m.title,agent:m.agent,skill:null,params:{},notes:m.notes||'',status:'draft',origin:{kind:'legacy'},createdAt:this.now(),updatedAt:this.now(),priority:5,legacy:true});});
@@ -111,6 +111,19 @@ class OfficeCore{
   if(text.startsWith('/')){this.chat('ceo',text);return null;}
   const message={id:this.id('chat'),role:'user',text,at:this.now()};(this.s.chats.ceo??=[]).push(message);this.emit();return message;
  }
+  ceoDiscussionRequest(text){
+   text=String(text||'').trim().slice(0,4000);if(!text)throw Error('Tulis topik diskusi untuk CEO.');
+   const message={id:this.id('discussion'),role:'user',room:'discussion',text,at:this.now()};this.s.chats.ceoDiscussion.push(message);this.event('ceo.discussion_started','ceo','Topik diskusi CEO diterima.',{messageId:message.id});this.emit();return message;
+  }
+  ceoDiscussionReply(text,model,replyTo){
+   text=String(text||'').trim().slice(0,12000);if(!text)throw Error('CEO diskusi mengembalikan jawaban kosong.');
+   const chats=this.s.chats.ceoDiscussion,source=chats.find(m=>m.id===replyTo&&m.role==='user');if(!source)throw Error('Pesan sumber diskusi CEO tidak ditemukan.');
+   const existing=chats.find(m=>m.replyTo===replyTo&&m.source==='discussion-oracle');if(existing)return existing;
+   const message={id:this.id('discussion'),role:'assistant',room:'discussion',text,model:String(model||'').trim().slice(0,160),source:'discussion-oracle',replyTo,at:this.now()};chats.push(message);this.event('ceo.discussion_reply','ceo',text,{messageId:message.id,replyTo,model:message.model});this.emit();return message;
+  }
+  ceoDiscussionFailure(message,replyTo){
+   const text='Jawaban ruang diskusi CEO gagal: '+String(message||'Koneksi model tidak tersedia.').slice(0,500)+' Tidak ada tugas produksi yang dibuat.';this.s.chats.ceoDiscussion.push({id:this.id('discussion'),role:'assistant',room:'discussion',text,source:'discussion-error',replyTo,at:this.now()});this.event('ceo.discussion_failed','ceo',text,{replyTo});this.emit();
+  }
  syncLiveOffice(snapshot){
   if(!snapshot||!Array.isArray(snapshot.tasks)||!Array.isArray(snapshot.agents))throw Error('Snapshot worker tidak valid.');
   this.liveOffice=clone(snapshot);

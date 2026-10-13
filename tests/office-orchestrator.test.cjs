@@ -133,3 +133,131 @@ test('observer evidence is merged before worker invocation and enables applicati
  assert.ok(office.task(id).evidence.some(e=>e.type==='service'&&e.verified===true));
  assert.ok(office.task(id).evidence.some(e=>e.type==='dependencies'&&e.verified===true));
 });
+
+test('every latest health check must pass; model claims cannot hide authoritative observer failures',async t=>{
+ const observer=async()=>[
+  {type:'service',name:'nextcloud',verified:true},
+  {type:'service',name:'postgres',verified:false},
+  {type:'errors',name:'nextcloud',verified:true},
+  {type:'dependencies',port:30027,verified:true}
+ ];
+ const {office}=setup(t,{observer,worker:async()=>({status:'completed',summary:'Model claims safe',evidence:[
+  {type:'http',verified:true},{type:'service',name:'postgres',verified:true}
+ ]})});
+ const [id]=await submit(office,[health('truenas')]);office.pump();await settle(()=>!office.active.size);
+ assert.equal(office.task(id).status,'escalating');
+});
+
+test('missing fresh observer results cannot reuse stale passing evidence',async t=>{
+ const {office}=setup(t,{observer:async()=>null});
+ const [id]=await submit(office,[health('truenas')]);office.task(id).evidence=healthy().evidence;office.pump();await settle(()=>!office.active.size);
+ assert.equal(office.task(id).status,'escalating');
+});
+test('recovered health without observer cannot reuse old checks or finish through peer analysis',async t=>{
+ let received;const {office}=setup(t,{observer:null,worker:async request=>{received=request.evidence;return {status:'completed',summary:'HTTP only',evidence:[{type:'http',verified:true}]};}});
+ const [id]=await submit(office,[health('truenas')]);office.task(id).evidence=healthy().evidence;office.pump();await settle(()=>!office.active.size);
+ assert.equal(received.length,0);assert.equal(office.task(id).status,'escalating');
+ office.task(id).phase='peer';office.task(id).peerAgent='noc';office.task(id).status='peer_queued';office.worker=async()=>healthy();office.pump();await settle(()=>!office.active.size);
+ assert.equal(office.task(id).status,'escalating');
+});
+
+const repair=connector=>({skill:'infra_repair',params:{target:'truenas',connector},depends:[]});
+const tunnel=(overrides={})=>({exists:true,id:'a'.repeat(64),identityValid:true,running:true,state:'running',connections:4,logReadable:true,errorCount:0,originHealthy:true,...overrides});
+
+test('confirmed repair persists receipt and cross-task cooldown before dispatch; successful verification completes',async t=>{
+ let now=1000000,running=false,officeRef,calls=[];
+ const {office,directory}=setup(t,{
+  clock:()=>now,repairWait:async()=>{},repairDecision:async()=>({action:'start',reason:'Stopped connector'}),
+  repairAdapter:async request=>{
+   calls.push(request);
+   if(request.action==='inspect')return tunnel({running,connections:running?4:0});
+   const stored=JSON.parse(fs.readFileSync(path.join(directory,'state.json'),'utf8'));
+   const operation=stored.tasks.find(task=>task.id===officeRef.snapshot().tasks[0].id).checkpoint.repair.nas.attempts[0];
+   assert.equal(operation.operationId,request.operationId);assert.equal(operation.state,'sent');assert.equal(stored.repairCooldowns.nas,now);
+   running=true;return {ok:true};
+  }
+ });officeRef=office;
+ const proposed=await propose(office,[repair('nas')]);office.pump();assert.equal(calls.length,0);
+ const [id]=office.confirm(proposed.planId).taskIds;office.pump();await settle(()=>!office.active.size);
+ assert.equal(office.task(id).status,'completed');assert.equal(office.task(id).checkpoint.repair.nas.attempts[0].state,'verified');
+ assert.equal(calls.filter(call=>call.action==='start').length,1);
+ running=false;const [next]=await submit(office,[repair('nas')]);office.pump();await settle(()=>!office.active.size);
+ assert.equal(office.task(next).status,'awaiting_commander');assert.match(office.task(next).summary,/Cooldown/);assert.equal(calls.filter(call=>call.action==='start').length,1);
+});
+
+test('uncertain repair recovers through inspection without replay or extra model analysis',async t=>{
+ let calls=[],oracleCalls=0;
+ const {office,directory}=setup(t,{
+  repairDecision:async()=>({action:'start',reason:'Stopped connector'}),
+  repairAdapter:async request=>{calls.push(request);if(request.action==='inspect')return tunnel({running:false,connections:0});throw Error('Connection lost after dispatch');},
+  oracle:async()=>{oracleCalls++;return healthy();}
+ });
+ const [id]=await submit(office,[repair('docker')]);office.pump();await settle(()=>!office.active.size);
+ assert.equal(office.task(id).status,'awaiting_commander');assert.equal(office.task(id).checkpoint.repair.docker.attempts[0].state,'sent');office.pump();assert.equal(oracleCalls,0);
+ // Simulate a process interruption after the durable send checkpoint.
+ office.task(id).status='running';office.persist();await office.close();
+ const recovered=new OfficeOrchestrator({directory,autoStart:false,repairAdapter:async request=>{calls.push(request);return tunnel({running:false,connections:0});},repairDecision:async()=>{throw Error('Must not ask Oracle to replay');}});
+ t.after(async()=>{if(fs.existsSync(directory))await recovered.close();});
+ assert.equal(recovered.s.repairCooldowns.docker,office.s.repairCooldowns.docker);
+ recovered.pump();await settle(()=>!recovered.active.size);
+ assert.equal(recovered.task(id).status,'awaiting_commander');assert.equal(calls.filter(call=>call.action!=='inspect').length,1);await recovered.close();
+});
+
+test('pause persists, blocks late work, resumes without another confirmation, and rejects an overlapping invocation',async t=>{
+ const gate=deferred();let decisions=0,calls=[];
+ const {office}=setup(t,{
+  repairAdapter:async request=>{calls.push(request);return tunnel({running:false,connections:0});},
+  repairDecision:async()=>{decisions++;return gate.promise;}
+ });
+ const [id]=await submit(office,[repair('nas')]);office.pump();await settle(()=>decisions===1);
+ assert.equal(office.snapshot().oracleBusy,true);assert.equal(office.snapshot().agents.find(a=>a.id==='ceo').busy,true);
+ const fingerprint=office.task(id).approval.fingerprint;office.pause(id);assert.equal(office.task(id).status,'paused');
+ assert.throws(()=>office.resume(id),/belum berhenti/);office.pump();assert.equal(decisions,1);
+ gate.resolve({action:'start',reason:'Stopped'});await settle(()=>!office.active.size);
+ assert.equal(office.task(id).status,'paused');assert.equal(calls.filter(call=>call.action!=='inspect').length,0);
+ office.resume(id);assert.equal(office.task(id).status,'reconciling');assert.equal(office.task(id).approval.fingerprint,fingerprint);
+ office.pause(id);assert.equal(office.task(id).status,'paused');
+});
+
+test('paused tasks survive process restart and scope changes prevent resumption',async t=>{
+ const {office,directory}=setup(t);const [id]=await submit(office,[analysis('truenas')]);office.pause(id);await office.close();
+ const recovered=new OfficeOrchestrator({directory,autoStart:false});t.after(async()=>{if(fs.existsSync(directory))await recovered.close();});
+ assert.equal(recovered.task(id).status,'paused');recovered.pump();assert.equal(recovered.active.size,0);
+ recovered.task(id).params.question='Changed scope';assert.throws(()=>recovered.resume(id),/Scope/);await recovered.close();
+});
+
+test('pause after dispatch resumes by reconciling the same receipt without another mutation',async t=>{
+ const gate=deferred();let running=false,mutations=0,decisions=0;
+ const {office}=setup(t,{
+  repairDecision:async()=>{decisions++;return {action:'start',reason:'Stopped connector'};},
+  repairAdapter:async request=>{
+   if(request.action==='inspect')return tunnel({running,connections:running?4:0});
+   mutations++;running=true;return gate.promise;
+  }
+ });
+ const [id]=await submit(office,[repair('nas')]);office.pump();await settle(()=>mutations===1);
+ const operationId=office.task(id).checkpoint.repair.nas.attempts[0].operationId;
+ office.pause(id);assert.equal(office.task(id).checkpoint.repair.nas.attempts[0].state,'sent');
+ gate.resolve({ok:true});await settle(()=>!office.active.size);office.resume(id);office.pump();await settle(()=>!office.active.size);
+ assert.equal(office.task(id).status,'completed');assert.equal(mutations,1);assert.equal(decisions,1);
+ assert.equal(office.task(id).checkpoint.repair.nas.attempts[0].operationId,operationId);assert.equal(office.task(id).checkpoint.repair.nas.attempts[0].state,'verified');
+});
+
+test('repair cannot complete from a worker claim without valid fresh connector evidence',async t=>{
+ const {office}=setup(t,{repair:async()=>({status:'completed',summary:'Trust me',evidence:[]})});
+ const [id]=await submit(office,[repair('all')]);office.pump();await settle(()=>!office.active.size);
+ assert.equal(office.task(id).status,'awaiting_commander');
+});
+
+test('failed durable checkpoint prevents sending a production mutation',async t=>{
+ let mutations=0;
+ const {office}=setup(t,{
+  repairDecision:async()=>({action:'start',reason:'Stopped connector'}),
+  repairAdapter:async request=>{if(request.action!=='inspect')mutations++;return tunnel({running:false,connections:0});}
+ });
+ const [id]=await submit(office,[repair('nas')]);const persist=office.persist.bind(office);
+ office.persist=()=>{if(office.task(id).checkpoint.stage==='executing'){office.storageError=true;throw Error('Disk write failed');}persist();};
+ office.pump();await settle(()=>!office.active.size);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(mutations,0);assert.equal(office.storageError,true);
+ office.persist=persist;
+});

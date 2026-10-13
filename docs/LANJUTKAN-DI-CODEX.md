@@ -4,7 +4,7 @@ Status orkestrasi terbaru: baca [HERMES-ORCHESTRATION.md](HERMES-ORCHESTRATION.m
 
 ## Membuka proyek
 
-Ekstrak ZIP dan buka folder dats-office-v4 sebagai workspace. Pastikan package.json, AGENTS.md dan dist/ berada pada root folder.
+Workspace pengembangan ini berada di `D:\coding\DASHBOARD_VIRTUAL_OFFICE`. Pastikan package.json, AGENTS.md dan dist/ berada pada root folder. Paket Agent Factory dan Mosque ada di `update/`; dokumentasi integrasi aktif ada di [AGENT-FACTORY-MOSQUE-INTEGRATION.md](AGENT-FACTORY-MOSQUE-INTEGRATION.md).
 
 Untuk seluruh pengujian, gunakan Node.js dengan range `^22.22.2 || ^24.15.0 || >=26.0.0`, sesuai jsdom 30.1.2 pada package.json. Paket diverifikasi menggunakan Node 24.19.0.
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Buka http://127.0.0.1:12801. Gunakan HTTP: file:// tidak cocok untuk fetch konfigurasi dan ES module. Jika port dipakai:
+Buka `http://127.0.0.1:12801` untuk lokal. Akses antarperangkat hanya lewat Tailscale; bind pada IP Tailscale perangkat dengan `npm run dev -- --host 100.98.48.33 --port 12801`. Server menolak host publik dan tidak boleh bind ke `0.0.0.0`. Gunakan HTTP; `file://` tidak cocok untuk fetch konfigurasi dan ES module. Jika port dipakai:
 
 ```bash
 npm run dev -- --port 12802
@@ -30,13 +30,13 @@ npm run test:scene
 npm run test:ui
 ```
 
-npm test menjalankan syntax/config check, 26 pengujian core, 11 pengujian koordinator, geometri/rute Three.js, quality profiles, dan workflow UI melalui jsdom. Test DOM tidak menjalankan GPU browser. Periksa tampilan, responsif, fullscreen dan performa pada browser Anda.
+npm test menjalankan syntax/config check, backend/UI Agent Factory, GLB masjid dengan renderer stub, geometri dan navigasi saf, adapter EQuran memakai fixture, jadwal WITA serta event visual. Tes ini tidak menguji provider EQuran live, WebGL GPU, atau visual browser; lakukan QA browser terpisah bila tersedia.
 
 ## Fitur yang sudah tersedia
 
 Base layar penuh, menu atas, panel Tim/CEO, chat persona, rencana/delegasi CEO, pekerjaan/dependensi, approval manusia, hasil/laporan, staf naik ke CEO dan kembali, gathering/briefing/giliran bicara/notulen, jadwal WITA, Low/Mid/High, furniture/statue interaktif, balon, aktivitas idle, persistence dan ekspor JSON.
 
-Semuanya masih simulasi berbasis aturan. Backend Python asli, LLM, market feed, berita internet dan eksekusi server belum terhubung. Paket ini berisi seluruh source dan aset yang dipakai dashboard V4 terakhir, bukan runtime backend atau model monster yang sudah dihapus.
+Scene kantor, penghuni avatar, dan Soul Core tetap simulasi lokal. Panel Agent Factory tersambung ke backend untuk katalog dan lifecycle karyawan; eksekusi hanya terjadi saat worker Hermes dan profil aktif tersedia. GLB masjid dirender melalui viewer existing. EQuran membutuhkan akses browser/CORS saat impor, dan jadwal tetap opt-in. Tidak ada deployment produksi atau transaksi live dari fitur ini.
 
 ## Data saat pindah ke komputer lokal
 

@@ -8,9 +8,12 @@ import base58
 logger = logging.getLogger(__name__)
 
 class SolanaWallet:
-    def __init__(self, private_key_b58: Optional[str] = None):
+    def __init__(self, private_key_b58: Optional[str] = None, *, allow_private_key: bool = False):
         self._keypair: Optional[Keypair] = None
         key_str = private_key_b58 or os.getenv("WALLET_PRIVATE_KEY")
+        if key_str and key_str.strip() and not allow_private_key:
+            logger.warning("Wallet key ignored: live adapter is disabled; paper mode never loads private keys.")
+            return
         if key_str and key_str.strip():
             try:
                 raw_bytes = base58.b58decode(key_str.strip())

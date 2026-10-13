@@ -31,8 +31,9 @@ class SolanaArbitrageExecutor:
             "sell_venue": sell_venue,
             "gross_spread": opportunity.get("gross_spread_pct"),
             "net_profit_sol": net_profit_sol,
-            "status": "confirmed_atomic",
-            "jito_bundle_id": "bundle_simulated_jito_" + str(int(net_profit_sol * 1e8))
+            "status": "simulated" if self.is_paper else "unavailable",
         }
+        if not self.is_paper:
+            record["reason"] = "Live adapter is disabled in this repository."
         self.executed_arbs.append(record)
         return record

@@ -125,7 +125,7 @@
       "id": "trader",
       "kind": "trader",
       "name": "Omegamon",
-      "role": "Trader Bot - sinyal SMA, paper trading, risk manager",
+      "role": "Spesialis Crypto Solana - paper trading, quant safeguards, risk manager",
       "character": "Omegamon",
       "zone": "trading",
       "pos3d": [
@@ -136,7 +136,7 @@
       "color": "#e5e7eb",
       "model": "procedural-human-dats",
       "soul": {
-        "mission": "Mencari peluang berdisiplin; melindungi modal lebih penting daripada mengejar profit.",
+        "mission": "Memantau bot Crypto Solana dalam paper mode; mengutamakan profit bersih terukur dan melindungi modal.",
         "personality": "Dingin, sistematis, tidak emosional. Mengikuti aturan, bukan perasaan.",
         "values": [
           "modal dulu",

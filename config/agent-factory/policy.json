@@ -1,0 +1,1050 @@
+{
+  "schemaVersion": 1,
+  "mode": "reference-offline",
+  "maxWorkers": 3,
+  "maxWorkersPerProfile": 1,
+  "policies": {
+    "ceo": {
+      "allowedCapabilities": [
+        "plan",
+        "agent-propose"
+      ],
+      "allowedPresets": [
+        "dashboard-ceo-oracle"
+      ]
+    },
+    "preskal": {
+      "allowedCapabilities": [
+        "analyze",
+        "observe"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "forex": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "crypto": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "store": {
+      "allowedCapabilities": [
+        "analyze",
+        "observe"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "noc": {
+      "allowedCapabilities": [
+        "analyze",
+        "observe"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "cve": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "router": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "truenas": {
+      "allowedCapabilities": [
+        "analyze",
+        "observe",
+        "tunnel-repair"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "fixer-preskal": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "fixer-forex": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "fixer-crypto": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "fixer-store": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "fixer-vps": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "release": {
+      "allowedCapabilities": [
+        "analyze",
+        "release-draft"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "agent-architect": {
+      "allowedCapabilities": [
+        "analyze",
+        "agent-propose"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "agent-coach": {
+      "allowedCapabilities": [
+        "analyze",
+        "agent-propose"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "agent-evaluator": {
+      "allowedCapabilities": [
+        "analyze",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "skill-curator": {
+      "allowedCapabilities": [
+        "analyze",
+        "agent-propose"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "frontend-engineer": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "backend-engineer": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "qa-engineer": {
+      "allowedCapabilities": [
+        "analyze",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "ux-designer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "sre": {
+      "allowedCapabilities": [
+        "analyze",
+        "observe"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "proxmox-specialist": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "network-specialist": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "observability-engineer": {
+      "allowedCapabilities": [
+        "analyze",
+        "observe"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "backup-auditor": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "security-reviewer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "database-analyst": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "incident-scribe": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "data-analyst": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "automation-engineer": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "document-parser": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "knowledge-curator": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "integration-engineer": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "researcher": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "technical-writer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "content-strategist": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "seo-reviewer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "media-planner": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "product-manager": {
+      "allowedCapabilities": [
+        "analyze",
+        "plan"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "project-controller": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "cost-analyst": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "customer-support": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "trading-risk-reviewer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "construction-reviewer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "quantity-surveyor": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "irrigation-specialist": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "field-report-writer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "social-media-manager": {
+      "allowedCapabilities": [
+        "analyze",
+        "plan"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "social-copywriter": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "graphic-designer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "short-video-producer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "content-publisher": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "community-manager": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "social-analytics": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "ads-planner": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "brand-editor": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "lead-qualification": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "instagram-specialist": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "tiktok-specialist": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "youtube-specialist": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "facebook-specialist": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "linkedin-specialist": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "social-listening": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "influencer-coordinator": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "content-repurposer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "video-editor": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "creative-qa": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "ecommerce-merchandiser": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "marketplace-analyst": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "crm-specialist": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "sales-proposal-writer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "customer-success": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "email-campaign-writer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "competitor-analyst": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "business-analyst": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "sop-writer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "meeting-secretary": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "solution-architect": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "api-reviewer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "performance-engineer": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "accessibility-reviewer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "mobile-engineer": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "threejs-engineer": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "devops-planner": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "test-data-engineer": {
+      "allowedCapabilities": [
+        "analyze",
+        "patch",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "documentation-reviewer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "cost-router-evaluator": {
+      "allowedCapabilities": [
+        "analyze",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "estimation-engineer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "schedule-planner": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "document-controller": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "quality-inspector": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "safety-report-reviewer": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "spreadsheet-specialist": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "geospatial-analyst": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "photo-metadata-analyst": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "report-analyst": {
+      "allowedCapabilities": [
+        "analyze"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    },
+    "rag-evaluator": {
+      "allowedCapabilities": [
+        "analyze",
+        "test"
+      ],
+      "allowedPresets": [
+        "dashboard-low",
+        "dashboard-medium",
+        "dashboard-high"
+      ]
+    }
+  }
+}

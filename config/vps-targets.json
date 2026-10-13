@@ -37,7 +37,7 @@
     },
     "truenas": {
       "agent": "truenas",
-      "url": "https://cloud.hanzserver.web.id/",
+      "url": "http://100.64.84.58:30027/status.php",
       "transport": "ssh",
       "hostEnv": "DATS_VPS_TRUENAS_HOST",
       "hostDefault": "100.64.84.58",
@@ -45,9 +45,14 @@
       "authEnv": "DATS_VPS_TRUENAS_KEY",
       "hostKeyEnv": "DATS_VPS_TRUENAS_HOSTKEY",
       "checks": [
-        {"kind": "service", "runner": "zfs", "dataset": "tank"},
-        {"kind": "service", "runner": "systemctl", "unit": "nextcloud"},
-        {"kind": "errors", "runner": "journalctl", "unit": "nextcloud", "lines": 200},
+        {"kind": "service", "runner": "docker", "container": "ix-nextcloud-nextcloud-1"},
+        {"kind": "service", "runner": "docker", "container": "ix-nextcloud-postgres-1"},
+        {"kind": "service", "runner": "docker", "container": "ix-nextcloud-redis-1"},
+        {"kind": "service", "runner": "docker", "container": "dats-nas-truenas-root-tunnel"},
+        {"kind": "service", "runner": "docker", "container": "dats-docker-trunas-tunnel"},
+        {"kind": "errors", "runner": "docker-logs", "container": "ix-nextcloud-nextcloud-1", "lines": 200},
+        {"kind": "errors", "runner": "docker-logs", "container": "dats-nas-truenas-root-tunnel", "lines": 200},
+        {"kind": "errors", "runner": "docker-logs", "container": "dats-docker-trunas-tunnel", "lines": 200},
         {"kind": "dependencies", "runner": "tcp", "host": "127.0.0.1", "port": 30027}
       ]
     }

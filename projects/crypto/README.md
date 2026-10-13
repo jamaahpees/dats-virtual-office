@@ -55,25 +55,23 @@ Cukup jalankan perintah berikut di terminal:
 ```bash
 python run.py
 ```
-Buka browser di: **`http://127.0.0.1:8080`**
+Buka bot dari Office melalui **Pekerjaan → Crypto** setelah login Commander. Port `8080` dicadangkan dan tidak digunakan. Jalankan service bot di loopback agar hanya relay Office pada host yang sama dapat mencapainya:
+```bash
+python run.py --host 127.0.0.1 --port 12803
+```
+
+Office meneruskan dashboard melalui `/crypto/` pada origin yang sama; browser tidak menghubungi port `12803` langsung. Jalankan Office dan Crypto pada host yang sama. Bot tidak memiliki login terpisah; autentikasi Commander, TOTP, CSRF, dan pemeriksaan paper mode diterapkan oleh Office. Relay menghapus RPC/wallet fields dari state browser dan membatasi POST ke endpoint paper yang diizinkan; koneksi wallet, deposit, GMGN execution, copy trading, dan mutasi lain ditolak. Jangan bind ke `0.0.0.0`, jangan buka port bot di tunnel/firewall publik.
 
 ### 2. Membuka Dashboard Standalone (HTML)
 Anda juga dapat langsung membuka file:
 `D:\coding\BOT_CYRPTO\dashboard_artifact.html` di browser apa pun.
 
-### 3. Konfigurasi Wallet & Mode Live (Opsional)
-Secara default, bot berjalan dalam mode **Paper Trading (Simulasi Tanpa Risiko)** dengan saldo modal virtual 5.0 SOL.
+### 3. Mode wallet
+Bot selalu berjalan dalam **Paper Trading** dengan saldo virtual 5.0 SOL pada snapshot ini.
 
-Untuk beralih ke transaksi nyata (*Real Mainnet*):
-1. Salin `.env.example` ke `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Masukkan private key wallet Solana Anda (format base58) pada `WALLET_PRIVATE_KEY`.
-3. Jalankan bot dengan flag `--live`:
-   ```bash
-   python run.py --live
-   ```
+`WALLET_PRIVATE_KEY` diabaikan oleh paper mode. Flag `--live` sengaja gagal-closed karena backend signer, approval Commander, TOTP, rekonsiliasi, dan adapter transaksi belum tersedia. Jangan memasukkan seed phrase atau private key ke dashboard, issue, log, atau prompt AI.
+
+Safeguard paper memblokir event yang net-negative setelah biaya, melewati batas slippage/price impact/IL/exposure, memakai data harga stale/divergen, atau gagal simulasi. Keputusan dan alasan terbaru tampil di panel **Safeguard**; ledger saat ini hanya tersimpan di memori proses.
 
 ---
 

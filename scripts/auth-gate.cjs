@@ -1,6 +1,7 @@
 // Commander login for the dashboard. Separate session from the NOC relay cookie.
 'use strict';
 const crypto=require('node:crypto');
+const net=require('node:net');
 const ACK='SAYA TAHU RISIKO';
 const COOKIE='dats_commander';
 const SCRYPT={N:16384,r:8,p:1,keylen:32};
@@ -100,17 +101,30 @@ function createAuthGate(options={}){
  const stored=Object.hasOwn(options,'passwordHash')?options.passwordHash:process.env.DATS_AUTH_PASSWORD_HASH||'';
  const totpSecret=Object.hasOwn(options,'totpSecret')?options.totpSecret:process.env.DATS_AUTH_TOTP_SECRET||'';
  const ttl=Number(options.sessionTtlMs||process.env.DATS_AUTH_SESSION_TTL_MS||43200000);
- const publicOrigin=options.publicOrigin??process.env.DATS_PUBLIC_ORIGIN??'';
+ const rawPublicOrigins=options.publicOrigins??process.env.DATS_PUBLIC_ORIGINS??options.publicOrigin??process.env.DATS_PUBLIC_ORIGIN??'';
+ const cookieDomain=options.cookieDomain??process.env.DATS_COOKIE_DOMAIN??'';
+ const tailscaleIp=options.tailscaleIp??process.env.DATS_HOST??'';
  const sessions=new Map(),attempts=new Map();
  let lastTotpCounter=0;
- let publicHost=null;
- if(publicOrigin){
-  let parsed;
-  try{parsed=new URL(publicOrigin);}catch{throw Error('DATS_PUBLIC_ORIGIN harus origin https yang valid.');}
-  if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.pathname!=='/')throw Error('DATS_PUBLIC_ORIGIN harus origin https tanpa path/credential.');
-  publicHost=parsed.host;
+ const publicHosts=new Set();
+ if(rawPublicOrigins){
+  const list=(Array.isArray(rawPublicOrigins)?rawPublicOrigins:String(rawPublicOrigins).split(',')).map(s=>s.trim()).filter(Boolean);
+  for(const origin of list){
+   let parsed;
+   try{parsed=new URL(origin);}catch{throw Error('Origin publik tidak valid: '+origin);}
+   if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.pathname!=='/'||parsed.search||parsed.hash)throw Error('Origin publik harus https tanpa path/query/credential: '+origin);
+   publicHosts.add(parsed.host.toLowerCase());
+  }
  }
+ const publicHost=publicHosts.size?[...publicHosts][0]:null;
+ if(cookieDomain&&!/^\\.?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(cookieDomain))throw Error('DATS_COOKIE_DOMAIN tidak valid: '+cookieDomain);
  const enabled=Boolean(stored);
+ function isTailscalePeer(address){
+  const ip=String(address||'').replace(/^::ffff:/,'');
+  const parts=ip.split('.').map(Number);
+  return parts.length===4&&parts.every(n=>Number.isInteger(n)&&n>=0&&n<=255)&&parts[0]===100&&parts[1]>=64&&parts[1]<=127;
+ }
+ function isTailscale(req){return Boolean(tailscaleIp)&&req.headers.host===tailscaleIp+':'+req.socket.localPort&&isTailscalePeer(req.socket.remoteAddress);}
 
  function sessionId(req){
   const raw=(req.headers.cookie||'').split(';').map(v=>v.trim()).find(v=>v.startsWith(COOKIE+'='));
@@ -132,12 +146,17 @@ function createAuthGate(options={}){
   else if(++entry.count>max)throw fail(429,'Terlalu banyak percobaan. Coba lagi nanti.');
  }
  function isPublic(req){
-  const host=(req.headers.host||'').toLowerCase();
-  return Boolean(publicHost)&&host===publicHost.toLowerCase();
+  return publicHosts.has((req.headers.host||'').toLowerCase());
  }
  function secure(req){return String(req.headers['x-forwarded-proto']||'').split(',')[0].trim()==='https';}
+ function clientAddress(req){
+  const forwarded=req.headers['cf-connecting-ip'];
+  if(isPublic(req)&&typeof forwarded==='string'&&net.isIP(forwarded)>0)return forwarded;
+  return req.socket.remoteAddress||'';
+ }
  function setCookie(res,value,maxAge,secureFlag){
-  res.setHeader('Set-Cookie',`${COOKIE}=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secureFlag?'; Secure':''}`);
+  const domainAttr=cookieDomain?'; Domain='+cookieDomain:'';
+  res.setHeader('Set-Cookie',`${COOKIE}=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${domainAttr}${secureFlag?'; Secure':''}`);
  }
  function send(res,status,body,headers={}){
   if(res.writableEnded)return;
@@ -170,7 +189,7 @@ try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type'
 const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.reload();}catch(err){m.textContent=err.message;}});</script></body></html>`;
  }
  function normalize(req,port){
-  // Downstream modules validate loopback host/origin; a verified public request is rewritten.
+  // Downstream modules validate loopback host/origin; verified private requests are rewritten.
   const loopback=`127.0.0.1:${port}`;
   req.headers.host=loopback;
   req.headers.origin=`http://${loopback}`;
@@ -186,7 +205,7 @@ const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.re
   }
   if(path==='/api/auth/login'&&req.method==='POST'){
    if(!enabled)throw fail(503,'Login belum dikonfigurasi. Set DATS_AUTH_PASSWORD_HASH.');
-   limited('login:'+(req.socket.remoteAddress||''),10,300000);
+   limited('login:'+clientAddress(req),10,300000);
    const body=await readJson(req);
    if(!body||typeof body!=='object'||Array.isArray(body))throw fail(400,'Payload login tidak valid.');
    const allowedKeys=totpSecret?['password','totp','username']:['password','username'];
@@ -234,22 +253,26 @@ const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.re
   return s;
  }
  function gate(req,res,port){
-  if(!isPublic(req))return {allow:true,public:false};
+  const publicRequest=isPublic(req),tailnetRequest=isTailscale(req);
+  if(!publicRequest&&!tailnetRequest){
+   if(tailscaleIp&&req.headers.host===tailscaleIp+':'+port){send(res,403,{error:'Akses Tailscale ditolak.'});return {allow:false,public:false};}
+   return {allow:true,public:false};
+  }
   if(!enabled){
-   send(res,503,{error:'Publikasi ditolak: login Commander belum dikonfigurasi (DATS_AUTH_PASSWORD_HASH).'});
-   return {allow:false,public:true};
+   send(res,503,{error:'Akses remote ditolak: login Commander belum dikonfigurasi (DATS_AUTH_PASSWORD_HASH).'});
+   return {allow:false,public:publicRequest};
   }
   const url=new URL(req.url,'http://localhost'),path=url.pathname;
-  if(path.startsWith('/api/auth/'))return {allow:true,public:true};
+  if(path.startsWith('/api/auth/'))return {allow:true,public:publicRequest};
   const s=lookup(req);
   if(!s){
    if(path.startsWith('/api/')){
     send(res,401,{error:'Login Commander diperlukan.'});
-    return {allow:false,public:true};
+    return {allow:false,public:publicRequest};
    }
    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
    res.end(loginPage());
-   return {allow:false,public:true};
+   return {allow:false,public:publicRequest};
   }
   // /api/noc/* carries its own X-NOC-CSRF token and session; only the office/router
   // APIs rely on this gate's CSRF header.
@@ -258,13 +281,13 @@ const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.re
    const csrf=req.headers['x-dats-csrf'];
    if(!safeEqual(typeof csrf==='string'?csrf:'',s.csrf)){
     send(res,403,{error:'Token CSRF tidak valid.'});
-    return {allow:false,public:true};
+    return {allow:false,public:publicRequest};
    }
   }
   normalize(req,port);
-  return {allow:true,public:true};
+  return {allow:true,public:publicRequest};
  }
- return {handle,authorize,gate,enabled,publicHost,verifyPassword,hashPassword,lookup,sessions,ACK,totpEnabled:Boolean(totpSecret),generateTotpSecret,otpauthUri,resetTotpCounter:()=>{lastTotpCounter=0;}};
+ return {handle,authorize,gate,enabled,publicHost,publicHosts,cookieDomain,verifyPassword,hashPassword,lookup,sessions,ACK,totpEnabled:Boolean(totpSecret),generateTotpSecret,otpauthUri,resetTotpCounter:()=>{lastTotpCounter=0;}};
 }
 
 module.exports={createAuthGate,hashPassword,verifyPassword,base32Encode,base32Decode,generateTotpSecret,totpCode,verifyTotp,otpauthUri,COOKIE,ACK,STEP_MS};

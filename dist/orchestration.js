@@ -8,7 +8,8 @@
   let snapshot = null, proposal = null, polling = null, refreshPending = null, opener = null;
   const presets = ['dashboard-low', 'dashboard-medium', 'dashboard-high', 'dashboard-ceo-oracle'];
   const terminal = new Set(['done', 'completed', 'failed', 'cancelled', 'canceled']);
-  const labels = {planned:'Menunggu konfirmasi',queued:'Mengantre',running:'Bekerja',peer_queued:'Mengantre analisis tambahan',peer_running:'Analisis tambahan',resuming:'Memulihkan progres',reconciling:'Memeriksa progres terakhir',escalating:'Eskalasi CEO',blocked:'Tertahan',done:'Selesai',completed:'Selesai',failed:'Gagal',cancelled:'Dibatalkan',canceled:'Dibatalkan',awaiting_commander:'Menunggu Commander'};
+  const labels = {planned:'Menunggu konfirmasi',queued:'Mengantre',running:'Bekerja',paused:'Dijeda',peer_queued:'Mengantre analisis tambahan',peer_running:'Analisis tambahan',resuming:'Memulihkan progres',reconciling:'Memeriksa progres terakhir',escalating:'Eskalasi CEO',blocked:'Tertahan',done:'Selesai',completed:'Selesai',failed:'Gagal',cancelled:'Dibatalkan',canceled:'Dibatalkan',awaiting_commander:'Menunggu Commander'};
+  const phases = {diagnosis:'Inspeksi kondisi',oracle_decision:'Oracle menilai tindakan',decision_saved:'Keputusan tersimpan',executing:'Tindakan dikirim',verifying:'Memverifikasi',verified:'Terverifikasi',unverified:'Belum terverifikasi'};
   function node(tag, text, className) { const el = d.createElement(tag); if (text !== undefined) el.textContent = String(text); if (className) el.className = className; return el; }
   function message(text, failed = false) { status.textContent = text; status.classList.toggle('orchestration-error', failed); }
   // Shared CSRF token: the public (Cloudflare) origin rejects mutating requests without it.
@@ -66,6 +67,11 @@
       if (task.updatedAt) { const time = new Date(task.updatedAt); if (!Number.isNaN(time.valueOf())) card.append(node('small', 'Diperbarui ' + time.toLocaleString('id-ID', {timeZone:'Asia/Makassar'}) + ' WITA')); }
       if (task.escalationRound) card.append(node('p', 'Putaran analisis tambahan: ' + task.escalationRound + '/3'));
       if (task.summary) card.append(node('p', task.summary));
+      if (task.checkpoint && task.checkpoint.stage) card.append(node('p', phases[task.checkpoint.stage] || task.checkpoint.stage, 'orchestration-meta'));
+      for (const [connector, entry] of Object.entries(task.checkpoint && task.checkpoint.repair || {})) {
+        if (entry.decision) card.append(node('p', connector + ' · Oracle: ' + entry.decision.action + ' · ' + entry.decision.reason));
+        for (const attempt of entry.attempts || []) card.append(node('p', connector + ' · ' + attempt.action + ' · ' + attempt.state + ' · ' + attempt.operationId, 'orchestration-meta'));
+      }
       if (task.checkpoint) { const detail = node('details'); detail.append(node('summary', 'Progres tersimpan'), node('pre', typeof task.checkpoint === 'string' ? task.checkpoint : JSON.stringify(task.checkpoint, null, 2))); card.append(detail); }
       if (task.evidence && (!Array.isArray(task.evidence) || task.evidence.length)) {
         const detail = node('details'); detail.append(node('summary', 'Bukti tugas ' + task.id));
@@ -75,6 +81,8 @@
         }
         card.append(detail);
       }
+      if (task.status === 'paused') card.append(action('Lanjutkan tugas', () => resume(task.id)));
+      else if (!terminal.has(task.status) && task.status !== 'awaiting_commander') card.append(action('Jeda tugas', () => pause(task.id)));
       if (!terminal.has(task.status)) card.append(action('Batalkan tugas', () => cancel(task.id)));
       taskMount.append(card);
     }
@@ -110,6 +118,8 @@
   }
   async function confirm(planId) { const data = await request('/plans/' + encodeURIComponent(planId) + '/confirm', 'POST', {}); if (proposal && proposal.planId === planId) { proposal = null; renderProposal(); } await refresh(); return data; }
   async function cancel(taskId) { const data = await request('/tasks/' + encodeURIComponent(taskId) + '/cancel', 'POST', {}); await refresh(); return data; }
+  async function pause(taskId) { const data = await request('/tasks/' + encodeURIComponent(taskId) + '/pause', 'POST', {}); await refresh(); return data; }
+  async function resume(taskId) { const data = await request('/tasks/' + encodeURIComponent(taskId) + '/resume', 'POST', {}); await refresh(); return data; }
   async function updateAgent(id, options) {
     const changes = {};
     if (typeof options.preset === 'string') changes.preset = options.preset;
@@ -123,5 +133,5 @@
   byId('orchestration-refresh').addEventListener('click', () => refresh().catch(() => {}));
   const launcher = action('Pekerjaan Hermes', open); launcher.id = 'orchestration-open'; launcher.setAttribute('aria-haspopup', 'dialog'); launcher.setAttribute('aria-controls', dialog.id);
   byId('command-panel').querySelector('.command-head').after(launcher);
-  window.OfficeOrchestration = Object.freeze({plan, confirm, refresh, cancel, updateAgent, open, get snapshot() { return snapshot; }});
+  window.OfficeOrchestration = Object.freeze({plan, confirm, refresh, cancel, pause, resume, updateAgent, open, get snapshot() { return snapshot; }});
 })();

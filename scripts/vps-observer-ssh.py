@@ -45,12 +45,12 @@ def build_argv(check):
         name = check.get('container')
         if not isinstance(name, str) or not NAME.match(name):
             raise ValueError('bad container')
-        return ['docker', 'logs', '--tail', '200', name]
+        return ['docker', 'logs', '--since', '120s', '--tail', '200', name]
     if runner == 'journalctl':
         unit = check.get('unit')
         if not isinstance(unit, str) or not NAME.match(unit):
             raise ValueError('bad unit')
-        return ['journalctl', '-u', unit, '-n', '200', '--no-pager', '-o', 'cat']
+        return ['journalctl', '-u', unit, '--since', '2 minutes ago', '-n', '200', '--no-pager', '-o', 'cat']
     if runner == 'zfs':
         dataset = check.get('dataset')
         if not isinstance(dataset, str) or not DATASET.match(dataset):
@@ -113,10 +113,18 @@ def run_check(client, check):
     else:
         argv = build_argv(check)
     stdin, stdout, _ = client.exec_command(shlex.join(argv), timeout=20)
+    # Docker/cloudflared writes ordinary logs to stderr. Combine streams before
+    # reading, including buffered stderr, so a failure cannot disappear.
+    stdout.channel.set_combine_stderr(True)
     raw = stdout.read(MAX_OUTPUT + 1)
-    code = stdout.channel.recv_exit_status()
+    truncated = len(raw) > MAX_OUTPUT
+    if truncated:
+        stdout.channel.close()
+        code = -1
+    else:
+        code = stdout.channel.recv_exit_status()
     text = raw[:MAX_OUTPUT].decode('utf-8', errors='replace')
-    return {'argv': argv, 'code': code, 'output': text}
+    return {'argv': argv, 'code': code, 'output': text, 'truncated': truncated}
 
 
 def main():
@@ -149,7 +157,7 @@ def main():
                 continue
             outcome = run_check(client, check)
             entry = {'kind': check['kind'], 'runner': check['runner'], 'code': outcome['code'],
-                     'output': outcome['output']}
+                     'output': outcome['output'], 'truncated': outcome['truncated']}
             if 'unit' in check:
                 entry['unit'] = check['unit']
             if 'container' in check:

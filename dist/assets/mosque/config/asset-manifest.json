@@ -1,0 +1,1429 @@
+{
+  "schemaVersion": 1,
+  "name": "DATS Golden Mosque Modular Kit",
+  "version": "1.0.0",
+  "coordinateSystem": {
+    "up": "+Y",
+    "front": "+Z",
+    "qiblaVisual": "-Z",
+    "origin": "foundation-center-at-platform-level",
+    "unit": "one scene unit; no real-world structural scale asserted"
+  },
+  "models": [
+    {
+      "file": "models/mosque-standard.glb",
+      "bounds": [
+        [
+          -9.0,
+          0.0,
+          -7.25
+        ],
+        [
+          9.0,
+          10.143771862259241,
+          7.25
+        ]
+      ],
+      "instances": 80,
+      "uniqueMeshes": 64,
+      "trianglesInstanced": 74004,
+      "bytes": 937140
+    },
+    {
+      "file": "models/mosque-low.glb",
+      "bounds": [
+        [
+          -9.0,
+          0.0,
+          -7.25
+        ],
+        [
+          9.0,
+          10.143771862259241,
+          7.25
+        ]
+      ],
+      "instances": 80,
+      "uniqueMeshes": 64,
+      "trianglesInstanced": 42924,
+      "bytes": 612676
+    }
+  ],
+  "modules": [
+    {
+      "id": "foundation",
+      "file": "models/modules/foundation.glb",
+      "bounds": [
+        [
+          -9.0,
+          0.0,
+          -7.25
+        ],
+        [
+          9.0,
+          0.28,
+          7.25
+        ]
+      ],
+      "triangles": 24
+    },
+    {
+      "id": "hall-floor",
+      "file": "models/modules/hall-floor.glb",
+      "bounds": [
+        [
+          -7.75,
+          0.28,
+          -5.7
+        ],
+        [
+          7.75,
+          0.4,
+          4.7
+        ]
+      ],
+      "triangles": 12
+    },
+    {
+      "id": "front-steps",
+      "file": "models/modules/front-steps.glb",
+      "bounds": [
+        [
+          -3.1,
+          0.0,
+          -1.0
+        ],
+        [
+          3.1,
+          0.27999999999999997,
+          1.0
+        ]
+      ],
+      "triangles": 60
+    },
+    {
+      "id": "arched-window",
+      "file": "models/modules/arched-window.glb",
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -0.18
+        ],
+        [
+          1.5,
+          4.5,
+          0.27
+        ]
+      ],
+      "triangles": 5060
+    },
+    {
+      "id": "plain-wall",
+      "file": "models/modules/plain-wall.glb",
+      "bounds": [
+        [
+          -1.5,
+          0.0,
+          -0.19
+        ],
+        [
+          1.5,
+          4.5,
+          0.19
+        ]
+      ],
+      "triangles": 36
+    },
+    {
+      "id": "rear-wall",
+      "file": "models/modules/rear-wall.glb",
+      "bounds": [
+        [
+          -7.8,
+          0.0,
+          -0.21
+        ],
+        [
+          7.8,
+          4.65,
+          0.21
+        ]
+      ],
+      "triangles": 24
+    },
+    {
+      "id": "entrance-portal",
+      "file": "models/modules/entrance-portal.glb",
+      "bounds": [
+        [
+          -2.75,
+          0.0,
+          -0.48
+        ],
+        [
+          2.75,
+          5.765000000000001,
+          0.48
+        ]
+      ],
+      "triangles": 840
+    },
+    {
+      "id": "column",
+      "file": "models/modules/column.glb",
+      "bounds": [
+        [
+          -0.39,
+          0.0,
+          -0.39
+        ],
+        [
+          0.39,
+          4.409999999999999,
+          0.39
+        ]
+      ],
+      "triangles": 432
+    },
+    {
+      "id": "roof-ring",
+      "file": "models/modules/roof-ring.glb",
+      "bounds": [
+        [
+          -8.09,
+          0.0,
+          -5.69
+        ],
+        [
+          8.09,
+          0.32,
+          5.69
+        ]
+      ],
+      "triangles": 592
+    },
+    {
+      "id": "main-dome",
+      "file": "models/modules/main-dome.glb",
+      "bounds": [
+        [
+          -3.66,
+          0.0,
+          -3.66
+        ],
+        [
+          3.66,
+          4.1,
+          3.66
+        ]
+      ],
+      "triangles": 4960
+    },
+    {
+      "id": "crescent",
+      "file": "models/modules/crescent.glb",
+      "bounds": [
+        [
+          -0.3127963124844651,
+          -0.18,
+          -0.04
+        ],
+        [
+          0.2740199400844292,
+          0.5937718622592411,
+          0.04
+        ]
+      ],
+      "triangles": 576
+    },
+    {
+      "id": "small-dome",
+      "file": "models/modules/small-dome.glb",
+      "bounds": [
+        [
+          -0.66,
+          0.0,
+          -0.66
+        ],
+        [
+          0.66,
+          0.98,
+          0.66
+        ]
+      ],
+      "triangles": 320
+    },
+    {
+      "id": "minaret",
+      "file": "models/modules/minaret.glb",
+      "bounds": [
+        [
+          -0.76,
+          0.0,
+          -0.76
+        ],
+        [
+          0.76,
+          9.143771862259241,
+          0.76
+        ]
+      ],
+      "triangles": 1932
+    },
+    {
+      "id": "mihrab-geometric",
+      "file": "models/modules/mihrab-geometric.glb",
+      "bounds": [
+        [
+          -1.8,
+          0.0,
+          -0.22
+        ],
+        [
+          1.8,
+          4.4,
+          0.49
+        ]
+      ],
+      "triangles": 9808
+    },
+    {
+      "id": "medallion-allah",
+      "file": "models/modules/medallion-allah.glb",
+      "bounds": [
+        [
+          -0.7,
+          -0.7,
+          0.0
+        ],
+        [
+          0.7,
+          0.7,
+          0.0
+        ]
+      ],
+      "triangles": 2
+    },
+    {
+      "id": "medallion-muhammad",
+      "file": "models/modules/medallion-muhammad.glb",
+      "bounds": [
+        [
+          -0.7,
+          -0.7,
+          0.0
+        ],
+        [
+          0.7,
+          0.7,
+          0.0
+        ]
+      ],
+      "triangles": 2
+    },
+    {
+      "id": "prayer-rug",
+      "file": "models/modules/prayer-rug.glb",
+      "bounds": [
+        [
+          -0.825,
+          0.0,
+          -0.775
+        ],
+        [
+          0.825,
+          0.0,
+          0.775
+        ]
+      ],
+      "triangles": 2
+    },
+    {
+      "id": "bookshelf",
+      "file": "models/modules/bookshelf.glb",
+      "bounds": [
+        [
+          -0.8300000000000001,
+          0.0,
+          -0.24
+        ],
+        [
+          0.8300000000000001,
+          1.1,
+          0.24
+        ]
+      ],
+      "triangles": 108
+    },
+    {
+      "id": "shoe-rack",
+      "file": "models/modules/shoe-rack.glb",
+      "bounds": [
+        [
+          -0.91,
+          0.0,
+          -0.275
+        ],
+        [
+          0.91,
+          0.77,
+          0.275
+        ]
+      ],
+      "triangles": 72
+    },
+    {
+      "id": "rehal",
+      "file": "models/modules/rehal.glb",
+      "bounds": [
+        [
+          -0.3107658266574583,
+          0.16818536128119563,
+          -0.24
+        ],
+        [
+          0.3107658266574583,
+          0.6024999999999999,
+          0.24
+        ]
+      ],
+      "triangles": 36
+    },
+    {
+      "id": "minbar",
+      "file": "models/modules/minbar.glb",
+      "bounds": [
+        [
+          -0.573301270189222,
+          0.0,
+          -1.0
+        ],
+        [
+          0.573301270189222,
+          1.9,
+          1.0240107339461946
+        ]
+      ],
+      "triangles": 424
+    },
+    {
+      "id": "lantern",
+      "file": "models/modules/lantern.glb",
+      "bounds": [
+        [
+          -0.27,
+          0.0,
+          -0.23382685902179845
+        ],
+        [
+          0.27,
+          0.98,
+          0.23382685902179848
+        ]
+      ],
+      "triangles": 168
+    },
+    {
+      "id": "chandelier",
+      "file": "models/modules/chandelier.glb",
+      "bounds": [
+        [
+          -0.7749999999999999,
+          -1.0,
+          -0.6812177826491073
+        ],
+        [
+          0.7749999999999999,
+          0.8,
+          0.681217782649107
+        ]
+      ],
+      "triangles": 528
+    },
+    {
+      "id": "palm-planter",
+      "file": "models/modules/palm-planter.glb",
+      "bounds": [
+        [
+          -0.8063030966202477,
+          0.0,
+          -0.8029667478313426
+        ],
+        [
+          0.7832843116214778,
+          1.6570502256699546,
+          0.8029667478313425
+        ]
+      ],
+      "triangles": 652
+    },
+    {
+      "id": "wudu-station",
+      "file": "models/modules/wudu-station.glb",
+      "bounds": [
+        [
+          -1.25,
+          0.0,
+          -0.625
+        ],
+        [
+          1.25,
+          0.776,
+          0.625
+        ]
+      ],
+      "triangles": 612
+    },
+    {
+      "id": "bench",
+      "file": "models/modules/bench.glb",
+      "bounds": [
+        [
+          -0.9,
+          0.0,
+          -0.25
+        ],
+        [
+          0.9,
+          0.51,
+          0.25
+        ]
+      ],
+      "triangles": 36
+    },
+    {
+      "id": "digital-panel",
+      "file": "models/modules/digital-panel.glb",
+      "bounds": [
+        [
+          -0.825,
+          -0.325,
+          -0.045
+        ],
+        [
+          0.825,
+          0.325,
+          0.07
+        ]
+      ],
+      "triangles": 24
+    },
+    {
+      "id": "clock",
+      "file": "models/modules/clock.glb",
+      "bounds": [
+        [
+          -0.37,
+          -0.04000000000000002,
+          -0.37
+        ],
+        [
+          0.37,
+          0.04000000000000002,
+          0.37
+        ]
+      ],
+      "triangles": 128
+    },
+    {
+      "id": "door-leaf",
+      "file": "models/modules/door-leaf.glb",
+      "bounds": [
+        [
+          0.0,
+          0.0,
+          -0.06
+        ],
+        [
+          1.6,
+          3.3,
+          0.205
+        ]
+      ],
+      "triangles": 872
+    }
+  ],
+  "instances": [
+    {
+      "id": "foundation-000",
+      "asset": "foundation",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "layer": "floor"
+    },
+    {
+      "id": "hall-floor-001",
+      "asset": "hall-floor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "layer": "floor"
+    },
+    {
+      "id": "front-steps-002",
+      "asset": "front-steps",
+      "position": [
+        0,
+        0,
+        6.23
+      ],
+      "yaw": 0,
+      "layer": "floor"
+    },
+    {
+      "id": "entrance-portal-003",
+      "asset": "entrance-portal",
+      "position": [
+        0,
+        0.29,
+        4.6
+      ],
+      "yaw": 0,
+      "layer": "front-shell"
+    },
+    {
+      "id": "rear-wall-004",
+      "asset": "rear-wall",
+      "position": [
+        0,
+        0.4,
+        -5.5
+      ],
+      "yaw": 0,
+      "layer": "rear-shell"
+    },
+    {
+      "id": "arched-window-005",
+      "asset": "arched-window",
+      "position": [
+        -5.5,
+        0.4,
+        4.6
+      ],
+      "yaw": 0,
+      "layer": "front-shell"
+    },
+    {
+      "id": "arched-window-006",
+      "asset": "arched-window",
+      "position": [
+        5.5,
+        0.4,
+        4.6
+      ],
+      "yaw": 0,
+      "layer": "front-shell"
+    },
+    {
+      "id": "arched-window-007",
+      "asset": "arched-window",
+      "position": [
+        -7.7,
+        0.4,
+        -3.55
+      ],
+      "yaw": 1.5707963267948966,
+      "layer": "side-shell"
+    },
+    {
+      "id": "arched-window-008",
+      "asset": "arched-window",
+      "position": [
+        -7.7,
+        0.4,
+        -0.5
+      ],
+      "yaw": 1.5707963267948966,
+      "layer": "side-shell"
+    },
+    {
+      "id": "arched-window-009",
+      "asset": "arched-window",
+      "position": [
+        -7.7,
+        0.4,
+        2.55
+      ],
+      "yaw": 1.5707963267948966,
+      "layer": "side-shell"
+    },
+    {
+      "id": "arched-window-010",
+      "asset": "arched-window",
+      "position": [
+        7.7,
+        0.4,
+        -3.55
+      ],
+      "yaw": 1.5707963267948966,
+      "layer": "side-shell"
+    },
+    {
+      "id": "arched-window-011",
+      "asset": "arched-window",
+      "position": [
+        7.7,
+        0.4,
+        -0.5
+      ],
+      "yaw": 1.5707963267948966,
+      "layer": "side-shell"
+    },
+    {
+      "id": "arched-window-012",
+      "asset": "arched-window",
+      "position": [
+        7.7,
+        0.4,
+        2.55
+      ],
+      "yaw": 1.5707963267948966,
+      "layer": "side-shell"
+    },
+    {
+      "id": "column-013",
+      "asset": "column",
+      "position": [
+        -7.2,
+        0.4,
+        -5.0
+      ],
+      "yaw": 0,
+      "layer": "columns"
+    },
+    {
+      "id": "column-014",
+      "asset": "column",
+      "position": [
+        -7.2,
+        0.4,
+        4.45
+      ],
+      "yaw": 0,
+      "layer": "columns"
+    },
+    {
+      "id": "column-015",
+      "asset": "column",
+      "position": [
+        -2.8,
+        0.4,
+        -5.0
+      ],
+      "yaw": 0,
+      "layer": "columns"
+    },
+    {
+      "id": "column-016",
+      "asset": "column",
+      "position": [
+        -2.8,
+        0.4,
+        4.45
+      ],
+      "yaw": 0,
+      "layer": "columns"
+    },
+    {
+      "id": "column-017",
+      "asset": "column",
+      "position": [
+        2.8,
+        0.4,
+        -5.0
+      ],
+      "yaw": 0,
+      "layer": "columns"
+    },
+    {
+      "id": "column-018",
+      "asset": "column",
+      "position": [
+        2.8,
+        0.4,
+        4.45
+      ],
+      "yaw": 0,
+      "layer": "columns"
+    },
+    {
+      "id": "column-019",
+      "asset": "column",
+      "position": [
+        7.2,
+        0.4,
+        -5.0
+      ],
+      "yaw": 0,
+      "layer": "columns"
+    },
+    {
+      "id": "column-020",
+      "asset": "column",
+      "position": [
+        7.2,
+        0.4,
+        4.45
+      ],
+      "yaw": 0,
+      "layer": "columns"
+    },
+    {
+      "id": "roof-ring-021",
+      "asset": "roof-ring",
+      "position": [
+        0,
+        5.04,
+        -0.5
+      ],
+      "yaw": 0,
+      "layer": "roof"
+    },
+    {
+      "id": "main-dome-022",
+      "asset": "main-dome",
+      "position": [
+        0,
+        5.29,
+        -0.5
+      ],
+      "yaw": 0,
+      "layer": "roof"
+    },
+    {
+      "id": "crescent-023",
+      "asset": "crescent",
+      "position": [
+        0,
+        9.55,
+        -0.5
+      ],
+      "yaw": 0,
+      "layer": "roof"
+    },
+    {
+      "id": "minaret-024",
+      "asset": "minaret",
+      "position": [
+        -7.75,
+        0.28,
+        3.7
+      ],
+      "yaw": 0,
+      "layer": "minarets"
+    },
+    {
+      "id": "small-dome-025",
+      "asset": "small-dome",
+      "position": [
+        -7.75,
+        5.3,
+        -4.9
+      ],
+      "yaw": 0,
+      "layer": "roof"
+    },
+    {
+      "id": "minaret-026",
+      "asset": "minaret",
+      "position": [
+        7.75,
+        0.28,
+        3.7
+      ],
+      "yaw": 0,
+      "layer": "minarets"
+    },
+    {
+      "id": "small-dome-027",
+      "asset": "small-dome",
+      "position": [
+        7.75,
+        5.3,
+        -4.9
+      ],
+      "yaw": 0,
+      "layer": "roof"
+    },
+    {
+      "id": "mihrab-geometric-028",
+      "asset": "mihrab-geometric",
+      "position": [
+        0,
+        0.4,
+        -5.12
+      ],
+      "yaw": 0,
+      "layer": "interior"
+    },
+    {
+      "id": "medallion-muhammad-029",
+      "asset": "medallion-muhammad",
+      "position": [
+        -5.45,
+        3.24,
+        -5.27
+      ],
+      "yaw": 0,
+      "layer": "interior"
+    },
+    {
+      "id": "medallion-allah-030",
+      "asset": "medallion-allah",
+      "position": [
+        5.45,
+        3.36,
+        -5.27
+      ],
+      "yaw": 0,
+      "layer": "interior"
+    },
+    {
+      "id": "medallion-muhammad-031",
+      "asset": "medallion-muhammad",
+      "position": [
+        -5.45,
+        3.24,
+        4.83
+      ],
+      "yaw": 0,
+      "layer": "front-shell"
+    },
+    {
+      "id": "medallion-allah-032",
+      "asset": "medallion-allah",
+      "position": [
+        5.45,
+        3.36,
+        4.83
+      ],
+      "yaw": 0,
+      "layer": "front-shell"
+    },
+    {
+      "id": "prayer-rug-033",
+      "asset": "prayer-rug",
+      "position": [
+        -5.0,
+        0.411,
+        -2.4
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-034",
+      "asset": "prayer-rug",
+      "position": [
+        -3.2,
+        0.411,
+        -2.4
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-035",
+      "asset": "prayer-rug",
+      "position": [
+        -1.4,
+        0.411,
+        -2.4
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-036",
+      "asset": "prayer-rug",
+      "position": [
+        1.4,
+        0.411,
+        -2.4
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-037",
+      "asset": "prayer-rug",
+      "position": [
+        3.2,
+        0.411,
+        -2.4
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-038",
+      "asset": "prayer-rug",
+      "position": [
+        5.0,
+        0.411,
+        -2.4
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-039",
+      "asset": "prayer-rug",
+      "position": [
+        -5.0,
+        0.411,
+        -0.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-040",
+      "asset": "prayer-rug",
+      "position": [
+        -3.2,
+        0.411,
+        -0.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-041",
+      "asset": "prayer-rug",
+      "position": [
+        -1.4,
+        0.411,
+        -0.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-042",
+      "asset": "prayer-rug",
+      "position": [
+        1.4,
+        0.411,
+        -0.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-043",
+      "asset": "prayer-rug",
+      "position": [
+        3.2,
+        0.411,
+        -0.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-044",
+      "asset": "prayer-rug",
+      "position": [
+        5.0,
+        0.411,
+        -0.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-045",
+      "asset": "prayer-rug",
+      "position": [
+        -5.0,
+        0.411,
+        1.0
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-046",
+      "asset": "prayer-rug",
+      "position": [
+        -3.2,
+        0.411,
+        1.0
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-047",
+      "asset": "prayer-rug",
+      "position": [
+        -1.4,
+        0.411,
+        1.0
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-048",
+      "asset": "prayer-rug",
+      "position": [
+        1.4,
+        0.411,
+        1.0
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-049",
+      "asset": "prayer-rug",
+      "position": [
+        3.2,
+        0.411,
+        1.0
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-050",
+      "asset": "prayer-rug",
+      "position": [
+        5.0,
+        0.411,
+        1.0
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-051",
+      "asset": "prayer-rug",
+      "position": [
+        -5.0,
+        0.411,
+        2.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-052",
+      "asset": "prayer-rug",
+      "position": [
+        -3.2,
+        0.411,
+        2.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-053",
+      "asset": "prayer-rug",
+      "position": [
+        -1.4,
+        0.411,
+        2.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-054",
+      "asset": "prayer-rug",
+      "position": [
+        1.4,
+        0.411,
+        2.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-055",
+      "asset": "prayer-rug",
+      "position": [
+        3.2,
+        0.411,
+        2.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "prayer-rug-056",
+      "asset": "prayer-rug",
+      "position": [
+        5.0,
+        0.411,
+        2.7
+      ],
+      "yaw": 0,
+      "layer": "carpet"
+    },
+    {
+      "id": "bookshelf-057",
+      "asset": "bookshelf",
+      "position": [
+        -5.45,
+        0.4,
+        -4.8
+      ],
+      "yaw": 0,
+      "layer": "interior"
+    },
+    {
+      "id": "bookshelf-058",
+      "asset": "bookshelf",
+      "position": [
+        5.45,
+        0.4,
+        -4.8
+      ],
+      "yaw": 0,
+      "layer": "interior"
+    },
+    {
+      "id": "rehal-059",
+      "asset": "rehal",
+      "position": [
+        -1.95,
+        0.4,
+        -4.55
+      ],
+      "yaw": 0,
+      "layer": "interior"
+    },
+    {
+      "id": "minbar-060",
+      "asset": "minbar",
+      "position": [
+        2.85,
+        0.4,
+        -4.3
+      ],
+      "yaw": 0,
+      "layer": "interior"
+    },
+    {
+      "id": "chandelier-061",
+      "asset": "chandelier",
+      "position": [
+        0,
+        4.3,
+        -0.5
+      ],
+      "yaw": 0,
+      "layer": "lighting"
+    },
+    {
+      "id": "lantern-062",
+      "asset": "lantern",
+      "position": [
+        -4.5,
+        3.5,
+        -2.8
+      ],
+      "yaw": 0,
+      "layer": "lighting"
+    },
+    {
+      "id": "lantern-063",
+      "asset": "lantern",
+      "position": [
+        -4.5,
+        3.5,
+        2.0
+      ],
+      "yaw": 0,
+      "layer": "lighting"
+    },
+    {
+      "id": "lantern-064",
+      "asset": "lantern",
+      "position": [
+        4.5,
+        3.5,
+        -2.8
+      ],
+      "yaw": 0,
+      "layer": "lighting"
+    },
+    {
+      "id": "lantern-065",
+      "asset": "lantern",
+      "position": [
+        4.5,
+        3.5,
+        2.0
+      ],
+      "yaw": 0,
+      "layer": "lighting"
+    },
+    {
+      "id": "lantern-066",
+      "asset": "lantern",
+      "position": [
+        -2.55,
+        2.4,
+        5.03
+      ],
+      "yaw": 0,
+      "layer": "lighting"
+    },
+    {
+      "id": "lantern-067",
+      "asset": "lantern",
+      "position": [
+        2.55,
+        2.4,
+        5.03
+      ],
+      "yaw": 0,
+      "layer": "lighting"
+    },
+    {
+      "id": "palm-planter-068",
+      "asset": "palm-planter",
+      "position": [
+        -8.0,
+        0.28,
+        6.2
+      ],
+      "yaw": 0,
+      "layer": "landscape"
+    },
+    {
+      "id": "palm-planter-069",
+      "asset": "palm-planter",
+      "position": [
+        -8.0,
+        0.28,
+        -6.1
+      ],
+      "yaw": 0,
+      "layer": "landscape"
+    },
+    {
+      "id": "palm-planter-070",
+      "asset": "palm-planter",
+      "position": [
+        8.0,
+        0.28,
+        6.2
+      ],
+      "yaw": 0,
+      "layer": "landscape"
+    },
+    {
+      "id": "palm-planter-071",
+      "asset": "palm-planter",
+      "position": [
+        8.0,
+        0.28,
+        -6.1
+      ],
+      "yaw": 0,
+      "layer": "landscape"
+    },
+    {
+      "id": "palm-planter-072",
+      "asset": "palm-planter",
+      "position": [
+        -6.6,
+        0.4,
+        -4.7
+      ],
+      "yaw": 0,
+      "layer": "landscape"
+    },
+    {
+      "id": "palm-planter-073",
+      "asset": "palm-planter",
+      "position": [
+        6.6,
+        0.4,
+        -4.7
+      ],
+      "yaw": 0,
+      "layer": "landscape"
+    },
+    {
+      "id": "shoe-rack-074",
+      "asset": "shoe-rack",
+      "position": [
+        -5.6,
+        0.28,
+        5.35
+      ],
+      "yaw": 0,
+      "layer": "furniture"
+    },
+    {
+      "id": "bench-075",
+      "asset": "bench",
+      "position": [
+        -5.6,
+        0.28,
+        6.3
+      ],
+      "yaw": 0,
+      "layer": "furniture"
+    },
+    {
+      "id": "wudu-station-076",
+      "asset": "wudu-station",
+      "position": [
+        5.6,
+        0.28,
+        5.85
+      ],
+      "yaw": 0,
+      "layer": "furniture"
+    },
+    {
+      "id": "digital-panel-077",
+      "asset": "digital-panel",
+      "position": [
+        -3.3,
+        3.0,
+        -5.25
+      ],
+      "yaw": 0,
+      "layer": "interior"
+    },
+    {
+      "id": "door-left-hinge",
+      "asset": "door-leaf",
+      "position": [
+        -2.12,
+        0.4,
+        4.46
+      ],
+      "yaw": -1.3,
+      "layer": "doors"
+    },
+    {
+      "id": "door-right-hinge",
+      "asset": "door-leaf",
+      "position": [
+        2.12,
+        0.4,
+        4.46
+      ],
+      "yaw": 4.441592653589793,
+      "layer": "doors"
+    }
+  ]
+}

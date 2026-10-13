@@ -1,0 +1,14 @@
+{
+  "name": "dats-agent-factory-reference",
+  "version": "0.3.1",
+  "private": true,
+  "description": "Offline reference package; not connected to DATS or Hermes",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "demo": "node examples/demo.cjs",
+    "catalog": "node src/cli.cjs list"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

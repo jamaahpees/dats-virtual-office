@@ -5,6 +5,7 @@ from typing import Dict, List, Any, Optional
 from src.core.config import AppConfig
 from src.execution.position_tracker import MemecoinPosition
 from src.execution.exit_strategy import ExitStrategyEngine
+from src.quant.safeguard_policy import SafeguardPolicy, SafeguardLedger
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,14 @@ def _extract_sell_type(close_reason: str) -> str:
 class PaperTrader:
     """Zero-Risk Simulator for Solana Memecoins with Realistic Execution & Analytics"""
 
-    def __init__(self, config: AppConfig, initial_sol_balance: float = 5.0, db=None):
+    def __init__(
+        self,
+        config: AppConfig,
+        initial_sol_balance: float = 5.0,
+        db=None,
+        safeguard_policy: Optional[SafeguardPolicy] = None,
+        safeguard_ledger: Optional[SafeguardLedger] = None,
+    ):
         self.config = config
         self.balance_sol = initial_sol_balance
         self.initial_balance = initial_sol_balance
@@ -36,6 +44,9 @@ class PaperTrader:
         self.closed_trades: List[Dict[str, Any]] = []
         self.exit_engine = ExitStrategyEngine(config.trading)
         self.db = db  # Optional ScanDatabaseRepository for trade persistence
+        self.safeguard_policy = safeguard_policy
+        self.safeguard_ledger = safeguard_ledger
+        self.last_safeguard_decision: Optional[Dict[str, Any]] = None
 
     @property
     def total_realized_profit_sol(self) -> float:
@@ -48,8 +59,34 @@ class PaperTrader:
         wins = sum(1 for t in self.closed_trades if t.get("profit_sol", 0.0) > 0)
         return (wins / len(self.closed_trades)) * 100.0
 
-    def open_position(self, token: Dict[str, Any], sol_amount: float) -> Optional[MemecoinPosition]:
+    def open_position(
+        self,
+        token: Dict[str, Any],
+        sol_amount: float,
+        safeguard_event: Optional[Dict[str, Any]] = None,
+    ) -> Optional[MemecoinPosition]:
         """Execute simulated buy"""
+        if self.safeguard_policy:
+            event = dict(safeguard_event or {})
+            event.setdefault("mode", "paper" if self.config.bot.paper_trading else "live")
+            event.setdefault("kind", "trade")
+            event.setdefault("simulation_ok", True)
+            event.setdefault(
+                "risk_pct",
+                (float(sol_amount) / max(self.balance_sol + float(sol_amount), 1e-9)) * 100.0,
+            )
+            result = self.safeguard_policy.evaluate(event)
+            if self.safeguard_ledger:
+                self.last_safeguard_decision = self.safeguard_ledger.record(
+                    "trade.entry", result, subject=str(token.get("mint") or token.get("symbol") or "unknown")
+                )
+            if not result.eligible:
+                logger.warning(
+                    "[SAFEGUARD BLOCK] trade.entry %s: %s",
+                    token.get("symbol") or token.get("mint") or "unknown",
+                    ", ".join(result.reasons),
+                )
+                return None
         if self.balance_sol < sol_amount:
             logger.warning(f"Insufficient simulated SOL balance: {self.balance_sol:.3f} < {sol_amount}")
             return None

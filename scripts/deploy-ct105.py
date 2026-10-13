@@ -16,7 +16,7 @@ import tarfile
 import time
 
 APPROVAL = "DEPLOY_DATS_CT105"
-EXCLUDES = {".git", "node_modules", "logs", ".env", ".env.local", "projects", "model object", "playlist sound"}
+EXCLUDES = {".git", "node_modules", "logs", "__pycache__", ".env", ".env.local", "projects", "model object", "playlist sound"}
 
 
 def bridge():
@@ -26,7 +26,7 @@ def bridge():
     return module
 
 
-def build_archive(root, out_path):
+def build_archive(root, out_path, include_glb=False):
     root = Path(root).resolve()
     count = 0
     with tarfile.open(out_path, "w:gz") as archive:
@@ -35,7 +35,10 @@ def build_archive(root, out_path):
             parts = relative.parts
             if any(part in EXCLUDES for part in parts):
                 continue
-            if path.suffix in {".log", ".zip", ".mp3", ".mp4", ".glb", ".ex5", ".apk", ".aab"} or not path.is_file():
+            ignored_suffixes = {".log", ".zip", ".mp3", ".mp4", ".ex5", ".apk", ".aab"}
+            if not include_glb:
+                ignored_suffixes.add(".glb")
+            if path.suffix in ignored_suffixes or not path.is_file():
                 continue
             archive.add(path, arcname=str(relative))
             count += 1
@@ -48,6 +51,7 @@ def main():
     parser.add_argument("--approval")
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
     parser.add_argument("--receipt", required=True)
+    parser.add_argument("--include-glb", action="store_true", help="Include mosque GLB assets in the staged release")
     args = parser.parse_args()
     if args.execute and args.approval != APPROVAL:
         parser.error("Exact Commander approval token required")
@@ -73,8 +77,8 @@ def main():
         if args.execute:
             archive_path = root / "logs" / ("dats-release-%d.tgz" % receipt["at"])
             archive_path.parent.mkdir(parents=True, exist_ok=True)
-            file_count = build_archive(root, archive_path)
-            receipt["steps"].append({"operation": "pack", "files": file_count, "bytes": archive_path.stat().st_size})
+            file_count = build_archive(root, archive_path, include_glb=args.include_glb)
+            receipt["steps"].append({"operation": "pack", "files": file_count, "bytes": archive_path.stat().st_size, "includeGlb": args.include_glb})
 
             remote_dir = "/tmp/dats-release-%d" % receipt["at"]
             sftp = client.open_sftp()
@@ -109,7 +113,7 @@ def main():
             receipt["steps"].append({"operation": "env_check", "present": env_present})
             if not env_present:
                 receipt["nextStep"] = (
-                    "Tulis /opt/dats-command-center/.env.local (chmod 600) berisi DATS_PUBLIC_ORIGIN, "
+                    "Tulis /opt/dats-command-center/.env.local (chmod 600) berisi DATS_HOST=<IP-Tailscale-CT105>, "
                     "DATS_AUTH_USER, DATS_AUTH_PASSWORD_HASH, lalu jalankan: systemctl restart dats-command-center"
                 )
         receipt["ok"] = True

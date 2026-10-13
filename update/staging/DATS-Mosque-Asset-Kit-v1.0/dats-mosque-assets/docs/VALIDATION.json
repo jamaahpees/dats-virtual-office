@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-12",
+  "gltfFiles": 31,
+  "gltfErrors": 0,
+  "gltfWarnings": 0,
+  "footprint": [
+    18,
+    14.5
+  ],
+  "height": 10.143772,
+  "prayerSlots": 24,
+  "prayerRugFurnitureAABBOverlaps": [],
+  "renderCheck": {
+    "renderer": "pyrender/EGL",
+    "views": [
+      "exterior",
+      "interior",
+      "mihrab"
+    ],
+    "visuallyInspected": true
+  },
+  "integration": "Three.js r128 loader parsed both models; transparency, interior, anchor transform, dispose and queue verified in Node with canvas/image stubs. See INTEGRATION-VALIDATION.json.",
+  "limitations": [
+    "Browser viewer could not be launched in this runtime (socket restriction); no browser-interaction or live DATS performance claim.",
+    "Real platform polygon, floor-2 elevation and prayer scheduler remain host integration tasks.",
+    "Rug/obstacle check uses XZ bounds for listed upright furniture only; it is not a navmesh/pathfinding or avatar collision test."
+  ],
+  "passed": true
+}

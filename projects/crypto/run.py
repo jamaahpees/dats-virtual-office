@@ -27,14 +27,19 @@ console = Console()
 
 def main():
     parser = argparse.ArgumentParser(description="SolQuant | Autonomous Solana LP & Memecoin Bot")
-    parser.add_argument("--port", type=int, default=8080, help="Web dashboard port (default: 8080)")
+    parser.add_argument("--port", type=int, default=12803, help="Web dashboard port (default: 12803)")
     parser.add_argument("--host", type=str, default="127.0.0.1", help="Web host (default: 127.0.0.1)")
     parser.add_argument("--live", action="store_true", help="Run with real funds (requires private key)")
     args = parser.parse_args()
 
     config = load_config()
     if args.live:
+        if not config.bot.live_adapter_enabled:
+            raise SystemExit("Live adapter disabled. Solana Crypto remains paper-only; no transaction was sent.")
         config.bot.paper_trading = False
+
+    if not config.bot.paper_trading and not config.bot.live_adapter_enabled:
+        raise SystemExit("Live adapter disabled. Set paper_trading=true; no wallet or transaction was used.")
 
     mode_label = "[bold red]LIVE TRADING (REAL FUNDS)[/bold red]" if not config.bot.paper_trading else "[bold green]PAPER TRADING (SIMULATION)[/bold green]"
 

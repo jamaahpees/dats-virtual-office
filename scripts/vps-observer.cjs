@@ -20,30 +20,37 @@ function normalizeEvidence(targetKey,targetSpec,rawResults){
  if(!rawResults||!Array.isArray(rawResults.checks))return evidence;
 
  for(const check of rawResults.checks){
+  const raw=String(check.output||'');
+  const readable=check.code===0&&check.truncated!==true&&raw.trim().length>0;
   if(check.kind==='service'){
-   const running=check.runner==='systemctl'?check.code===0&&check.output.trim()==='active':
-                 check.runner==='docker'?check.code===0&&check.output.trim()==='true':
-                 check.runner==='zfs'?check.code===0&&!/FAULTED|UNAVAIL/i.test(check.output):
-                 check.code===0;
+   const running=readable&&(check.runner==='systemctl'?raw.trim()==='active':
+                 check.runner==='docker'?raw.trim()==='true':
+                 check.runner==='zfs'?!/FAULTED|UNAVAIL/i.test(raw):false);
    evidence.push({
     type:'service',
     target:targetKey,
     name:check.unit||check.container||check.dataset||check.runner,
     verified:running,
-    detail:(check.output||'').trim().slice(0,160)
+    detail:cleanOutput(raw).trim().slice(0,160)
    });
   } else if(check.kind==='errors'){
    const text=cleanOutput(check.output);
-   const hasError=/error|fatal|exception|panic|fail/i.test(text);
+   // Classify the original text before redacting secret-bearing lines.
+   const hasError=/\b(?:ERR|error|fatal|exception|panic)\b|fail/i.test(raw);
+   const logWindowRead=check.code===0&&check.truncated!==true;
+   const status=!logWindowRead?'unknown':hasError?'unhealthy':'healthy';
+   const reason=status==='unknown'?(check.truncated===true?'truncated':'read_failed'):hasError?'recent_error':'no_recent_errors';
    evidence.push({
     type:'errors',
     target:targetKey,
     name:check.unit||check.container||'logs',
-    verified:!hasError,
+    verified:status==='healthy',
+    status,
+    reason,
     logExcerpt:text.slice(0,600)
    });
   } else if(check.kind==='dependencies'){
-   const verified=check.runner==='tcp'?check.listening===true:check.code===0;
+   const verified=check.runner==='tcp'?check.listening===true:readable;
    evidence.push({
     type:'dependencies',
     target:targetKey,
@@ -86,7 +93,7 @@ function observeVps(targetKey,options={}){
   );
 
   let done=false;
-  const chunks=[];
+  const chunks=[];let size=0;
   const timer=setTimeout(()=>{
    if(done)return;
    done=true;
@@ -104,7 +111,11 @@ function observeVps(targetKey,options={}){
    },{once:true});
   }
 
-  child.stdout.on('data',chunk=>chunks.push(chunk));
+  child.stdout.on('data',chunk=>{
+   size+=chunk.length;
+   if(size>160000&&!done){done=true;clearTimeout(timer);child.kill();resolve(null);return;}
+   if(!done)chunks.push(chunk);
+  });
   child.stderr.resume();
   child.stdin.on('error',()=>{});
   child.on('error',()=>{

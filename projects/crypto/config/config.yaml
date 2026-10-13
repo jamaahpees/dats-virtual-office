@@ -5,7 +5,8 @@
 bot:
   name: "SolQuant-LP-Bot"
   version: "1.0.0"
-  paper_trading: true # Set false only with funded wallet & ready strategy
+  paper_trading: true # Only enabled mode in this repository
+  live_adapter_enabled: false # No signer or live transaction adapter is shipped
   poll_interval_sec: 5.0 # Screener interval
 
 solana:
@@ -108,3 +109,18 @@ lp_bot:
     min_unclaimed_fees_usd: 5.0
   impermanent_loss:
     max_tolerated_il_pct: 8.0 # Alert or pull liquidity if IL exceeds 8%
+
+# Approved paper-mode hard limits. Values may be tightened, never relaxed.
+safeguards:
+  max_risk_per_trade_pct: 0.5
+  max_daily_drawdown_pct: 1.0
+  max_total_lp_exposure_pct: 20.0
+  max_pool_exposure_pct: 5.0
+  max_il_pct_7d: 1.0
+  max_slippage_stable_pct: 0.30
+  max_slippage_other_pct: 0.75
+  max_price_impact_pct: 0.75
+  min_net_return_multiple: 2.0
+  min_confidence: 0.80
+  max_price_age_sec: 30.0
+  max_source_divergence_pct: 1.0

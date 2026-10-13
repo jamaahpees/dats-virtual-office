@@ -19,7 +19,7 @@ class DashboardServer:
       /real      → real wallet dashboard         (data/real.db)
     """
 
-    def __init__(self, bot: SolanaQuantBot, host: str = "0.0.0.0", port: int = 8080):
+    def __init__(self, bot: SolanaQuantBot, host: str = "0.0.0.0", port: int = 12803):
         self.bot = bot
         self.host = host
         self.port = port

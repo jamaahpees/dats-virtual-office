@@ -224,3 +224,19 @@ test('public host fails closed with 503 if DATS_AUTH_PASSWORD_HASH is unset',asy
  const j=JSON.parse(r.text);
  assert.match(j.error,/belum dikonfigurasi/);
 });
+
+test('public login rate limit uses Cloudflare client IP per visitor',async t=>{
+ const auth=createAuthGate({publicOrigin:'https://dats.hanzserver.web.id',passwordHash:hashPassword('commander-pass-123')});
+ const server=http.createServer(async(req,res)=>{if(await auth.handle(req,res))return;res.writeHead(404);res.end();});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r));});
+ const port=server.address().port,body=JSON.stringify({username:'commander',password:'wrong-pass'});
+ for(let attempt=0;attempt<10;attempt++){
+  const r=await request(port,'/api/auth/login',{method:'POST',headers:{Host:'dats.hanzserver.web.id','CF-Connecting-IP':'203.0.113.8'},body});
+  assert.equal(r.status,401);
+ }
+ let r=await request(port,'/api/auth/login',{method:'POST',headers:{Host:'dats.hanzserver.web.id','CF-Connecting-IP':'203.0.113.8'},body});
+ assert.equal(r.status,429);
+ r=await request(port,'/api/auth/login',{method:'POST',headers:{Host:'dats.hanzserver.web.id','CF-Connecting-IP':'203.0.113.9'},body});
+ assert.equal(r.status,401,'one visitor cannot exhaust another visitor rate limit');
+});

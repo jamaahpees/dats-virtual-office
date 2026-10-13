@@ -11,8 +11,8 @@
     {
       "id": "crypto",
       "source": "projects/crypto",
-      "documented_app_url": "http://127.0.0.1:8080/demo",
-      "url_status": "local demo endpoint in source documentation; paper mode only"
+      "documented_app_url": "/crypto/",
+      "url_status": "Same-origin Office proxy; requires Commander login and an active paper-mode bot; real-wallet routes blocked"
     },
     {
       "id": "vps",

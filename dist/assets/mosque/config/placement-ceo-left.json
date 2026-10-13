@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 3,
+  "anchor": "ceo-desk",
+  "offsetFromAnchor": {
+    "x": -12.5,
+    "z": 0
+  },
+  "yaw": 1.5707963267948966,
+  "scale": 0.85,
+  "landing": {
+    "width": 13.725,
+    "depth": 16.7,
+    "thickness": 0.18
+  },
+  "assetFootprint": {
+    "width": 18,
+    "depth": 14.5,
+    "scale": 0.85,
+    "worldWidth": 12.325,
+    "worldDepth": 15.3
+  },
+  "approach": [
+    [-5.8823529412, 0, 14.7058823529],
+    [-5.8823529412, 0, 10],
+    [0, 0, 5.2941176471],
+    [0, 0, 4.7058823529]
+  ],
+  "notes": [
+    "Position is anchored to the measured CEO desk origin; x offset -12.5 is the CEO's left side because the avatar faces +Z.",
+    "Landing top uses the measured CEO desk floor elevation. Its polygon comes from the rendered landing mesh and is checked against the transformed GLB footprint.",
+    "GLB front +Z rotates to world +X, placing the entrance toward the CEO.",
+    "The landing gives 0.7 units of clearance around the scaled mosque footprint."
+  ]
+}

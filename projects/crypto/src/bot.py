@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import math
 import time
 from typing import Dict, Any, List, Optional
 
@@ -23,6 +24,7 @@ from src.quant.hook_detector import ScreeningEnhancer
 from src.wallet.trader_inspector import TraderInspector
 from src.ai.gmgn_bot import GMGNBot
 from src.ai.gmgn_enrich import GMGNEnricher
+from src.quant.safeguard_policy import SafeguardPolicy, SafeguardLedger, PolicyResult
 
 
 logger = logging.getLogger(__name__)
@@ -33,8 +35,19 @@ class SolanaQuantBot:
     def __init__(self, config: Optional[AppConfig] = None):
         self.config = config or load_config()
         self.rpc_manager = SolanaRPCManager(self.config.solana.rpc_url)
-        self.wallet = SolanaWallet()
-        self.lp_manager = SolanaLPManager(self.config, self.rpc_manager, self.wallet)
+        self.wallet = SolanaWallet(
+            allow_private_key=(not self.config.bot.paper_trading and self.config.bot.live_adapter_enabled)
+        )
+        self.safeguard_policy = SafeguardPolicy(self.config.safeguards)
+        self.db = ScanDatabaseRepository()
+        self.safeguard_ledger = SafeguardLedger(db_path=self.db.db_path)
+        self.lp_manager = SolanaLPManager(
+            self.config,
+            self.rpc_manager,
+            self.wallet,
+            safeguard_policy=self.safeguard_policy,
+            safeguard_ledger=self.safeguard_ledger,
+        )
         self.screener = SolanaTokenScreener(self.config)
         self.quant_analyst = LLMQuantAnalyst(
             model=self.config.quant.llm_model,
@@ -43,13 +56,18 @@ class SolanaQuantBot:
             cache_ttl=self.config.quant.llm_cache_ttl_sec,
             max_concurrent=self.config.quant.llm_max_concurrent,
         )
-        self.db = ScanDatabaseRepository()
         self.founder_tracer = FounderTracer(
             rpc_url=self.config.solana.rpc_url,
             cache_ttl_sec=self.config.quant.founder_cache_ttl_sec,
             db=self.db
         )
-        self.paper_trader = PaperTrader(self.config, initial_sol_balance=5.0, db=self.db)
+        self.paper_trader = PaperTrader(
+            self.config,
+            initial_sol_balance=5.0,
+            db=self.db,
+            safeguard_policy=self.safeguard_policy,
+            safeguard_ledger=self.safeguard_ledger,
+        )
         self.jupiter_client = JupiterSwapClient()
         self.arb_scanner = SolanaArbitrageScanner(min_net_profit_pct=0.75)
         self.arb_executor = SolanaArbitrageExecutor(is_paper=self.config.bot.paper_trading)
@@ -343,15 +361,7 @@ class SolanaQuantBot:
                             self.recent_arbs.pop()
                         # Auto-execute arbitrage if arb bot is enabled
                         if self.auto_arb_enabled:
-                            profit = arb["net_profit_sol"]
-                            self.paper_trader.balance_sol += profit
-                            self.arb_profit_sol += profit
-                            self.log(
-                                "arb",
-                                f"Arb Executed: {arb['token']} {arb['buy_venue']}→{arb['sell_venue']} "
-                                f"spread {arb['net_spread_pct']:.2f}% +{profit:.4f} SOL",
-                                arb,
-                            )
+                            self._evaluate_arbitrage(arb, action="arb.auto")
             except Exception as arb_err:
                 logger.debug(f"Live arb fetch error: {arb_err}")
 
@@ -502,6 +512,7 @@ class SolanaQuantBot:
             "closed_trades": trading_summary["closed_trades"],
             "all_closed_trades": self.paper_trader.closed_trades,
             "token_auto_trade_rules": self.token_auto_trade_rules,
+            "safeguard_decisions": self.safeguard_ledger.snapshot(50),
             "equity_breakdown": self._build_equity_breakdown(lp_summary, trading_summary)
         }
 
@@ -557,27 +568,49 @@ class SolanaQuantBot:
     def execute_arbitrage(self, mint: str) -> Dict[str, Any]:
         """Manually execute an arbitrage opportunity."""
         arb = next((a for a in self.recent_arbs if a.get("mint") == mint), None)
-        if not arb and self.recent_arbs:
-            arb = self.recent_arbs[0]
         if not arb:
             return {"status": "error", "msg": "No active arbitrage opportunity for this token"}
-        profit = float(arb.get("net_profit_sol", 0.025))
+        return self._evaluate_arbitrage(arb, action="arb.manual")
+
+    def _evaluate_arbitrage(self, arb: Dict[str, Any], *, action: str) -> Dict[str, Any]:
+        """Apply the same evidence gate to automatic and manual paper arbitrage."""
+        event = {
+            "mode": "paper" if self.config.bot.paper_trading else "live",
+            "kind": "trade",
+            "expected_net_return_pct": arb.get("expected_net_return_pct", 0),
+            "total_cost_pct": arb.get("total_cost_pct", 0),
+            "confidence": arb.get("confidence", 0),
+            "slippage_pct": arb.get("slippage_pct", 0),
+            "price_impact_pct": arb.get("price_impact_pct", 0),
+            "daily_drawdown_pct": arb.get("daily_drawdown_pct", 0),
+            "risk_pct": arb.get("risk_pct", 0),
+            "volatility_class": arb.get("volatility_class", "other"),
+            "simulation_ok": arb.get("simulation_ok") is True,
+            "prices": arb.get("prices"),
+        }
+        decision = self.safeguard_policy.evaluate(event)
+        try:
+            profit = float(arb.get("net_profit_sol", 0))
+        except (TypeError, ValueError):
+            profit = 0.0
+        if not math.isfinite(profit) or profit <= 0:
+            decision = PolicyResult(
+                False, [*decision.reasons, "net_profit_not_positive"], risk_tier="blocked"
+            )
+        subject = str(arb.get("mint") or arb.get("token") or "unknown")
+        recorded = self.safeguard_ledger.record(action, decision, subject=subject)
+        if not decision.eligible:
+            self.log("safeguard", f"Arbitrase diblokir: {', '.join(decision.reasons)}", recorded)
+            return {"status": "blocked", "msg": "Safeguard memblokir arbitrase", "decision": recorded}
+
         self.paper_trader.balance_sol += profit
         self.arb_profit_sol += profit
-        self.log(
-            "arb",
-            f"Manual Arb Executed: {arb['token']} {arb['buy_venue']}→{arb['sell_venue']} "
-            f"spread {arb['net_spread_pct']:.2f}% +{profit:.4f} SOL",
-            arb,
-        )
+        self.log("arb", f"Paper arb {arb.get('token', '?')} +{profit:.4f} SOL", recorded)
         return {
-            "status": "ok",
-            "token": arb.get("token"),
-            "net_profit_sol": profit,
-            "net_profit_usd": arb.get("net_profit_usd"),
-            "buy_venue": arb.get("buy_venue"),
+            "status": "simulated", "token": arb.get("token"), "net_profit_sol": profit,
+            "net_profit_usd": arb.get("net_profit_usd"), "buy_venue": arb.get("buy_venue"),
             "sell_venue": arb.get("sell_venue"),
-            "new_balance_sol": round(self.paper_trader.balance_sol, 4),
+            "new_balance_sol": round(self.paper_trader.balance_sol, 4), "decision": recorded,
         }
 
     def _build_equity_breakdown(self, lp_summary: list, trading_summary: dict) -> dict:

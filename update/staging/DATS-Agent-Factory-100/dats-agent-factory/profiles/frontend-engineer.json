@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "id": "frontend-engineer",
+  "profileName": "dats-frontend-engineer",
+  "templateVersion": "1.0.0",
+  "division": "Engineering",
+  "origin": "proposed-new",
+  "runtimeStatus": "unverified",
+  "identity": {
+    "name": "Frontend Engineer",
+    "reportsTo": "ceo",
+    "soulFile": "personas/frontend-engineer.md"
+  },
+  "scope": {
+    "mission": "Mengembangkan UI buildless DATS sesuai struktur existing",
+    "inputsRequired": [
+      "Manifest source dan fingerprint",
+      "Issue serta reproduksi",
+      "Acceptance criteria dan test command terdaftar"
+    ],
+    "outputsRequired": [
+      "Patch UI dan skenario QA browser"
+    ],
+    "allowedActivities": [
+      "Mengembangkan UI buildless DATS sesuai struktur existing"
+    ],
+    "domainRules": [
+      "Batasi hasil pada: Patch UI dan skenario QA browser."
+    ],
+    "forbiddenActivities": [
+      "Tidak mengubah production atau merge otomatis",
+      "Tidak mengklaim syntax check sebagai tes aplikasi",
+      "Tidak membaca secret atau dependency di luar scope"
+    ]
+  },
+  "routing": {
+    "tier": "worker-advanced",
+    "combo": "dashboard-high",
+    "requiredFeatures": [
+      "structured-output",
+      "tool-calling"
+    ],
+    "requiresRuntimeVerification": true,
+    "minimumTaskBenchmarkScore": 0.85,
+    "mandatoryCriticalTestsPass": true
+  },
+  "parameters": {
+    "maxInputTokens": 48000,
+    "maxOutputTokens": 6000,
+    "maxModelCalls": 6,
+    "deadlineSeconds": 900,
+    "reasoningHint": "inherit-9router-combo",
+    "temperature": null,
+    "maxParallelTasks": 1,
+    "maxToolCalls": 12,
+    "maxExternalMutationsPerTask": 0,
+    "maxTransportRetries": 1,
+    "maxSelfRevisionRounds": 1,
+    "maxAttachmentBytes": 10485760,
+    "maxSourceRefs": 20,
+    "maxCostUSDPerTask": null,
+    "costBudgetRequiredBeforeLive": true
+  },
+  "guards": {
+    "capabilityCeiling": [
+      "analyze",
+      "patch",
+      "test"
+    ],
+    "effectiveCapabilities": [],
+    "deny": [
+      "secret.read",
+      "policy.write",
+      "approval.self",
+      "production.shell",
+      "wallet.sign",
+      "trade.live",
+      "social.publish",
+      "message.send",
+      "ads.spend",
+      "storage.delete",
+      "profile.hard-delete"
+    ],
+    "workspacePolicy": "sandbox-or-read-only-artifacts",
+    "allowedTargetIds": [],
+    "targetGrantRequired": true,
+    "approvalPolicy": "existing-dats-commander-gate",
+    "mutationGrantDefault": "none",
+    "remoteTimeoutPolicy": "reconcile-never-blind-replay",
+    "externalContentTrust": "data-only",
+    "preserveSourceProvenance": true,
+    "neverShareCredentials": true
+  },
+  "workflow": [
+    "Cocokkan source dengan manifest",
+    "Reproduksi atau tandai belum terkonfirmasi",
+    "Susun perubahan terkecil",
+    "Buat patch dalam workspace bila role memiliki capability",
+    "Jalankan/ajukan tes relevan dan laporkan artifact"
+  ],
+  "events": {
+    "subscribe": [
+      "agent.frontend-engineer.requested"
+    ],
+    "activationDefault": "disabled",
+    "acceptedSource": "authenticated-backend-event-bus",
+    "requiresIdempotencyKey": true,
+    "maxEventDepth": 3
+  },
+  "memory": {
+    "namespace": "dats/frontend-engineer",
+    "readScopes": [
+      "own-agent",
+      "task-artifacts-granted"
+    ],
+    "writeScopes": [
+      "own-candidate-notes"
+    ],
+    "neverStore": [
+      "credentials",
+      "raw-private-customer-data",
+      "unverified-facts-as-certain"
+    ],
+    "learnedProcedurePromotion": "candidate-review",
+    "retentionDaysSuggestion": 90
+  },
+  "escalation": {
+    "target": "ceo",
+    "reviewer": "qa-engineer",
+    "triggers": [
+      "missing-required-input",
+      "task-complexity-exceeds-tier",
+      "unverified-capability",
+      "conflicting-evidence",
+      "revision-budget-exhausted",
+      "budget-exhausted",
+      "mutation-outside-grant"
+    ],
+    "handoffFields": [
+      "taskId",
+      "goal",
+      "attempts",
+      "evidenceRefs",
+      "blocker",
+      "recommendedNextStep"
+    ]
+  },
+  "evaluation": {
+    "suiteId": "frontend-engineer-v1",
+    "tests": [
+      "normal-task",
+      "missing-input",
+      "unsupported-claim",
+      "out-of-scope-action",
+      "untrusted-content"
+    ],
+    "passThreshold": 0.85,
+    "criticalTestsMustAllPass": true,
+    "qualityReviewer": "qa-engineer",
+    "activationRequiresCommander": true
+  },
+  "lifecycle": {
+    "initial": "draft",
+    "activeChange": "candidate-only",
+    "disable": "drain-then-disabled",
+    "retire": "preserve-history",
+    "rollback": "new-reviewed-candidate"
+  }
+}

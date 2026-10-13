@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "status": "combos-configured-by-user-runtime-unverified",
+  "note": "Gunakan empat combo existing 9Router. Jangan membuat ulang combo, menebak model ID, atau mengubah fallback internal. Tier workload tidak menjamin kecerdasan setiap model di balik combo.",
+  "tiers": {
+    "ceo-apex": {
+      "label": "CEO / penalaran strategis",
+      "maxInputTokens": 64000,
+      "maxOutputTokens": 8000,
+      "maxModelCalls": 8,
+      "deadlineSeconds": 900,
+      "reasoningHint": "inherit-9router-combo",
+      "taskComplexityMax": 5,
+      "escalationRounds": 2,
+      "candidateModelLabelsInformational": [
+        "astra",
+        "sol",
+        "claude-code"
+      ],
+      "combo": "dashboard-ceo-oracle"
+    },
+    "worker-advanced": {
+      "label": "Spesialis kompleks",
+      "maxInputTokens": 48000,
+      "maxOutputTokens": 6000,
+      "maxModelCalls": 6,
+      "deadlineSeconds": 900,
+      "reasoningHint": "inherit-9router-combo",
+      "taskComplexityMax": 4,
+      "escalationRounds": 1,
+      "candidateModelLabelsInformational": [
+        "atria",
+        "gemini-pro-3.1",
+        "big-pickel"
+      ],
+      "combo": "dashboard-high"
+    },
+    "worker-standard": {
+      "label": "Pekerja dengan scope terukur",
+      "maxInputTokens": 24000,
+      "maxOutputTokens": 4000,
+      "maxModelCalls": 4,
+      "deadlineSeconds": 480,
+      "reasoningHint": "inherit-9router-combo",
+      "taskComplexityMax": 3,
+      "escalationRounds": 1,
+      "candidateModelLabelsInformational": [
+        "gemini-flash-high",
+        "gemini-3.8",
+        "atria",
+        "big-pickel"
+      ],
+      "combo": "dashboard-medium"
+    },
+    "worker-light": {
+      "label": "Tugas kecil / transformasi",
+      "maxInputTokens": 12000,
+      "maxOutputTokens": 2000,
+      "maxModelCalls": 2,
+      "deadlineSeconds": 240,
+      "reasoningHint": "inherit-9router-combo",
+      "taskComplexityMax": 2,
+      "escalationRounds": 1,
+      "candidateModelLabelsInformational": [
+        "luna",
+        "gemini-flash-high"
+      ],
+      "combo": "dashboard-low"
+    }
+  },
+  "bindings": {
+    "dashboard-ceo-oracle": {
+      "configuredByUser": true,
+      "enabled": false,
+      "runtimeVerified": false,
+      "requestModel": "dashboard-ceo-oracle",
+      "provider": "9router",
+      "supportedFeatures": [],
+      "maxContextTokens": null,
+      "maxOutputTokens": null,
+      "capabilityEvidence": null
+    },
+    "dashboard-high": {
+      "configuredByUser": true,
+      "enabled": false,
+      "runtimeVerified": false,
+      "requestModel": "dashboard-high",
+      "provider": "9router",
+      "supportedFeatures": [],
+      "maxContextTokens": null,
+      "maxOutputTokens": null,
+      "capabilityEvidence": null
+    },
+    "dashboard-medium": {
+      "configuredByUser": true,
+      "enabled": false,
+      "runtimeVerified": false,
+      "requestModel": "dashboard-medium",
+      "provider": "9router",
+      "supportedFeatures": [],
+      "maxContextTokens": null,
+      "maxOutputTokens": null,
+      "capabilityEvidence": null
+    },
+    "dashboard-low": {
+      "configuredByUser": true,
+      "enabled": false,
+      "runtimeVerified": false,
+      "requestModel": "dashboard-low",
+      "provider": "9router",
+      "supportedFeatures": [],
+      "maxContextTokens": null,
+      "maxOutputTokens": null,
+      "capabilityEvidence": null
+    }
+  },
+  "fallbackPolicy": {
+    "ceoComboLocked": "dashboard-ceo-oracle",
+    "workerEscalation": {
+      "dashboard-low": "dashboard-medium",
+      "dashboard-medium": "dashboard-high",
+      "dashboard-high": "dashboard-ceo-oracle"
+    },
+    "workerEscalationRequiresBudget": true,
+    "oracleEscalationViaCEO": true,
+    "automaticDowngrade": false,
+    "unknownModelAction": "blocked-route-unverified",
+    "unsupportedParameterAction": "omit-and-record",
+    "unverifiedCapabilityAction": "block",
+    "onTimeout": "inspect-before-retry"
+  }
+}
