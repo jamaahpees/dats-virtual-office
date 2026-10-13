@@ -65,7 +65,7 @@ test('Cloudflare hostname reaches Commander auth only through a valid loopback t
 });
 
 test('dev-server serves only allowlisted project audio paths with audio/mpeg',async t=>{
- const {server,relay,office}=createOfficeServer();
+ const {server,relay,office}=createOfficeServer({authOptions:{publicOrigin:'https://dats.hanzserver.web.id',passwordHash:''}});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const port=server.address().port;
  t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await office.close();await relay.close();});
@@ -78,6 +78,8 @@ test('dev-server serves only allowlisted project audio paths with audio/mpeg',as
  assert.equal(head.statusCode,200);assert.equal(head.headers['content-type'],'audio/mpeg');
  assert.equal((await get(port,`127.0.0.1:${port}`,{},'/README.md')).status,404);
  assert.equal((await get(port,`127.0.0.1:${port}`,{},'/playlist%20sound/../README.md')).status,404);
+ const publicAudio=await get(port,'dats.hanzserver.web.id',{'cf-ray':'edge-id','cf-connecting-ip':'203.0.113.8','x-forwarded-proto':'https'},`/playlist%20sound/${filename}`);
+ assert.equal(publicAudio.status,200);assert.equal(publicAudio.headers['content-type'],'audio/mpeg');assert.equal(publicAudio.body,'dummy-mp3-binary');
 });
 
 test('dev-server serves actual playlist and adzan assets',async t=>{

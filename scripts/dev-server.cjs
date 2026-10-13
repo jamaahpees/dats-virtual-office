@@ -53,7 +53,9 @@ const server=http.createServer(async(req,res)=>{
  if(!isAllowedClient(req,listenHost,auth.publicHosts)){res.writeHead(403,{'Cache-Control':'no-store'});res.end('Host atau jalur proxy tidak diizinkan.');return;}
  res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
  if(await auth.handle(req,res))return;
- if(!auth.gate(req,res,req.socket.localPort).allow)return;
+ const requestedPath=new URL(req.url,'http://localhost').pathname;
+ const publicAudio=['GET','HEAD'].includes(req.method)&&(['/playlist%20sound/','/adzan/'].some(prefix=>requestedPath.startsWith(prefix)));
+ if(!publicAudio&&!auth.gate(req,res,req.socket.localPort).allow)return;
  if(await crypto.handle(req,res))return;
  if(await relay.handle(req,res))return;
  if(await office.handle(req,res))return;
