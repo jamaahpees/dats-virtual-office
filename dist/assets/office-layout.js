@@ -29,6 +29,7 @@ export class OfficeLayoutManager {
   onChange(fn) {
     if (typeof fn === 'function') {
       this.onChangeCallbacks.add(fn);
+      return () => this.onChangeCallbacks.delete(fn);
     }
   }
 
@@ -58,6 +59,8 @@ export class OfficeLayoutManager {
       id,
       name: spec.name || id,
       category: spec.category || 'furniture',
+      space: spec.space || 'office-local',
+      bounds: spec.bounds || this.bounds,
       agentId: spec.agentId || null,
       group: g,
       initial,
@@ -73,6 +76,7 @@ export class OfficeLayoutManager {
       id: item.id,
       name: item.name,
       category: item.category,
+      space: item.space,
       agentId: item.agentId,
       position: {
         x: item.group.position.x,
@@ -90,6 +94,7 @@ export class OfficeLayoutManager {
       id: item.id,
       name: item.name,
       category: item.category,
+      space: item.space,
       agentId: item.agentId,
       visible: item.group.visible,
       position: {
@@ -122,12 +127,13 @@ export class OfficeLayoutManager {
   }
 
   move(id, dx = 0, dy = 0, dz = 0) {
+    if (![dx, dy, dz].every(Number.isFinite)) return false;
     const item = this.items.get(id);
     if (!item) return false;
     const g = item.group;
-    g.position.x = this.clamp(g.position.x + dx, this.bounds.minX, this.bounds.maxX);
-    g.position.y = this.clamp(g.position.y + dy, this.bounds.minY, this.bounds.maxY);
-    g.position.z = this.clamp(g.position.z + dz, this.bounds.minZ, this.bounds.maxZ);
+    g.position.x = this.clamp(g.position.x + dx, item.bounds.minX, item.bounds.maxX);
+    g.position.y = this.clamp(g.position.y + dy, item.bounds.minY, item.bounds.maxY);
+    g.position.z = this.clamp(g.position.z + dz, item.bounds.minZ, item.bounds.maxZ);
     item.current.x = g.position.x;
     item.current.y = g.position.y;
     item.current.z = g.position.z;
@@ -136,12 +142,13 @@ export class OfficeLayoutManager {
   }
 
   setPosition(id, x, y, z) {
+    if (![x, y, z].every(Number.isFinite)) return false;
     const item = this.items.get(id);
     if (!item) return false;
     const g = item.group;
-    g.position.x = this.clamp(x, this.bounds.minX, this.bounds.maxX);
-    g.position.y = this.clamp(y, this.bounds.minY, this.bounds.maxY);
-    g.position.z = this.clamp(z, this.bounds.minZ, this.bounds.maxZ);
+    g.position.x = this.clamp(x, item.bounds.minX, item.bounds.maxX);
+    g.position.y = this.clamp(y, item.bounds.minY, item.bounds.maxY);
+    g.position.z = this.clamp(z, item.bounds.minZ, item.bounds.maxZ);
     item.current.x = g.position.x;
     item.current.y = g.position.y;
     item.current.z = g.position.z;
@@ -154,6 +161,7 @@ export class OfficeLayoutManager {
   }
 
   rotate(id, deltaRad = 0) {
+    if (!Number.isFinite(deltaRad)) return false;
     const item = this.items.get(id);
     if (!item) return false;
     const g = item.group;
@@ -164,6 +172,7 @@ export class OfficeLayoutManager {
   }
 
   setRotation(id, rotY) {
+    if (!Number.isFinite(rotY)) return false;
     const item = this.items.get(id);
     if (!item) return false;
     const g = item.group;
@@ -260,9 +269,9 @@ export class OfficeLayoutManager {
       const item = this.items.get(id);
       if (!item) continue;
       const g = item.group;
-      if (Number.isFinite(spec.x)) g.position.x = this.clamp(spec.x, this.bounds.minX, this.bounds.maxX);
-      if (Number.isFinite(spec.y)) g.position.y = this.clamp(spec.y, this.bounds.minY, this.bounds.maxY);
-      if (Number.isFinite(spec.z)) g.position.z = this.clamp(spec.z, this.bounds.minZ, this.bounds.maxZ);
+      if (Number.isFinite(spec.x)) g.position.x = this.clamp(spec.x, item.bounds.minX, item.bounds.maxX);
+      if (Number.isFinite(spec.y)) g.position.y = this.clamp(spec.y, item.bounds.minY, item.bounds.maxY);
+      if (Number.isFinite(spec.z)) g.position.z = this.clamp(spec.z, item.bounds.minZ, item.bounds.maxZ);
       if (Number.isFinite(spec.rotY)) g.rotation.y = spec.rotY % (Math.PI * 2);
       if (typeof spec.visible === 'boolean') g.visible = spec.visible;
 
@@ -312,5 +321,15 @@ export class OfficeLayoutManager {
       console.error('Failed to load layout from storage:', e);
       return false;
     }
+  }
+
+  // Mosque is loaded asynchronously after the initial office layout restore.
+  loadItemFromStorage(id) {
+    if (!this.storage || !this.items.has(id)) return false;
+    try {
+      const data = JSON.parse(this.storage.getItem(this.storageKey));
+      const spec = data?.items?.[id];
+      return spec ? this.importPayload({ version: 1, items: { [id]: spec } }) : false;
+    } catch { return false; }
   }
 }

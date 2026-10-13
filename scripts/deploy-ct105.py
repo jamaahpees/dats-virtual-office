@@ -16,8 +16,20 @@ import tarfile
 import time
 
 APPROVAL = "DEPLOY_DATS_CT105"
-EXCLUDES = {".git", "node_modules", "logs", "__pycache__", ".env", ".env.local", "projects", "model object"}
+EXCLUDES = {".git", ".claude", "node_modules", "logs", "__pycache__", ".env", ".env.local", "projects", "model object"}
 AUDIO_DIRECTORIES = {"playlist sound", "adzan"}
+DEPLOY_ENV_KEYS = {"HERMES_SSH_DOC", "HERMES_SSH_HOSTKEY_SHA256", "HERMES_PYTHON"}
+
+
+def load_deploy_environment(root):
+    """Load only the pinned SSH bridge settings; never print or export app secrets."""
+    env_file = Path(root) / ".env.local"
+    if not env_file.is_file():
+        return
+    from dotenv import dotenv_values
+    for name, value in dotenv_values(env_file).items():
+        if name in DEPLOY_ENV_KEYS and value and not os.environ.get(name):
+            os.environ[name] = value
 
 
 def bridge():
@@ -35,6 +47,8 @@ def build_archive(root, out_path, include_glb=False):
             relative = path.relative_to(root)
             parts = relative.parts
             if any(part in EXCLUDES for part in parts):
+                continue
+            if len(parts)>1 and parts[0]=="update" and parts[1]=="staging":
                 continue
             if not path.is_file():
                 continue
@@ -63,6 +77,7 @@ def main():
         parser.error("Exact Commander approval token required")
 
     root = Path(args.root).resolve()
+    load_deploy_environment(root)
     receipt = {"mode": "execute" if args.execute else "inspect", "at": int(time.time()), "steps": []}
 
     client, key = bridge().connect()

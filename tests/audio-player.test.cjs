@@ -83,3 +83,4 @@ test('state persists track and volume, load handles invalid storage',()=>{
  restored.loadState({getItem:()=>'{broken'});assert.equal(restored.getState().trackIndex,1);
 });
 console.log(passed,'audio player tests passed');
+(async()=>{const {AudioMock,elements}=audioFactory(),player=new AudioPlayer.DatsAudioManager({Audio:AudioMock}),errors=[];player.on('error',error=>errors.push(error));await player.play();elements[1].play=()=>Promise.reject(new Error('NotAllowedError'));player.playAdzan();await new Promise(resolve=>setTimeout(resolve,0));assert.equal(player.getState().adzanPlaying,false,'Rejected adzan cannot keep music paused indefinitely');assert.equal(elements[0].paused,false);assert.match(errors[0]?.message||'',/NotAllowedError/);console.log('PASS rejected adzan restores music and exposes playback failure');})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -2,6 +2,9 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const http=require('node:http');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
 const {createAuthGate,hashPassword,verifyPassword,generateTotpSecret,totpCode,verifyTotp,otpauthUri,base32Encode,COOKIE}=require('../scripts/auth-gate.cjs');
 
 // undici fetch ignores a Host override, so these tests drive raw http requests.
@@ -97,6 +100,39 @@ test('login without TOTP still works when no secret is configured',async t=>{
  assert.equal(JSON.parse(session.text).totpEnabled,false);
  const r=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'commander-pass-123'})});
  assert.equal(r.status,200);
+});
+
+test('Commander can enroll TOTP in settings, then disable it with password and OTP',async t=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'dats-auth-'));
+ const settingsPath=path.join(directory,'auth-settings.json'),secret=generateTotpSecret(),hash=hashPassword('commander-pass-123');
+ let now=1700000000000;
+ const auth=createAuthGate({user:'commander',passwordHash:hash,totpSecret:secret,totpEnabled:false,settingsPath,clock:()=>now});
+ const server=http.createServer(async(req,res)=>{if(await auth.handle(req,res))return;res.writeHead(200);res.end('ok');});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>{server.closeAllConnections();return new Promise(r=>server.close(r)).finally(()=>fs.rmSync(directory,{recursive:true,force:true}));});
+ const port=server.address().port;
+ let r=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'commander-pass-123'})});
+ assert.equal(r.status,200);const cookie=r.headers['set-cookie'][0].split(';')[0],csrf=JSON.parse(r.text).csrf;
+ const headers={Cookie:cookie,'X-DATS-CSRF':csrf};
+ r=await request(port,'/api/auth/totp',{headers});assert.equal(JSON.parse(r.text).enabled,false);
+ r=await request(port,'/api/auth/totp/setup',{method:'POST',headers,body:JSON.stringify({password:'wrong-password'})});assert.equal(r.status,401);
+ r=await request(port,'/api/auth/totp/setup',{method:'POST',headers,body:JSON.stringify({password:'commander-pass-123'})});assert.equal(r.status,200);
+ const enrollment=JSON.parse(r.text);assert.match(enrollment.uri,/otpauth:\/\/totp/);assert.ok(enrollment.secret);
+ r=await request(port,'/api/auth/totp/enable',{method:'POST',headers,body:JSON.stringify({password:'commander-pass-123',totp:totpCode(enrollment.secret,now)})});
+ assert.equal(r.status,200);assert.equal(auth.totpEnabled,true);assert.equal(JSON.parse(r.text).reauthenticate,true);
+ if(process.platform!=='win32')assert.equal(fs.statSync(settingsPath).mode&0o777,0o600);
+ r=await request(port,'/api/auth/session',{headers:{Cookie:cookie}});assert.equal(JSON.parse(r.text).authenticated,false,'perubahan TOTP mencabut sesi sebelumnya');
+ r=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'commander-pass-123'})});assert.equal(r.status,400,'login meminta TOTP setelah aktivasi');
+ now+=30000;
+ r=await request(port,'/api/auth/login',{method:'POST',body:JSON.stringify({username:'commander',password:'commander-pass-123',totp:totpCode(enrollment.secret,now)})});assert.equal(r.status,200);
+ const nextCookie=r.headers['set-cookie'][0].split(';')[0],nextCsrf=JSON.parse(r.text).csrf;
+ r=await request(port,'/api/auth/totp/disable',{method:'POST',headers:{Cookie:nextCookie,'X-DATS-CSRF':nextCsrf},body:JSON.stringify({password:'commander-pass-123',totp:totpCode(enrollment.secret,now)})});
+ assert.equal(r.status,401,'kode yang sama tidak bisa dipakai ulang untuk menonaktifkan TOTP');
+ now+=30000;
+ r=await request(port,'/api/auth/totp/disable',{method:'POST',headers:{Cookie:nextCookie,'X-DATS-CSRF':nextCsrf},body:JSON.stringify({password:'commander-pass-123',totp:totpCode(enrollment.secret,now)})});
+ assert.equal(r.status,200);assert.equal(auth.totpEnabled,false);assert.equal(JSON.parse(r.text).reauthenticate,true);
+ const restarted=createAuthGate({user:'commander',passwordHash:hash,totpSecret:secret,totpEnabled:true,settingsPath,clock:()=>now});
+ assert.equal(restarted.totpEnabled,false,'pengaturan tersimpan berlaku setelah restart');
 });
 
 test('auth gate: public host requires login; unauthenticated public api gets 401, html gets login page',async t=>{

@@ -11,7 +11,7 @@ export function createMosqueLanding(options) {
  const geometry=new THREE.BoxGeometry(width,thickness,depth),material=new THREE.MeshStandardMaterial({color:0x263b49,metalness:.22,roughness:.78}),mesh=new THREE.Mesh(geometry,material);
  mesh.name='DATS_MOSQUE_CEO_LEFT_LANDING';mesh.position.set(anchor.x+offset.x,anchor.y-thickness/2,anchor.z+offset.z);mesh.receiveShadow=true;scene.add(mesh);mesh.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(mesh),polygon=[[-width/2,-depth/2],[width/2,-depth/2],[width/2,depth/2],[-width/2,depth/2]].map(([x,z])=>{const p=mesh.localToWorld(new THREE.Vector3(x,thickness/2,z));return [p.x,p.z];});let disposed=false;
- return {mesh,platform:{surfaceY:bounds.max.y,polygon},dispose(){if(disposed)return;disposed=true;scene.remove(mesh);geometry.dispose();material.dispose();}};
+ return {mesh,platform:{surfaceY:bounds.max.y,polygon},dispose(){if(disposed)return;disposed=true;mesh.parent?.remove(mesh);geometry.dispose();material.dispose();}};
 }
 
 export function pointInPolygon(point, polygon) {
@@ -132,7 +132,7 @@ export async function createMosque(options) {
    clearPrivate();if(model){root.remove(model);disposeMosqueTree(model);}attach(gltf);quality=detail;status.quality=quality;status.state='ready';notify();return true;
   }catch(error){if(disposed||version!==loadVersion)return false;status.state='ready';status.error=error.message;notify();return false;}
  }
- function dispose(){if(disposed)return;disposed=true;loadVersion++;controller.abort();options.signal?.removeEventListener('abort',externalAbort);clearPrivate();reservations.clear();scene.remove(root);disposeMosqueTree(root);root.clear();model=null;meshes=[];baseline.clear();status.state='disposed';notify();}
+ function dispose(){if(disposed)return;disposed=true;loadVersion++;controller.abort();options.signal?.removeEventListener('abort',externalAbort);clearPrivate();reservations.clear();root.parent?.remove(root);disposeMosqueTree(root);root.clear();model=null;meshes=[];baseline.clear();status.state='disposed';notify();}
  updateClock();status.state='ready';notify();
  return {root,navigation,footprintWorld,worldPoint,getPrayerSlots,getWorldNavigation,setMode,setQuality,updateClock,
   reserveSlot,releaseSlot,routeToSlot,reservations:()=>Object.fromEntries(reservations),status:()=>({...status}),dispose};

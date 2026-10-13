@@ -32,11 +32,11 @@ npm run test:scene
 npm run test:ui
 ```
 
-npm test menjalankan syntax/config check, backend/UI Agent Factory, GLB masjid dengan renderer stub, geometri dan navigasi saf, adapter EQuran memakai fixture, jadwal WITA serta event visual. Tes ini tidak menguji provider EQuran live, WebGL GPU, atau visual browser; lakukan QA browser terpisah bila tersedia.
+npm test menjalankan syntax/config check, backend/UI Agent Factory, menu pencarian/filter/koordinat objek Base, registry aset scene, GLB masjid dengan renderer stub, geometri dan navigasi saf, adapter EQuran memakai fixture, jadwal WITA serta event visual. Tes ini tidak menguji provider EQuran live atau performa GPU. Smoke headless Chrome memeriksa startup scene, canvas, status GLB, dan kontrol tata letak; interaksi menu otomatis diuji lewat jsdom.
 
 ## Fitur yang sudah tersedia
 
-Base layar penuh, menu atas, panel Tim/CEO, chat persona, rencana/delegasi CEO, pekerjaan/dependensi, approval manusia, hasil/laporan, staf naik ke CEO dan kembali, gathering/briefing/giliran bicara/notulen, jadwal WITA, Low/Mid/High, furniture/statue interaktif, balon, aktivitas idle, persistence dan ekspor JSON.
+Base layar penuh, menu atas, panel Tim/CEO, chat persona, rencana/delegasi CEO, pekerjaan/dependensi, approval manusia, hasil/laporan, staf naik ke CEO dan kembali, gathering/briefing/giliran bicara/notulen, jadwal WITA, Low/Mid/High, furniture/statue interaktif, balon, aktivitas idle, persistence dan ekspor JSON. Tombol **Objek Base** membuka katalog pencarian/filter aset exterior, furnitur, patung, dan masjid; pilih aset untuk drag, koordinat X/Y/Z, rotasi, naik/turun, hide/restore, reset, save, import, atau export. Layout disimpan lokal di browser dan masjid masuk daftar setelah GLB selesai dimuat.
 
 Scene kantor, penghuni avatar, dan Soul Core tetap simulasi lokal. Panel Agent Factory tersambung ke backend untuk katalog dan lifecycle karyawan; eksekusi hanya terjadi saat worker Hermes dan profil aktif tersedia. GLB masjid dirender melalui viewer existing. EQuran membutuhkan akses browser/CORS saat impor, dan jadwal tetap opt-in. Tidak ada deployment produksi atau transaksi live dari fitur ini.
 

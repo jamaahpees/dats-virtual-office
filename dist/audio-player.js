@@ -22,6 +22,7 @@
    this.playing=false;
    this.adzanPlaying=false;
    this._resumeOnAdzanEnd=false;
+   this._adzanGeneration=0;
    this._events={};
    this.musicAudio=AudioCtor?new AudioCtor():null;
    this.adzanAudio=AudioCtor?new AudioCtor():null;
@@ -35,7 +36,7 @@
    }
    if(this.adzanAudio){
     this.adzanAudio.addEventListener('ended',()=>this._onAdzanEnded());
-    this.adzanAudio.addEventListener('error',()=>this._emit('error',new Error('Gagal memuat audio adzan.')));
+    this.adzanAudio.addEventListener('error',()=>{this._onAdzanEnded();this._emit('error',new Error('Gagal memuat audio adzan.'));});
    }
   }
 
@@ -116,6 +117,9 @@
   }
 
   playAdzan(url){
+   if(this.adzanPlaying)return this.getState();
+   const generation=++this._adzanGeneration;
+   const failed=error=>{if(generation!==this._adzanGeneration)return;this._onAdzanEnded();this._emit('error',error instanceof Error?error:new Error(String(error||'Audio adzan ditolak peramban')));};
    const src=url||this.defaultAdzanSrc;
    this._resumeOnAdzanEnd=this.playing;
    if(this.musicAudio)this.musicAudio.pause();
@@ -126,13 +130,15 @@
     this.adzanAudio.muted=this.muted;
     try{
      const p=this.adzanAudio.play();
-     if(p&&typeof p.catch==='function')p.catch(()=>{});
-    }catch{}
+     if(p&&typeof p.catch==='function')p.catch(failed);
+    }catch(error){failed(error);}
    }
+   this._emit('adzanchange',this.getState());
    return this.getState();
   }
 
   _onAdzanEnded(){
+   this._adzanGeneration++;
    this.adzanPlaying=false;
    if(this._resumeOnAdzanEnd&&this.playing){
     if(this.musicAudio){
@@ -143,6 +149,7 @@
     }
    }
    this._resumeOnAdzanEnd=false;
+   this._emit('adzanchange',this.getState());
   }
 
   stopAdzan(){

@@ -1,7 +1,9 @@
 // Commander login for the dashboard. Separate session from the NOC relay cookie.
 'use strict';
 const crypto=require('node:crypto');
+const fs=require('node:fs');
 const net=require('node:net');
+const path=require('node:path');
 const ACK='SAYA TAHU RISIKO';
 const COOKIE='dats_commander';
 const SCRYPT={N:16384,r:8,p:1,keylen:32};
@@ -99,12 +101,22 @@ function createAuthGate(options={}){
  const clock=options.clock||Date.now;
  const user=options.user||process.env.DATS_AUTH_USER||'commander';
  const stored=Object.hasOwn(options,'passwordHash')?options.passwordHash:process.env.DATS_AUTH_PASSWORD_HASH||'';
- const totpSecret=Object.hasOwn(options,'totpSecret')?options.totpSecret:process.env.DATS_AUTH_TOTP_SECRET||'';
+ let totpSecret=Object.hasOwn(options,'totpSecret')?options.totpSecret:process.env.DATS_AUTH_TOTP_SECRET||'';
+ let totpEnabled=Object.hasOwn(options,'totpEnabled')?Boolean(options.totpEnabled):(process.env.DATS_AUTH_TOTP_ENABLED==='false'?false:Boolean(totpSecret));
+ const settingsPath=options.settingsPath||process.env.DATS_AUTH_STATE_FILE||path.resolve(__dirname,'../logs/office-runtime/auth-settings.json');
+ if(fs.existsSync(settingsPath)){
+  const stat=fs.lstatSync(settingsPath);
+  if(!stat.isFile()||stat.isSymbolicLink()||(process.platform!=='win32'&&(stat.mode&0o077)))throw Error('File pengaturan autentikasi harus regular file bermode 600.');
+  let saved;try{saved=JSON.parse(fs.readFileSync(settingsPath,'utf8'));}catch{throw Error('File pengaturan autentikasi tidak valid.');}
+  if(saved?.version!==1||typeof saved.enabled!=='boolean'||typeof saved.secret!=='string'||(saved.secret&&!base32Decode(saved.secret).length))throw Error('Schema pengaturan autentikasi tidak valid.');
+  totpEnabled=saved.enabled;totpSecret=saved.secret;
+ }
  const ttl=Number(options.sessionTtlMs||process.env.DATS_AUTH_SESSION_TTL_MS||43200000);
  const rawPublicOrigins=options.publicOrigins??process.env.DATS_PUBLIC_ORIGINS??options.publicOrigin??process.env.DATS_PUBLIC_ORIGIN??'';
  const cookieDomain=options.cookieDomain??process.env.DATS_COOKIE_DOMAIN??'';
  const tailscaleIp=options.tailscaleIp??process.env.DATS_HOST??'';
  const sessions=new Map(),attempts=new Map();
+ const pendingTotp=new Map();
  let lastTotpCounter=0;
  const publicHosts=new Set();
  if(rawPublicOrigins){
@@ -158,6 +170,12 @@ function createAuthGate(options={}){
   const domainAttr=cookieDomain?'; Domain='+cookieDomain:'';
   res.setHeader('Set-Cookie',`${COOKIE}=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${domainAttr}${secureFlag?'; Secure':''}`);
  }
+ function saveTotpSettings(enabled,secret){
+  fs.mkdirSync(path.dirname(settingsPath),{recursive:true,mode:0o700});
+  const temporary=settingsPath+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';
+  try{fs.writeFileSync(temporary,JSON.stringify({version:1,enabled,secret})+'\n',{mode:0o600,flag:'wx'});if(process.platform!=='win32')fs.chmodSync(temporary,0o600);fs.renameSync(temporary,settingsPath);if(process.platform!=='win32')fs.chmodSync(settingsPath,0o600);}
+  catch(error){try{fs.unlinkSync(temporary);}catch{}throw error;}
+ }
  function send(res,status,body,headers={}){
   if(res.writableEnded)return;
   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});
@@ -180,7 +198,7 @@ small{display:block;margin-top:14px;color:#64748b;font-size:12px}</style></head>
 <body><form id="f"><h1>DATS Command Center</h1><p>Akses terbatas untuk Commander.</p>
 <label>Username<input name="username" autocomplete="username" required></label>
 <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-${totpSecret?'<label>Kode Authenticator (TOTP)<input name="totp" pattern="[0-9]{6}" inputmode="numeric" placeholder="6 digit" autocomplete="one-time-code" required></label>':''}
+${totpEnabled?'<label>Kode Authenticator (TOTP)<input name="totp" pattern="[0-9]{6}" inputmode="numeric" placeholder="6 digit" autocomplete="one-time-code" required></label>':''}
 <button type="submit">Masuk</button><small id="m" role="status"></small></form>
 <script>const f=document.getElementById('f'),m=document.getElementById('m');f.addEventListener('submit',async e=>{e.preventDefault();m.textContent='Memeriksa…';const b=new FormData(f);
 const payload={username:b.get('username'),password:b.get('password')};
@@ -200,7 +218,7 @@ const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.re
   if(!path.startsWith('/api/auth/'))return false;
   if(path==='/api/auth/session'&&req.method==='GET'){
    const s=lookup(req);
-   send(res,200,{authenticated:Boolean(s),user:s?s.user:null,csrf:s?s.csrf:null,enabled,totpEnabled:Boolean(totpSecret)});
+   send(res,200,{authenticated:Boolean(s),user:s?s.user:null,csrf:s?s.csrf:null,enabled,totpEnabled});
    return true;
   }
   if(path==='/api/auth/login'&&req.method==='POST'){
@@ -208,15 +226,15 @@ const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.re
    limited('login:'+clientAddress(req),10,300000);
    const body=await readJson(req);
    if(!body||typeof body!=='object'||Array.isArray(body))throw fail(400,'Payload login tidak valid.');
-   const allowedKeys=totpSecret?['password','totp','username']:['password','username'];
+   const allowedKeys=totpEnabled?['password','totp','username']:['password','username'];
    const keys=Object.keys(body).sort();
-   const validKeys=keys.join(',')===allowedKeys.join(',')||(!totpSecret&&keys.join(',')==='password,username');
+   const validKeys=keys.join(',')===allowedKeys.join(',');
    if(!validKeys)throw fail(400,'Payload login tidak valid.');
    const {username,password,totp}=body;
    if(typeof username!=='string'||typeof password!=='string'||username.length>80||password.length>512)throw fail(400,'Payload login tidak valid.');
    const ok=username===user&&verifyPassword(password,stored);
    if(!ok)throw fail(401,'Username atau password salah.');
-   if(totpSecret){
+   if(totpEnabled){
     if(typeof totp!=='string'||!/^\d{6}$/.test(totp))throw fail(400,'Kode TOTP harus 6 digit.');
     const check=verifyTotp(totpSecret,totp,{at:clock(),window:1,lastCounter:lastTotpCounter});
     if(!check.ok)throw fail(401,'Kode TOTP tidak valid atau sudah digunakan.');
@@ -228,6 +246,36 @@ const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.re
    setCookie(res,id,Math.floor(ttl/1000),secure(req));
    send(res,200,{authenticated:true,user,csrf:session.csrf});
    return true;
+  }
+  if(path==='/api/auth/totp'&&req.method==='GET'){
+   const session=lookup(req);if(!session)throw fail(401,'Login Commander diperlukan.');
+   send(res,200,{enabled:totpEnabled});return true;
+  }
+  if(path==='/api/auth/totp/setup'&&req.method==='POST'){
+   const session=lookup(req);if(!session)throw fail(401,'Login Commander diperlukan.');
+   if(!safeEqual(req.headers['x-dats-csrf']||'',session.csrf))throw fail(403,'Token CSRF tidak valid.');
+   const body=await readJson(req);if(!body||Object.keys(body).sort().join(',')!=='password'||typeof body.password!=='string'||!verifyPassword(body.password,stored))throw fail(401,'Password Commander salah.');
+   if(totpEnabled)throw fail(409,'TOTP sudah aktif.');
+   const secret=generateTotpSecret();pendingTotp.set(session.id,{secret,expires:clock()+600000});
+   send(res,200,{secret,uri:otpauthUri(secret,user),expiresIn:600});return true;
+  }
+  if(path==='/api/auth/totp/enable'&&req.method==='POST'){
+   const session=lookup(req);if(!session)throw fail(401,'Login Commander diperlukan.');
+   if(!safeEqual(req.headers['x-dats-csrf']||'',session.csrf))throw fail(403,'Token CSRF tidak valid.');
+   const body=await readJson(req);if(!body||Object.keys(body).sort().join(',')!=='password,totp'||typeof body.password!=='string'||!verifyPassword(body.password,stored))throw fail(401,'Password Commander salah.');
+   const pending=pendingTotp.get(session.id);if(!pending||pending.expires<=clock())throw fail(410,'Setup TOTP kedaluwarsa. Mulai setup kembali.');
+   const check=verifyTotp(pending.secret,body.totp,{at:clock(),window:1,lastCounter:lastTotpCounter});if(!check.ok)throw fail(401,'Kode TOTP tidak valid atau sudah digunakan.');
+   saveTotpSettings(true,pending.secret);totpSecret=pending.secret;totpEnabled=true;lastTotpCounter=check.counter;pendingTotp.clear();sessions.clear();setCookie(res,'',0,secure(req));
+   send(res,200,{enabled:true,reauthenticate:true});return true;
+  }
+  if(path==='/api/auth/totp/disable'&&req.method==='POST'){
+   const session=lookup(req);if(!session)throw fail(401,'Login Commander diperlukan.');
+   if(!safeEqual(req.headers['x-dats-csrf']||'',session.csrf))throw fail(403,'Token CSRF tidak valid.');
+   const body=await readJson(req);const keys=Object.keys(body||{}).sort().join(',');
+   if(!body||typeof body!=='object'||Array.isArray(body)||keys!==(totpEnabled?'password,totp':'password')||typeof body.password!=='string'||!verifyPassword(body.password,stored))throw fail(401,'Password Commander salah.');
+   if(totpEnabled){const check=verifyTotp(totpSecret,body.totp,{at:clock(),window:1,lastCounter:lastTotpCounter});if(!check.ok)throw fail(401,'Kode TOTP tidak valid atau sudah digunakan.');lastTotpCounter=check.counter;}
+   saveTotpSettings(false,'');totpSecret='';totpEnabled=false;pendingTotp.clear();sessions.clear();setCookie(res,'',0,secure(req));
+   send(res,200,{enabled:false,reauthenticate:true});return true;
   }
   if(path==='/api/auth/logout'&&req.method==='POST'){
    const id=sessionId(req);
@@ -287,7 +335,7 @@ const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal.');location.re
   normalize(req,port);
   return {allow:true,public:publicRequest};
  }
- return {handle,authorize,gate,enabled,publicHost,publicHosts,cookieDomain,verifyPassword,hashPassword,lookup,sessions,ACK,totpEnabled:Boolean(totpSecret),generateTotpSecret,otpauthUri,resetTotpCounter:()=>{lastTotpCounter=0;}};
+ return {handle,authorize,gate,enabled,publicHost,publicHosts,cookieDomain,verifyPassword,hashPassword,lookup,sessions,ACK,get totpEnabled(){return totpEnabled;},generateTotpSecret,otpauthUri,resetTotpCounter:()=>{lastTotpCounter=0;}};
 }
 
 module.exports={createAuthGate,hashPassword,verifyPassword,base32Encode,base32Decode,generateTotpSecret,totpCode,verifyTotp,otpauthUri,COOKIE,ACK,STEP_MS};

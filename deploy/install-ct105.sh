@@ -88,7 +88,7 @@ session="$(curl --fail --silent --show-error --max-time 5 \
   -H 'X-Forwarded-Proto: https' \
   "http://127.0.0.1:12801/api/auth/session")"
 printf '%s' "$session" | grep -q '"enabled":true'
-printf '%s' "$session" | grep -q '"totpEnabled":true'
+printf '%s' "$session" | grep -q '"totpEnabled":false'
 login_page="$(curl --fail --silent --show-error --max-time 5 \
   -H 'Host: dats.hanzserver.web.id' \
   -H 'CF-Ray: installer-check' \
@@ -96,6 +96,10 @@ login_page="$(curl --fail --silent --show-error --max-time 5 \
   -H 'X-Forwarded-Proto: https' \
   "http://127.0.0.1:12801/")"
 printf '%s' "$login_page" | grep -q 'Akses terbatas untuk Commander'
+if printf '%s' "$login_page" | grep -q 'name="totp"'; then
+  echo "TOTP harus nonaktif pada login awal"
+  exit 1
+fi
 
 trap - ERR
 echo "deployment=verified"

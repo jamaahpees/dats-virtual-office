@@ -1,6 +1,6 @@
 # Agent Factory dan Mosque Asset Kit
 
-Catatan integrasi: 12 Oktober 2026. ZIP dan ekstraksi staging tetap berada di `update/`. Paket diperlakukan sebagai sumber data/aset, bukan pengganti source DATS. `AGENTS.md` tidak diubah.
+Catatan integrasi: 13 Oktober 2026. ZIP dan ekstraksi staging tetap berada di `update/`. Paket diperlakukan sebagai sumber data/aset, bukan pengganti source DATS. `AGENTS.md` tidak diubah.
 
 ## Agent Factory
 
@@ -17,11 +17,13 @@ API yang dipakai:
 
 Nama combo dipertahankan persis: `dashboard-ceo-oracle` untuk CEO/review, `dashboard-low`, `dashboard-medium`, dan `dashboard-high`. Runtime worker memakai profil aktif dan hanya dijalankan saat delegasi; tools Hermes tetap dinonaktifkan pada factory. Eval kandidat adalah pemeriksaan kontrak fixture, bukan bukti pemanggilan model atau live. Backend worker/delegasi, batas retry, task version-pinning, review Oracle, dan eskalasi dijelaskan juga di `scripts/office-orchestrator.cjs` serta `tests/factory-integration.test.cjs`.
 
-## Masjid lantai 2 sisi kanan
+## Masjid lantai 2 di sisi CEO
 
 `dist/viewer.js` memuat `dist/assets/mosque.js` di scene dan render loop Three.js existing. Loader memakai Three.js 0.128.0 lokal. Penempatan tersimpan di `dist/assets/mosque/config/placement-ceo-left.json`, berjangkar ke world position desk CEO dengan offset x=−12.5 di sisi kiri. Elevasi berasal dari desk CEO (4.88 pada geometri kantor sekarang), bukan angka UI. `createMosqueLanding()` membuat landing terlihat di elevasi tersebut dan menyediakan polygon yang dipakai untuk memvalidasi tapak GLB. Yaw +π/2 memutar pintu GLB dari +Z ke +X, menghadap CEO. Tapak hasil transformasi sekitar 12.325 × 15.3 unit, dengan clearance 0.7 unit pada landing. Kedua annex asli `BLD-008` tetap ada; landing berdiri di luar tapaknya. Tes memastikan landing satu level dengan desk CEO, pintu menghadap CEO, serta tidak bertabrakan dengan desk, gedung HQ, atau annex.
 
-Menu **Base → Tampilan** mengatur mode Utuh, Transparan, Interior, serta detail Standard/Low. Navigasi masjid memakai 24 anchor saf dan imam, world-space transform, akses dari spine tangga `STR-104`, reservasi saf, dan route/return staf. Adegan hanya memproyeksikan aktivitas; task backend tidak menunggu animasi. Aset GLB tidak memuat clip karakter. Avatar saat ini mendukung gerak/prosedur berdiri dan membungkuk; klip lutut/sujud belum tersedia.
+Tombol **Objek Base** membuka registry aset exterior, furnitur, patung, dan assembly masjid. Daftar mendukung pencarian nama/ID dan filter kategori. Aset terpilih bisa di-drag, dipindah dengan pad/keyboard atau koordinat X/Y/Z, dirotasi, dinaik-turunkan, disembunyikan/dipulihkan, direset, lalu disimpan lokal atau diekspor/impor sebagai JSON. `scene-layout.js` membungkus aset exterior dan patung agar animasi procedural yang ada tidak menimpa transformasi; masjid dan landing didaftarkan sebagai satu assembly setelah GLB selesai dimuat. Registry tidak mencakup transformasi bebas avatar karyawan; mereka tetap berpindah lewat kontrol lokasi visual agar animasi/rute runtime terjaga.
+
+Menu **Base → Tampilan** mengatur mode Utuh, Transparan, Interior, serta detail Standard/Low. Navigasi masjid memakai 24 anchor saf dan imam, world-space transform, akses dari spine tangga `STR-104`, reservasi saf, dan route/return staf. Adegan hanya memproyeksikan aktivitas; task backend tidak menunggu animasi. Aset GLB tidak memuat clip karakter. Avatar dapat mengambil pose berdiri, membungkuk, lutut, dan sujud secara procedural untuk simulasi; clip karakter authored tetap belum tersedia.
 
 Dispose viewer menghentikan observer, listener, antrean event, loader, renderer, geometry, material, dan texture. `prefers-reduced-motion` mengurangi animasi; perubahan pilihan motion saat runtime ikut diterapkan. Unit test memuat GLB asli dengan image decoder/renderer stub; ini memverifikasi geometri dan disposal, bukan tampilan GPU.
 

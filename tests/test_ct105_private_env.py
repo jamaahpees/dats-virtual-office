@@ -33,6 +33,7 @@ class Ct105PrivateEnvTests(unittest.TestCase):
             result = path.read_text(encoding="utf-8")
             self.assertIn("DATS_AUTH_PASSWORD_HASH=scrypt$hash\n", result)
             self.assertIn("DATS_AUTH_TOTP_SECRET=BASE32SECRET\n", result)
+            self.assertIn("DATS_AUTH_TOTP_ENABLED=false\n", result)
             self.assertIn("HERMES_SSH_DOC=/root/vps.md\n", result)
             self.assertIn("DATS_HOST=127.0.0.1\n", result)
             self.assertIn("DATS_PORT=12801\n", result)
@@ -51,13 +52,13 @@ class Ct105PrivateEnvTests(unittest.TestCase):
                 MODULE.configure(path, "http://dats.hanzserver.web.id")
             self.assertEqual(path.read_text(encoding="utf-8"), original)
 
-    def test_requires_existing_password_and_totp_secrets(self):
+    def test_requires_username_and_password_but_not_totp_for_initial_login(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / ".env.local"
-            path.write_text("DATS_AUTH_PASSWORD_HASH=hash\n", encoding="utf-8")
+            path.write_text("DATS_AUTH_USER=commander\nDATS_AUTH_PASSWORD_HASH=hash\n", encoding="utf-8")
             os.chmod(path, 0o600)
-            with self.assertRaises(ValueError):
-                MODULE.configure(path, "https://dats.hanzserver.web.id")
+            MODULE.configure(path, "https://dats.hanzserver.web.id")
+            self.assertIn("DATS_AUTH_TOTP_ENABLED=false\n", path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

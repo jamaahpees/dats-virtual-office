@@ -172,6 +172,12 @@ npm test menjalankan syntax/config check serta suite Node/Python, termasuk Agent
 
 Tes DOM bukan bukti rendering GPU, responsivitas browser, atau koneksi eksternal. Perubahan UI memerlukan QA browser bila tersedia. Live smoke test harus read-only/no-op kecuali task dan approval secara eksplisit mengizinkan mutasi. Catat command, hasil, target dan waktu tanpa secret.
 
+## Tata letak objek Base
+
+Tombol **Objek Base** membuka katalog aset 3D yang terdaftar: aset exterior, patung, furnitur kantor, dan masjid beserta landing. Cari berdasarkan nama/ID atau saring kategori, lalu pilih aset untuk memindahkannya dengan drag/pad, mengatur X/Y/Z dan rotasi Y langsung, menaikkan/menurunkan, menyembunyikan, memulihkan, atau mengembalikan posisi default. Transformasi memakai batas objek pada `OfficeLayoutManager`; masjid dapat dipindah sebagai satu assembly.
+
+**Simpan Tata Letak** menulis ke localStorage browser ini. Ekspor/impor JSON memindahkan layout antar workspace; **Reset Default** mengembalikan posisi aset yang terdaftar. Aset masjid muncul setelah GLB selesai dimuat. Pengaturan tata letak hanya memengaruhi scene visual lokal, bukan posisi agent runtime atau backend.
+
 ## Troubleshooting
 
 | Gejala | Pemeriksaan |

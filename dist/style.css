@@ -60,6 +60,7 @@ body[data-command="open"] .ceo-launcher{display:none}#dialog{z-index:80;max-heig
 @media(max-width:760px){.crypto-simple-grid{grid-template-columns:1fr}.crypto-status-strip{align-items:flex-start}.crypto-metric{align-items:flex-start;flex-direction:column}.crypto-dashboard-heading .button-row{width:100%;flex-wrap:wrap}}
 .viewer-tools-menu hr{border:0;border-top:1px solid #32495a;margin:9px 0}.viewer-setting{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;color:#a8bfd0;font-size:10px;padding:4px 0}.viewer-setting select{max-width:130px;background:#122331;color:#d5e7f0;border:1px solid #425969;border-radius:5px;padding:5px;font-size:10px}.viewer-tools-menu #mosque-status,.viewer-tools-menu #prayer-status,.viewer-tools-menu>small{display:block;font-size:9px;line-height:1.5;color:#91aebf;white-space:normal;max-width:260px}.viewer-tools-menu #prayer-import{font-size:9px;padding:7px;margin-top:4px}.viewer-setting.viewer-checkbox{grid-template-columns:auto 1fr;justify-content:start}.viewer-setting.viewer-checkbox input{accent-color:#6fd6dc}
 
+.visual-controls{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}.visual-controls .button-row{display:flex;flex-wrap:wrap;gap:6px}.visual-controls small{color:var(--muted);line-height:1.5}
 /* Mode Tata Letak 3D HUD */
 .layout-panel{position:fixed;right:24px;top:84px;width:340px;max-width:calc(100vw - 32px);max-height:calc(100vh - 110px);overflow-y:auto;background:rgba(12,20,29,.94);backdrop-filter:blur(10px);border:1px solid #2f4b5d;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 0 1px rgba(98,216,237,.15);padding:16px;z-index:40;display:flex;flex-direction:column;gap:10px;color:var(--text);font-size:12px}
 .layout-panel[hidden]{display:none!important}
@@ -68,6 +69,8 @@ body[data-command="open"] .ceo-launcher{display:none}#dialog{z-index:80;max-heig
 .layout-hint{font-size:10px;color:var(--muted);line-height:1.45;margin:0}
 .layout-field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#a8bfd0}
 .layout-field select{width:100%;background:#0e1823;border:1px solid #324c5e;border-radius:5px;padding:7px 9px;color:#e1edf4;font-size:11px}
+.layout-field input{width:100%;background:#0e1823;border:1px solid #324c5e;border-radius:5px;padding:7px 9px;color:#e1edf4;font-size:11px}
+.layout-transform{margin:0;padding:9px;border:1px solid #263e4e;border-radius:7px;display:grid;gap:8px}.layout-transform legend{padding:0 5px;font-size:10px;color:#8db5c4}.layout-transform-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.layout-transform-grid label{display:grid;gap:4px;font-size:10px;color:#9db4c3}.layout-transform-grid input{min-width:0;width:100%;background:#0e1823;border:1px solid #324c5e;border-radius:5px;padding:7px 5px;color:#e1edf4;font-size:11px}.layout-transform>button{justify-content:center}.layout-transform>button:disabled{opacity:.45;cursor:not-allowed}
 .layout-readout{font:10px Consolas,monospace;background:#081018;border:1px solid #243a49;border-radius:5px;padding:8px 10px;color:#85d7e6;white-space:normal;line-height:1.4}
 .layout-grid{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center}
 .layout-pad{display:grid;grid-template-columns:repeat(3,32px);grid-template-rows:repeat(3,32px);gap:4px;justify-content:center}

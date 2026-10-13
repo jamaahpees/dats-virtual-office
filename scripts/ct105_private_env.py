@@ -6,8 +6,8 @@ import tempfile
 from urllib.parse import urlsplit
 
 
-PRIVATE_KEYS = {"DATS_HOST", "DATS_PORT", "DATS_PUBLIC_ORIGIN", "DATS_PUBLIC_ORIGINS"}
-REQUIRED_KEYS = {"DATS_AUTH_USER", "DATS_AUTH_PASSWORD_HASH", "DATS_AUTH_TOTP_SECRET"}
+PRIVATE_KEYS = {"DATS_HOST", "DATS_PORT", "DATS_PUBLIC_ORIGIN", "DATS_PUBLIC_ORIGINS", "DATS_AUTH_TOTP_ENABLED"}
+REQUIRED_KEYS = {"DATS_AUTH_USER", "DATS_AUTH_PASSWORD_HASH"}
 LOOPBACK = "127.0.0.1"
 
 
@@ -38,9 +38,9 @@ def configure(path, public_origin):
             present[key] = value.strip()
     missing = sorted(key for key in REQUIRED_KEYS if not present.get(key))
     if missing:
-        raise ValueError("Commander password, TOTP, and username must remain configured")
+        raise ValueError("Commander password and username must remain configured")
 
-    updated = "\n".join(retained + [f"DATS_HOST={LOOPBACK}", "DATS_PORT=12801", f"DATS_PUBLIC_ORIGINS=https://{parsed.hostname.lower()}"]) + "\n"
+    updated = "\n".join(retained + [f"DATS_HOST={LOOPBACK}", "DATS_PORT=12801", f"DATS_PUBLIC_ORIGINS=https://{parsed.hostname.lower()}", "DATS_AUTH_TOTP_ENABLED=false"]) + "\n"
     fd, temporary = tempfile.mkstemp(prefix=".env.local.", dir=path.parent)
     try:
         if os.name == "posix":
@@ -74,4 +74,4 @@ if __name__ == "__main__":
     except (OSError, ValueError) as error:
         print(type(error).__name__ + ": " + str(error), file=sys.stderr)
         raise SystemExit(1)
-    print("Loopback bind configured; Commander credentials preserved; one HTTPS origin allowed.")
+    print("Loopback bind configured; Commander credentials preserved; TOTP disabled; one HTTPS origin allowed.")
