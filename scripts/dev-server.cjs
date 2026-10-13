@@ -7,7 +7,26 @@ const {createRouterAdvisor}=require('./router-advisor.cjs');
 const {createOfficeApi}=require('./office-orchestrator.cjs');
 const {createAuthGate}=require('./auth-gate.cjs');
 const {createCryptoRelay}=require('./crypto-relay.cjs');
-const root=path.resolve(__dirname,'../dist');
+const root=path.resolve(__dirname,'../dist'),projectRoot=path.resolve(__dirname,'..');
+const audioRoots=new Map([['/playlist sound/',path.join(projectRoot,'playlist sound')],['/adzan/',path.join(projectRoot,'adzan')]]);
+async function staticFile(pathname){
+ for(const [prefix,base] of audioRoots){
+  if(!pathname.startsWith(prefix))continue;
+  const relative=pathname.slice(prefix.length);
+  if(!relative||relative.includes('/')||relative==='.'||relative==='..')return null;
+  const file=path.resolve(base,relative);
+  if(!file.startsWith(base+path.sep))return null;
+  const [realBase,realFile]=await Promise.all([fs.realpath(base),fs.realpath(file)]);
+  if(realFile!==realBase&&!realFile.startsWith(realBase+path.sep))return null;
+  const stat=await fs.stat(realFile);
+  if(!stat.isFile()||path.extname(realFile).toLowerCase()!=='.mp3')return null;
+  return {file:realFile,stat};
+ }
+ const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+ if(file!==root&&!file.startsWith(root+path.sep))return null;
+ const stat=await fs.stat(file);if(!stat.isFile())return null;
+ return {file,stat};
+}
 function tailscaleIPv4(value){const p=String(value).split('.').map(Number);return net.isIP(value)===4&&p[0]===100&&p[1]>=64&&p[1]<=127;}
 function isAllowedClient(req,listenHost,publicHosts=new Set()){
  const tailnetHost=tailscaleIPv4(listenHost),port=req.socket.localPort;
@@ -43,11 +62,9 @@ const server=http.createServer(async(req,res)=>{
  try{
   const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   if(pathname.includes('\0'))throw Error('Invalid path');
-  const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
-  if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403);res.end('Forbidden');return;}
-  const stat=await fs.stat(file);if(!stat.isFile()){res.writeHead(404);res.end('Not found');return;}
-  const body=req.method==='HEAD'?null:await fs.readFile(file);
-  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Content-Length':stat.size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(body);
+  const result=await staticFile(pathname);if(!result){res.writeHead(404);res.end('Not found');return;}
+  const {file,stat}=result,body=req.method==='HEAD'?null:await fs.readFile(file);
+  res.writeHead(200,{'Content-Type':mime[path.extname(file).toLowerCase()]||'application/octet-stream','Content-Length':stat.size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(body);
  }catch(error){const status=['ENOENT','ENOTDIR'].includes(error.code)?404:400;res.writeHead(status);res.end(status===404?'Not found':'Invalid request');}
 });
 server.on('upgrade',(req,socket,head)=>{

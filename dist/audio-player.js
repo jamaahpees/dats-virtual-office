@@ -22,6 +22,7 @@
    this.playing=false;
    this.adzanPlaying=false;
    this._resumeOnAdzanEnd=false;
+   this._events={};
    this.musicAudio=AudioCtor?new AudioCtor():null;
    this.adzanAudio=AudioCtor?new AudioCtor():null;
    if(this.musicAudio){
@@ -29,19 +30,24 @@
     this.musicAudio.volume=this.volume;
     this.musicAudio.muted=this.muted;
     this.musicAudio.addEventListener('ended',()=>this.next());
+    for(const event of ['timeupdate','loadedmetadata','durationchange'])this.musicAudio.addEventListener(event,()=>this._emit(event,this.getState()));
+    this.musicAudio.addEventListener('error',()=>this._emit('error',new Error('Gagal memuat lagu. Periksa koneksi dan URL audio.')));
    }
    if(this.adzanAudio){
     this.adzanAudio.addEventListener('ended',()=>this._onAdzanEnded());
+    this.adzanAudio.addEventListener('error',()=>this._emit('error',new Error('Gagal memuat audio adzan.')));
    }
   }
 
-  play(){
+  on(event,fn){if(typeof fn==='function')(this._events[event]||=[]).push(fn);return this;}
+  off(event,fn){if(this._events[event])this._events[event]=this._events[event].filter(h=>h!==fn);return this;}
+  _emit(event,data){for(const fn of this._events[event]||[])try{fn(data);}catch{}}
+
+  async play(){
    this.playing=true;
    if(this.musicAudio&&!this.adzanPlaying){
-    try{
-     const p=this.musicAudio.play();
-     if(p&&typeof p.catch==='function')p.catch(()=>{});
-    }catch{}
+    try{await this.musicAudio.play();}
+    catch(error){this.playing=false;this._emit('error',error instanceof Error?error:new Error(String(error||'Pemutaran ditolak oleh peramban')));}
    }
    return this.getState();
   }
@@ -50,6 +56,23 @@
    this.playing=false;
    if(this.musicAudio)this.musicAudio.pause();
    return this.getState();
+  }
+
+  stop(){
+   this.playing=false;
+   if(this.musicAudio){this.musicAudio.pause();try{this.musicAudio.currentTime=0;}catch{}}
+   this._emit('timeupdate',this.getState());
+   return this.getState();
+  }
+
+  seek(seconds){
+   if(typeof seconds!=='number'||!Number.isFinite(seconds))throw new Error('Invalid seek position: '+seconds);
+   if(!this.musicAudio)return false;
+   const duration=Number(this.musicAudio.duration);
+   if(!Number.isFinite(duration)||duration<=0)return false;
+   try{this.musicAudio.currentTime=Math.max(0,Math.min(seconds,duration));}catch{return false;}
+   this._emit('timeupdate',this.getState());
+   return true;
   }
 
   next(){
@@ -130,12 +153,15 @@
   }
 
   getState(){
+   const currentTime=Number(this.musicAudio?.currentTime),duration=Number(this.musicAudio?.duration);
    return {
     tracks:[...this.tracks],
     trackIndex:this.trackIndex,
     currentTrack:this.tracks[this.trackIndex]||null,
     playing:this.playing,
     adzanPlaying:this.adzanPlaying,
+    currentTime:Number.isFinite(currentTime)?currentTime:0,
+    duration:Number.isFinite(duration)?duration:0,
     volume:this.volume,
     muted:this.muted
    };

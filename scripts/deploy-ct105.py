@@ -16,7 +16,8 @@ import tarfile
 import time
 
 APPROVAL = "DEPLOY_DATS_CT105"
-EXCLUDES = {".git", "node_modules", "logs", "__pycache__", ".env", ".env.local", "projects", "model object", "playlist sound"}
+EXCLUDES = {".git", "node_modules", "logs", "__pycache__", ".env", ".env.local", "projects", "model object"}
+AUDIO_DIRECTORIES = {"playlist sound", "adzan"}
 
 
 def bridge():
@@ -35,10 +36,15 @@ def build_archive(root, out_path, include_glb=False):
             parts = relative.parts
             if any(part in EXCLUDES for part in parts):
                 continue
-            ignored_suffixes = {".log", ".zip", ".mp3", ".mp4", ".ex5", ".apk", ".aab"}
+            if not path.is_file():
+                continue
+            in_audio_directory = bool(parts and parts[0] in AUDIO_DIRECTORIES and len(parts) == 2)
+            ignored_suffixes = {".log", ".zip", ".mp4", ".ex5", ".apk", ".aab"}
+            if path.suffix.lower() == ".mp3" and not in_audio_directory:
+                continue
             if not include_glb:
                 ignored_suffixes.add(".glb")
-            if path.suffix in ignored_suffixes or not path.is_file():
+            if path.suffix.lower() in ignored_suffixes:
                 continue
             archive.add(path, arcname=str(relative))
             count += 1

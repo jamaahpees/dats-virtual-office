@@ -6,12 +6,13 @@ function test(name,fn){try{fn();passed++;console.log('PASS',name);}catch(error){
 function audioFactory(){
  const elements=[];
  class AudioMock{
-  constructor(src=''){this.src=src;this.paused=true;this.volume=1;this.muted=false;this.currentTime=0;this.listeners={};this.pauseCount=0;this.playCount=0;elements.push(this);}
+  constructor(src=''){this.src=src;this.paused=true;this.volume=1;this.muted=false;this.currentTime=0;this.duration=0;this.listeners={};this.pauseCount=0;this.playCount=0;elements.push(this);}
   play(){this.paused=false;this.playCount++;return Promise.resolve();}
   pause(){this.paused=true;this.pauseCount++;}
-  addEventListener(name,fn){this.listeners[name]=fn;}
-  removeEventListener(name){delete this.listeners[name];}
-  finish(){this.paused=true;this.listeners.ended?.();}
+  addEventListener(name,fn){(this.listeners[name]||=[]).push(fn);}
+  removeEventListener(name,fn){this.listeners[name]=(this.listeners[name]||[]).filter(listener=>listener!==fn);}
+  emit(name){for(const fn of this.listeners[name]||[])fn({type:name,target:this});}
+  finish(){this.paused=true;this.emit('ended');}
  }
  return {AudioMock,elements};
 }
@@ -32,6 +33,31 @@ test('playback controls update track and playback state',()=>{
  player.selectTrack(0);assert.equal(player.getState().trackIndex,0);
  player.pause();assert.equal(player.getState().playing,false);
  assert.throws(()=>player.selectTrack(2),/track/i);
+});
+test('time state follows media progress and seek clamps to duration',()=>{
+ const {AudioMock,elements}=audioFactory(),player=new AudioPlayer.DatsAudioManager({Audio:AudioMock}),audio=elements[0];
+ audio.duration=241;audio.currentTime=37;audio.emit('loadedmetadata');audio.emit('timeupdate');
+ assert.equal(player.getState().currentTime,37);assert.equal(player.getState().duration,241);
+ player.seek(90);assert.equal(audio.currentTime,90);
+ player.seek(-3);assert.equal(audio.currentTime,0);
+ player.seek(999);assert.equal(audio.currentTime,241);
+ assert.throws(()=>player.seek(NaN),/seek/i);
+});
+test('seek is unavailable until media duration is finite and positive',()=>{
+ const {AudioMock,elements}=audioFactory(),player=new AudioPlayer.DatsAudioManager({Audio:AudioMock});
+ assert.equal(player.seek(12),false);assert.equal(elements[0].currentTime,0);
+ elements[0].duration=Infinity;assert.equal(player.seek(12),false);
+});
+test('stop pauses music and resets playback position',()=>{
+ const {AudioMock,elements}=audioFactory(),player=new AudioPlayer.DatsAudioManager({Audio:AudioMock});
+ player.play();elements[0].currentTime=42;player.stop();
+ assert.equal(elements[0].paused,true);assert.equal(elements[0].currentTime,0);assert.equal(player.getState().playing,false);assert.equal(player.getState().currentTime,0);
+});
+test('playback and media errors are observable',async()=>{
+ const {AudioMock,elements}=audioFactory(),player=new AudioPlayer.DatsAudioManager({Audio:AudioMock});let failure=null;player.on('error',error=>failure=error);
+ elements[0].play=()=>Promise.reject(new Error('NotAllowedError'));
+ await player.play();assert.equal(player.getState().playing,false);assert.match(failure.message,/NotAllowedError/);
+ elements[0].emit('error');assert.match(failure.message,/audio|media/i);
 });
 test('volume and mute controls retain level',()=>{
  const {AudioMock,elements}=audioFactory(),player=new AudioPlayer.DatsAudioManager({Audio:AudioMock});

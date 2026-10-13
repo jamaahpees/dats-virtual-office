@@ -64,16 +64,32 @@ test('Cloudflare hostname reaches Commander auth only through a valid loopback t
  assert.equal(wrongHost.status,403);
 });
 
-test('dev-server serves .mp3 files with audio/mpeg Content-Type',async t=>{
+test('dev-server serves only allowlisted project audio paths with audio/mpeg',async t=>{
  const {server,relay,office}=createOfficeServer();
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const port=server.address().port;
  t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await office.close();await relay.close();});
- const filename=`test-audio-${process.pid}-${Date.now()}.mp3`;
- const filePath=path.resolve(__dirname,'../dist',filename);
- await fs.writeFile(filePath,'dummy-mp3-binary');
+ const filename=`test-audio-${process.pid}-${Date.now()}.mp3`,playlistDir=path.resolve(__dirname,'../playlist sound');
+ await fs.mkdir(playlistDir,{recursive:true});const filePath=path.join(playlistDir,filename);await fs.writeFile(filePath,'dummy-mp3-binary');
  t.after(async()=>{try{await fs.unlink(filePath);}catch{}});
- const res=await get(port,`127.0.0.1:${port}`,{},`/${filename}`);
- assert.equal(res.status,200);
- assert.equal(res.headers['content-type'],'audio/mpeg');
+ const res=await get(port,`127.0.0.1:${port}`,{},`/playlist%20sound/${filename}`);
+ assert.equal(res.status,200);assert.equal(res.headers['content-type'],'audio/mpeg');
+ const head=await new Promise((resolve,reject)=>http.request({host:'127.0.0.1',port,path:`/playlist%20sound/${filename}`,method:'HEAD',headers:{Host:`127.0.0.1:${port}`}},r=>{r.resume();r.on('end',()=>resolve(r));}).on('error',reject).end());
+ assert.equal(head.statusCode,200);assert.equal(head.headers['content-type'],'audio/mpeg');
+ assert.equal((await get(port,`127.0.0.1:${port}`,{},'/README.md')).status,404);
+ assert.equal((await get(port,`127.0.0.1:${port}`,{},'/playlist%20sound/../README.md')).status,404);
+});
+
+test('dev-server serves actual playlist and adzan assets',async t=>{
+ const {server,relay,office}=createOfficeServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const port=server.address().port;
+ t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await office.close();await relay.close();});
+ for(const pathname of ['/playlist%20sound/Digimon%20Masters%20Online%20Soundtrack%20-%20DATS%20Center.mp3','/playlist%20sound/Digimon%20Rumble%20Arena%20Soundtrack%20-%20Out%20in%20the%20Country.mp3','/adzan/mecca_56_22.mp3']){
+  const response=await get(port,`127.0.0.1:${port}`,{},pathname);assert.equal(response.status,200,pathname);assert.equal(response.headers['content-type'],'audio/mpeg');
+ }
+});
+
+test('dev-server does not expose arbitrary project-root paths',async t=>{
+ const {server,relay,office}=createOfficeServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const port=server.address().port;
+ t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await office.close();await relay.close();});
+ assert.equal((await get(port,`127.0.0.1:${port}`,{},'/README.md')).status,404);
 });

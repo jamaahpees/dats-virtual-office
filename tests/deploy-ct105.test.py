@@ -39,5 +39,23 @@ class DeployArchiveTests(unittest.TestCase):
                 self.assertEqual(archive.getnames(), ["app.js", "mosque.glb"])
 
 
+    def test_release_archive_includes_approved_audio_and_excludes_other_mp3(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "src"
+            (root / "playlist sound").mkdir(parents=True)
+            (root / "adzan").mkdir(parents=True)
+            (root / "other").mkdir(parents=True)
+            (root / "playlist sound" / "song.mp3").write_bytes(b"mp3")
+            (root / "adzan" / "mecca.mp3").write_bytes(b"mp3")
+            (root / "other" / "random.mp3").write_bytes(b"mp3")
+            archive_path = Path(tmp) / "audio-release.tgz"
+            DEPLOY.build_archive(root, archive_path)
+            with tarfile.open(archive_path, "r:gz") as archive:
+                names = set(archive.getnames())
+            self.assertIn("playlist sound/song.mp3", names)
+            self.assertIn("adzan/mecca.mp3", names)
+            self.assertNotIn("other/random.mp3", names)
+
+
 if __name__ == "__main__":
     unittest.main()
