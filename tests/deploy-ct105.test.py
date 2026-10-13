@@ -56,6 +56,22 @@ class DeployArchiveTests(unittest.TestCase):
             self.assertIn("adzan/mecca.mp3", names)
             self.assertNotIn("other/random.mp3", names)
 
+    def test_private_env_keys_and_staging_are_never_in_release_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "src"
+            (root / "env").mkdir(parents=True)
+            (root / "update" / "staging").mkdir(parents=True)
+            (root / "env" / "DATS_SSH_KEY").write_text("private", encoding="utf-8")
+            (root / "env" / "DATS_SSH_KEY.pub").write_text("public", encoding="utf-8")
+            (root / "update" / "staging" / "package.json").write_text("{}", encoding="utf-8")
+            (root / ".env.local").write_text("secret", encoding="utf-8")
+            (root / "app.js").write_text("ok", encoding="utf-8")
+            archive_path = Path(tmp) / "safe-release.tgz"
+            DEPLOY.build_archive(root, archive_path)
+            with tarfile.open(archive_path, "r:gz") as archive:
+                names = set(archive.getnames())
+            self.assertEqual(names, {"app.js"})
+
 
 if __name__ == "__main__":
     unittest.main()

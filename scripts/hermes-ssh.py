@@ -77,11 +77,34 @@ def connect():
                 return None, actual
             finally:
                 transport.close()
-    line = next(s for s in doc.splitlines() if re.search(r'password|sandi', s, re.I))
-    match = re.search(r'`([^`]+)`', line)
-    password = match.group(1) if match else re.split(r'password\s*:', line, flags=re.I)[-1].strip()
-    if not password:
-        raise RuntimeError('Documented SSH password is missing')
+    key_path = os.environ.get('HERMES_SSH_KEY', '')
+    password_line = next((s for s in doc.splitlines() if re.search(r'password|sandi', s, re.I)), '')
+    password_match = re.search(r'`([^`]+)`', password_line)
+    fallback_password = password_match.group(1) if password_match else re.split(r'password\s*:', password_line, flags=re.I)[-1].strip()
+    if not fallback_password:
+        fallback_password = None
+    private_key = None
+    if key_path:
+        candidate = Path(key_path)
+        if not candidate.is_absolute():
+            candidate = Path(__file__).resolve().parents[1] / candidate
+        if candidate.is_symlink() or not candidate.is_file():
+            raise RuntimeError('Configured SSH key is missing or not a regular file')
+        key_path = str(candidate.resolve())
+        password = fallback_password
+        key_error = None
+        for key_type in (paramiko.RSAKey, paramiko.Ed25519Key, paramiko.ECDSAKey):
+            try:
+                private_key = key_type.from_private_key_file(key_path)
+                break
+            except paramiko.SSHException as exc:
+                key_error = exc
+        if private_key is None:
+            raise RuntimeError('Configured SSH key could not be loaded') from key_error
+    else:
+        password = fallback_password
+        if not password:
+            raise RuntimeError('Documented SSH password is missing')
     class PinnedHostPolicy(paramiko.MissingHostKeyPolicy):
         def missing_host_key(self, client, hostname, key):
             actual = 'SHA256:' + base64.b64encode(hashlib.sha256(key.asbytes()).digest()).decode().rstrip('=')
@@ -90,9 +113,20 @@ def connect():
     client = paramiko.SSHClient()
     # Paramiko calls this policy after handshake and before password authentication.
     client.set_missing_host_key_policy(PinnedHostPolicy())
+    auth_method = 'publickey' if private_key is not None else 'password'
     try:
-        client.connect(host, username='root', password=password, timeout=12,
-                       auth_timeout=12, banner_timeout=12, allow_agent=False, look_for_keys=False)
+        try:
+            client.connect(host, username='root', password=password, pkey=private_key, timeout=12,
+                           auth_timeout=12, banner_timeout=12, allow_agent=False, look_for_keys=False)
+        except paramiko.AuthenticationException:
+            if private_key is None or not password:
+                raise
+            client.close()
+            client = paramiko.SSHClient()
+            client.set_missing_host_key_policy(PinnedHostPolicy())
+            client.connect(host, username='root', password=password, timeout=12,
+                           auth_timeout=12, banner_timeout=12, allow_agent=False, look_for_keys=False)
+            auth_method = 'password'
     except Exception:
         client.close()
         raise
@@ -104,6 +138,7 @@ def connect():
     if '--probe' not in sys.argv and not expected:
         client.close()
         raise RuntimeError('SSH host key must be pinned before inference')
+    client._dats_authenticated_by = auth_method
     return client, actual
 
 

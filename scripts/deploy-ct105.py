@@ -16,20 +16,25 @@ import tarfile
 import time
 
 APPROVAL = "DEPLOY_DATS_CT105"
-EXCLUDES = {".git", ".claude", "node_modules", "logs", "__pycache__", ".env", ".env.local", "projects", "model object"}
+EXCLUDES = {".git", ".claude", "env", "node_modules", "logs", "__pycache__", ".env", ".env.local", "projects", "model object"}
 AUDIO_DIRECTORIES = {"playlist sound", "adzan"}
-DEPLOY_ENV_KEYS = {"HERMES_SSH_DOC", "HERMES_SSH_HOSTKEY_SHA256", "HERMES_PYTHON"}
+DEPLOY_ENV_KEYS = {"HERMES_SSH_DOC", "HERMES_SSH_HOSTKEY_SHA256", "HERMES_SSH_KEY", "HERMES_PYTHON"}
 
 
 def load_deploy_environment(root):
     """Load only the pinned SSH bridge settings; never print or export app secrets."""
     env_file = Path(root) / ".env.local"
     if not env_file.is_file():
-        return
-    from dotenv import dotenv_values
-    for name, value in dotenv_values(env_file).items():
+        values = {}
+    else:
+        from dotenv import dotenv_values
+        values = dotenv_values(env_file)
+    for name, value in values.items():
         if name in DEPLOY_ENV_KEYS and value and not os.environ.get(name):
             os.environ[name] = value
+    default_key = Path(root) / "env" / "DATS_SSH_KEY"
+    if default_key.is_file() and not os.environ.get("HERMES_SSH_KEY"):
+        os.environ["HERMES_SSH_KEY"] = str(default_key)
 
 
 def bridge():

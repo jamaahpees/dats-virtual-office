@@ -20,7 +20,7 @@ File environment harus regular file bermode `600`. Hanya hostname HTTPS tersebut
 
 ## Deploy dan rollback
 
-`scripts/deploy-ct105.py` memuat hanya `HERMES_SSH_DOC`, `HERMES_SSH_HOSTKEY_SHA256`, dan `HERMES_PYTHON` dari `.env.local` untuk koneksi bridge SSH Tailscale yang host key-nya dipin; credential aplikasi tidak dimuat atau dicetak. Mode inspect hanya membaca status. Execute memerlukan perintah Commander `commit dan deploy` serta token internal `DEPLOY_DATS_CT105`; proses membuat backup sebelum mengganti aplikasi. Installer memverifikasi satu listener `127.0.0.1:12801`, sesi auth aktif dengan TOTP nonaktif untuk login awal, dan halaman login melalui request yang menyerupai Cloudflare Tunnel. Kegagalan pemeriksaan memulihkan aplikasi backup.
+`scripts/deploy-ct105.py` memuat hanya bridge keys dari `.env.local`; credential aplikasi tidak dimuat atau dicetak. SSH key dapat ditaruh di `env/DATS_SSH_KEY` atau diarahkan melalui `HERMES_SSH_KEY`. Seluruh `env/` diabaikan Git dan tidak dimasukkan ke arsip release. Koneksi tetap memerlukan host Tailscale dari dokumen dan pin `HERMES_SSH_HOSTKEY_SHA256`. Mode inspect hanya membaca status. Execute memerlukan perintah Commander `commit dan deploy` serta token internal `DEPLOY_DATS_CT105`; proses membuat backup sebelum mengganti aplikasi. Installer memverifikasi satu listener `127.0.0.1:12801`, sesi auth aktif dengan TOTP nonaktif untuk login awal, dan halaman login melalui request yang menyerupai Cloudflare Tunnel. Kegagalan pemeriksaan memulihkan aplikasi backup.
 
 Jangan menyalin `.env.local`, key SSH, token tunnel, atau secret Commander ke arsip release. Installer mengecualikan file environment dari sync. Jangan mengubah tunnel global atau route layanan lain.
 
