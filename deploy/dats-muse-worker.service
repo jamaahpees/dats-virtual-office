@@ -1,0 +1,23 @@
+[Unit]
+Description=DATS Muse Worker (CT105 polling GitHub for Hermes jobs)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/dats-command-center
+Environment=NODE_ENV=production
+# GITHUB_TOKEN & WORKER_NAME dibaca dari /opt/dats-command-center/.env.local
+EnvironmentFile=/opt/dats-command-center/.env.local
+ExecStart=/usr/bin/node /opt/dats-command-center/scripts/muse-worker.cjs
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/dats-muse-worker.log
+StandardError=append:/var/log/dats-muse-worker.log
+
+# Guardrail: jangan jalan sebagai root kalau bisa dihindari
+# (CT105 app sudah root; worker mengikuti deployment existing)
+User=root
+
+[Install]
+WantedBy=multi-user.target
