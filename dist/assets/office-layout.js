@@ -52,6 +52,7 @@ export class OfficeLayoutManager {
       y: g.position.y,
       z: g.position.z,
       rotY: g.rotation.y,
+      scale: { x: g.scale.x, y: g.scale.y, z: g.scale.z },
       visible: g.visible !== false
     };
 
@@ -83,6 +84,7 @@ export class OfficeLayoutManager {
         y: item.group.position.y,
         z: item.group.position.z
       },
+      scale: { x: item.group.scale.x, y: item.group.scale.y, z: item.group.scale.z },
       rotationY: item.group.rotation.y,
       visible: item.group.visible,
       isModified: this.isModified(id)
@@ -102,6 +104,7 @@ export class OfficeLayoutManager {
         y: item.group.position.y,
         z: item.group.position.z
       },
+      scale: { x: item.group.scale.x, y: item.group.scale.y, z: item.group.scale.z },
       rotationY: item.group.rotation.y,
       isModified: this.isModified(item.id)
     }));
@@ -118,6 +121,9 @@ export class OfficeLayoutManager {
       Math.abs(g.position.y - initial.y) > eps ||
       Math.abs(g.position.z - initial.z) > eps ||
       Math.abs(g.rotation.y - initial.rotY) > eps ||
+      Math.abs(g.scale.x - initial.scale.x) > eps ||
+      Math.abs(g.scale.y - initial.scale.y) > eps ||
+      Math.abs(g.scale.z - initial.scale.z) > eps ||
       g.visible !== initial.visible
     );
   }
@@ -182,6 +188,20 @@ export class OfficeLayoutManager {
     return true;
   }
 
+  setScale(id, x, y = x, z = x) {
+    if (![x, y, z].every(value => Number.isFinite(value) && value >= 0.01 && value <= 100)) return false;
+    const item = this.items.get(id);
+    if (!item) return false;
+    item.group.scale.set(x, y, z);
+    item.current.scale = { x, y, z };
+    this.notifyChange(id);
+    return true;
+  }
+
+  setUniformScale(id, scalar) {
+    return this.setScale(id, scalar, scalar, scalar);
+  }
+
   remove(id) {
     const item = this.items.get(id);
     if (!item) return false;
@@ -215,6 +235,7 @@ export class OfficeLayoutManager {
     const { initial } = item;
     item.group.position.set(initial.x, initial.y, initial.z);
     item.group.rotation.y = initial.rotY;
+    item.group.scale.set(initial.scale.x, initial.scale.y, initial.scale.z);
     item.group.visible = initial.visible;
     item.current = { ...initial };
     this.notifyChange(id);
@@ -226,6 +247,7 @@ export class OfficeLayoutManager {
       const { initial } = item;
       item.group.position.set(initial.x, initial.y, initial.z);
       item.group.rotation.y = initial.rotY;
+      item.group.scale.set(initial.scale.x, initial.scale.y, initial.scale.z);
       item.group.visible = initial.visible;
       item.current = { ...initial };
     }
@@ -250,6 +272,7 @@ export class OfficeLayoutManager {
         y: Number(g.position.y.toFixed(3)),
         z: Number(g.position.z.toFixed(3)),
         rotY: Number(g.rotation.y.toFixed(3)),
+        scale: { x: Number(g.scale.x.toFixed(4)), y: Number(g.scale.y.toFixed(4)), z: Number(g.scale.z.toFixed(4)) },
         visible: g.visible !== false
       };
     }
@@ -273,6 +296,7 @@ export class OfficeLayoutManager {
       if (Number.isFinite(spec.y)) g.position.y = this.clamp(spec.y, item.bounds.minY, item.bounds.maxY);
       if (Number.isFinite(spec.z)) g.position.z = this.clamp(spec.z, item.bounds.minZ, item.bounds.maxZ);
       if (Number.isFinite(spec.rotY)) g.rotation.y = spec.rotY % (Math.PI * 2);
+      if (spec.scale && [spec.scale.x, spec.scale.y, spec.scale.z].every(value => Number.isFinite(value) && value >= 0.01 && value <= 100)) g.scale.set(spec.scale.x, spec.scale.y, spec.scale.z);
       if (typeof spec.visible === 'boolean') g.visible = spec.visible;
 
       item.current = {
@@ -280,6 +304,7 @@ export class OfficeLayoutManager {
         y: g.position.y,
         z: g.position.z,
         rotY: g.rotation.y,
+        scale: { x: g.scale.x, y: g.scale.y, z: g.scale.z },
         visible: g.visible
       };
       count++;

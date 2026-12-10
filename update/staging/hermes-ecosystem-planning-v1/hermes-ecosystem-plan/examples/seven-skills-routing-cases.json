@@ -1,0 +1,117 @@
+{
+  "template_only": true,
+  "runtime_test": false,
+  "cases": [
+    {
+      "id": "req-plan",
+      "role": "oracle",
+      "trusted_tags": [
+        "planning"
+      ],
+      "expected_candidate_skills": [
+        "grill-me"
+      ]
+    },
+    {
+      "id": "refactor-plan",
+      "role": "architect",
+      "trusted_tags": [
+        "architecture_review"
+      ],
+      "expected_candidate_skills": [
+        "improve-codebase-architecture"
+      ]
+    },
+    {
+      "id": "ui-author",
+      "role": "frontend",
+      "trusted_tags": [
+        "ui_build"
+      ],
+      "expected_candidate_skills": [
+        "frontend-design"
+      ]
+    },
+    {
+      "id": "ui-design-review",
+      "role": "ui-reviewer",
+      "trusted_tags": [
+        "ui_review"
+      ],
+      "expected_candidate_skills": [
+        "web-design-guidelines"
+      ]
+    },
+    {
+      "id": "web-speed",
+      "role": "performance-reviewer",
+      "trusted_tags": [
+        "web_performance"
+      ],
+      "expected_candidate_skills": [
+        "performance"
+      ]
+    },
+    {
+      "id": "ui-a11y",
+      "role": "accessibility-reviewer",
+      "trusted_tags": [
+        "ui_accessibility"
+      ],
+      "expected_candidate_skills": [
+        "accessibility"
+      ]
+    },
+    {
+      "id": "gateway-auth-review",
+      "role": "security-reviewer",
+      "trusted_tags": [
+        "security_sensitive_change"
+      ],
+      "expected_candidate_skills": [
+        "security-review"
+      ]
+    },
+    {
+      "id": "backend-no-ui",
+      "role": "worker",
+      "trusted_tags": [
+        "backend_build"
+      ],
+      "expected_candidate_skills": []
+    },
+    {
+      "id": "backtest-no-ui",
+      "role": "backtest",
+      "trusted_tags": [
+        "backtest"
+      ],
+      "expected_candidate_skills": []
+    },
+    {
+      "id": "ui-not-security-role",
+      "role": "frontend",
+      "trusted_tags": [
+        "ui_build",
+        "security_sensitive_change"
+      ],
+      "expected_candidate_skills": [
+        "frontend-design"
+      ]
+    },
+    {
+      "id": "native-health",
+      "role": "operations",
+      "trusted_tags": [
+        "health_read"
+      ],
+      "expected_candidate_skills": []
+    },
+    {
+      "id": "no-unconditional-preload",
+      "role": "oracle",
+      "trusted_tags": [],
+      "expected_candidate_skills": []
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "observed_at": "2026-10-13T23:24:51.134Z",
+  "result": "PASS",
+  "root_status": 200,
+  "unauthenticated_native_status": 401,
+  "login_status": 200,
+  "state_status": 200,
+  "task_count": 0,
+  "autoStart": false,
+  "model_requests": 0
+}

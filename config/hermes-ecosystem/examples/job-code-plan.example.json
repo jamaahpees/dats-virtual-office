@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0",
+  "template_only": true,
+  "job_id": "EXAMPLE-JOB-001",
+  "plan_ref": "example://plan-001",
+  "plan_revision": 1,
+  "execution_mode": "plan_only",
+  "intent": {
+    "goal": "Telaah perubahan aplikasi contoh dan susun patch/test plan saja",
+    "commander_message_ref": "example://commander-message-001",
+    "exclusions": [
+      "Tidak deploy",
+      "Tidak akses production",
+      "Tidak mengirim secret ke model"
+    ]
+  },
+  "target": {
+    "project_id": "example-project",
+    "environment": "sandbox",
+    "manifest_ref": "example://project-manifest",
+    "expected_revision": "EXAMPLE-REVISION-NOT-ACTUAL-GIT-SHA"
+  },
+  "source_refs": [
+    {
+      "kind": "fixture",
+      "ref": "example://code-snapshot",
+      "revision": "fixture-1",
+      "classification": "public"
+    }
+  ],
+  "executor": {
+    "profile_id": "coding-worker",
+    "profile_revision": "example-1",
+    "policy_ref": "example://policy/dev-readwrite-sandbox"
+  },
+  "reviewer": {
+    "profile_id": "independent-reviewer",
+    "profile_revision": "example-1",
+    "policy_ref": "example://policy/reviewer-readonly"
+  },
+  "operation": {
+    "name": "code.patch",
+    "params": {
+      "base_revision": "EXAMPLE-REVISION-NOT-ACTUAL-GIT-SHA",
+      "allowed_paths": [
+        "src/**",
+        "tests/**"
+      ],
+      "test_manifest_ref": "example://tests/trusted",
+      "patch_output_ref": "example://artifact/patch"
+    }
+  },
+  "risk_level": "L1",
+  "classification": "public",
+  "scope": {
+    "allowed_paths": [
+      "src/**",
+      "tests/**"
+    ],
+    "forbidden_paths": [
+      ".env*",
+      "production/**",
+      "runtime/**",
+      "secrets/**"
+    ],
+    "allowed_target_refs": [
+      "example://sandbox-target"
+    ],
+    "allowed_connector_refs": []
+  },
+  "authority": {
+    "actor_ref": null,
+    "scope_grant_ref": null,
+    "approval_ref": null,
+    "identity_binding": "trusted_transport_only"
+  },
+  "budget": {
+    "total_tokens": 50000,
+    "max_input_tokens": 30000,
+    "max_output_tokens": 12000,
+    "max_reasoning_tokens": 8000,
+    "max_model_calls": 12,
+    "max_tool_calls": 60,
+    "max_cost_usd": 2,
+    "max_wall_seconds": 900,
+    "max_retries": 2,
+    "max_delegation_depth": 1
+  },
+  "deadline_at": "2026-10-14T12:00:00Z",
+  "depends_on": [],
+  "skill_lock_refs": [
+    "example://pending-verified-skill-lock"
+  ],
+  "output_contract": {
+    "artifact_types": [
+      "patch",
+      "test-plan",
+      "review-report"
+    ],
+    "max_bytes": 268435456
+  },
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "check": "Plan hanya mengubah allowed paths; no-effect dan secret boundary terdokumentasi",
+      "evidence_type": "review_report"
+    },
+    {
+      "id": "AC-2",
+      "check": "Test command dan baseline dibaca dari manifest, belum diklaim dijalankan",
+      "evidence_type": "source"
+    }
+  ],
+  "rollback": {
+    "required": false,
+    "plan_ref": null
+  },
+  "idempotency_key": "EXAMPLE-REQUEST-PROJECT-REVISION-ACTION",
+  "policy_revision": "example-1",
+  "spec_digest": "sha256:42a94b297c54253564c505a85b250338cf2bf138efc7701d88547136bcf75881"
+}

@@ -1,0 +1,28 @@
+{
+  "upstream_body": "quarantine/mattpocock--skills/49dd158d1076134a641b33efb035946536778336/skills/engineering/improve-codebase-architecture/SKILL.md",
+  "upstream_sha256": "552240a5ab5cec6b67c15dd1ad6e9f6962b1bca6ce870059a8c2713760c20392",
+  "adapted_sha256": "6e95da4d4f4471743c55857824f2dd5a254c8c5e348a823f9ae9d434cc63fe53",
+  "native_name": "dats-improve-codebase-architecture",
+  "native_tools": {
+    "Skill": "skill_view",
+    "catalogue": "skills_list",
+    "Read/Grep/Glob/Bash/Task": "not_granted_by_skill"
+  },
+  "metadata_removed": [
+    "required_environment_variables",
+    "required_credential_files",
+    "allowed-tools"
+  ],
+  "upstream_disable_model_invocation": true,
+  "implicit_execution": false,
+  "env_passthrough": [],
+  "dependencies": [
+    "codebase-design",
+    "domain-modeling",
+    "grilling"
+  ],
+  "remote_includes": [],
+  "reported_scanner_disposition": "not_run",
+  "native_scanner": "not_run",
+  "adaptation": "Scoped native Markdown workflow; original bytes kept in quarantine. No auto-spawn/CDN/floating fetch or permission inheritance."
+}

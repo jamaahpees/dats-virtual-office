@@ -1,0 +1,68 @@
+[
+  {
+    "check": "auth-and-csrf",
+    "result": "PASS",
+    "unauthenticated_status": 401,
+    "missing_csrf_status": 403,
+    "observed_at": "2026-10-13T23:14:42.969Z"
+  },
+  {
+    "check": "http-native-submit-replay-conflict",
+    "result": "PASS",
+    "requestId": "2d8be10f-6b42-4f18-8db4-ad72d0ba9914",
+    "runId": "run_cb8c3b985afd47ebac1d9c9a64c734fa",
+    "combo": "dashboard-ceo-oracle",
+    "replay_same_run": true,
+    "changed_payload_status": 409,
+    "observed_at": "2026-10-13T23:14:43.110Z"
+  },
+  {
+    "check": "native-durable-idempotency",
+    "result": "PASS",
+    "same_run": true,
+    "changed_payload_status": 409,
+    "observed_at": "2026-10-13T23:14:43.294Z"
+  },
+  {
+    "check": "native-completion-after-local-restart",
+    "result": "PASS",
+    "status": "completed",
+    "response_contract_verified": true,
+    "runId": "run_cb8c3b985afd47ebac1d9c9a64c734fa",
+    "observed_at": "2026-10-13T23:14:46.575Z"
+  },
+  {
+    "check": "native-profile-isolation",
+    "result": "PASS",
+    "root_to_ceo_status": 401,
+    "other_profile_run_status": 404,
+    "observed_at": "2026-10-13T23:14:46.602Z"
+  },
+  {
+    "check": "native-events-readonly",
+    "result": "PASS",
+    "events": [
+      "message.delta",
+      "reasoning.available",
+      "run.completed"
+    ],
+    "tools_observed": false,
+    "frontend_uses": "status polling, no SSE adapter yet",
+    "observed_at": "2026-10-13T23:14:46.618Z"
+  },
+  {
+    "check": "native-stop-confirmed",
+    "result": "PASS",
+    "requested_status": "stopping",
+    "terminal_status": "cancelled",
+    "observed_at": "2026-10-13T23:14:48.001Z"
+  },
+  {
+    "check": "no-production-task-or-dispatch",
+    "result": "PASS",
+    "task_count": 0,
+    "autoStart": false,
+    "production_changed": false,
+    "observed_at": "2026-10-13T23:14:48.001Z"
+  }
+]

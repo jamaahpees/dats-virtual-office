@@ -23,6 +23,28 @@ test('TrueNAS observation targets both Docker tunnels and the Tailnet endpoint',
  assert.equal(agents.healthTargets.truenas.url,'http://100.64.84.58:30027/status.php');
 });
 
+test('CT101 storage audit checks only the root filesystem and the two registered Router containers',()=>{
+ const checks=targets.router.checks;
+ assert.ok(checks.some(c=>c.kind==='storage'&&c.runner==='disk'&&c.mount==='/'));
+ assert.ok(checks.some(c=>c.kind==='storage'&&c.runner==='docker-df'));
+ for(const container of ['9router','10router'])assert.ok(checks.some(c=>c.kind==='storage'&&c.runner==='docker-size'&&c.container===container));
+ assert.ok(checks.every(c=>!['9router-data','10router-data'].includes(c.dataset)));
+});
+
+test('storage evidence parses only bounded numeric and mount metadata, never raw command output',()=>{
+ const evidence=normalizeEvidence('router',null,{checks:[
+  {kind:'storage',runner:'disk',code:0,output:'SIZE USED AVAIL USE%\n1000 700 300 70%\n'},
+  {kind:'storage',runner:'docker-df',code:0,output:'Images|4|4|8.2GB|1.1GB (13%)\nContainers|2|2|200MB|0B (0%)\nLocal Volumes|2|2|18GB|0B (0%)\nBuild Cache|0|0|0B|0B\n'},
+  {kind:'storage',runner:'docker-size',container:'9router',code:0,output:'true|1024|2048|volume=9router-data@/data\n'},
+  {kind:'storage',runner:'docker-size',container:'10router',code:0,output:'true|4096|8192|volume=10router-data@/data\n'}
+ ]});
+ assert.equal(evidence.filter(e=>e.type==='storage-host').length,1);
+ assert.equal(evidence.find(e=>e.type==='storage-host').availableBytes,300);
+ assert.equal(evidence.filter(e=>e.type==='container-storage').length,2);
+ assert.deepEqual(evidence.filter(e=>e.type==='container-storage').map(e=>e.expectedVolume),['9router-data','10router-data']);
+ assert.ok(evidence.every(e=>!Object.hasOwn(e,'raw')&&!JSON.stringify(e).includes('1000 700')));
+});
+
 test('healthy Nextcloud does not mask either stopped tunnel',()=>{
  const evidence=normalizeEvidence('truenas',targets.truenas,{checks:[
   {kind:'service',runner:'docker',container:'ix-nextcloud-nextcloud-1',code:0,output:'true\n'},

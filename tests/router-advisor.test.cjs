@@ -1,7 +1,14 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {createOfficeServer}=require('../scripts/dev-server.cjs');
-const {validatePlan}=require('../scripts/router-advisor.cjs');
+const {validatePlan,createHermesRouterInvoke}=require('../scripts/router-advisor.cjs');
+test('combo consultation dispatches through tool-free Hermes Router profile and planner mode uses Hermes Oracle',async()=>{
+ const calls=[],invoke=createHermesRouterInvoke({getProfile:id=>({id,combo:'dashboard-medium',enabled:true,lifecycle:'active',contract:{},allowedTools:[]}),invokeChat:async(profile,input,options)=>{calls.push({profile,input,options});return{text:'Jawaban advisory.',model:profile.combo};},invokePlanner:async(input,options)=>{calls.push({planner:input,options});return{text:'{"reply":"Usulan.","steps":[]}',model:'dashboard-ceo-oracle',combo:'dashboard-ceo-oracle'};}});
+ const chat=await invoke({mode:'chat',combo:'dashboard-low',prompt:'Bandingkan opsi.',system:'Ignored by adapter.'},{signal:'signal'});
+ assert.deepEqual(chat,{reply:'Jawaban advisory.',model:'dashboard-low',combo:'dashboard-low'});assert.equal(calls[0].profile.id,'router');assert.equal(calls[0].profile.combo,'dashboard-low');assert.equal(calls[0].input.text,'Bandingkan opsi.');assert.deepEqual(calls[0].input.selectedSkills,['chat']);assert.equal(calls[0].options.signal,'signal');
+ const plan=await invoke({mode:'planner',combo:'dashboard-ceo-oracle',prompt:'preskal aman?',system:'Oracle plan rules'},{signal:'plan-signal'});
+ assert.deepEqual(plan,{reply:'{"reply":"Usulan.","steps":[]}',model:'dashboard-ceo-oracle',combo:'dashboard-ceo-oracle'});assert.deepEqual(calls[1].planner,{prompt:'preskal aman?',system:'Oracle plan rules',combo:'dashboard-ceo-oracle'});assert.equal(calls[1].options.signal,'plan-signal');
+});
 test('router advisor exposes fixed combos and accepts only local, bounded advisory requests',async t=>{
  const calls=[];
  const {server,relay}=createOfficeServer({routerInvoke:async payload=>{calls.push(payload);return {reply:'Usulan saja.',model:'mock-model',combo:payload.combo};}});
@@ -9,12 +16,12 @@ test('router advisor exposes fixed combos and accepts only local, bounded adviso
  t.after(async()=>{await relay.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));});
  const origin='http://127.0.0.1:'+server.address().port;
  const status=await (await fetch(origin+'/api/router/status')).json();
- assert.equal(status.upstream,'https://ct101-router9.tail5b81a0.ts.net/v1');
+ assert.equal(status.upstream,'Hermes AIAgent via CT105');
  assert.equal(status.api,'/api/router/chat');assert.equal(status.combos.length,4);
  async function post(body,headers={}){return fetch(origin+'/api/router/chat',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...headers},body:JSON.stringify(body)});}
  let response=await post({combo:'dashboard-medium',prompt:'Beri satu usulan.'});
  assert.equal(response.status,200);assert.deepEqual(await response.json(),{reply:'Usulan saja.',model:'mock-model',combo:'dashboard-medium'});
- assert.equal(calls[0].base,status.upstream);assert.match(calls[0].system,/tidak memiliki tools/);
+ assert.equal(calls[0].mode,'chat');assert.match(calls[0].system,/tidak memiliki tools/);
  response=await post({combo:'cx/gpt-6-luna',prompt:'test'});assert.equal(response.status,400);
  response=await post({combo:'dashboard-high',prompt:'test',url:'https://example.com'});assert.equal(response.status,400);
  response=await post({combo:'dashboard-high',prompt:'test'},{Origin:'https://evil.example'});assert.equal(response.status,403);
@@ -57,7 +64,7 @@ test('CEO planner uses fixed Oracle combo and rejects malformed model plans with
  let response=await post({prompt:'preskal aman?'});
  assert.equal(response.status,200);
  assert.deepEqual(await response.json(),{reply:'Saya usulkan cek PresKal; konfirmasi Commander diperlukan.',steps:[{skill:'application_health',params:{target:'preskal'},depends:[]}],model:'oracle-test',combo:'dashboard-ceo-oracle'});
- assert.equal(calls[0].combo,'dashboard-ceo-oracle');assert.match(calls[0].system,/CT104/);assert.match(calls[0].system,/hr_attendance/);assert.ok(calls[0].system.length<=4000);
+ assert.equal(calls[0].mode,'planner');assert.equal(calls[0].combo,'dashboard-ceo-oracle');assert.match(calls[0].system,/CT104/);assert.match(calls[0].system,/hr_attendance/);assert.ok(calls[0].system.length<=4000);
  response=await post({prompt:'preskal aman?',combo:'dashboard-low'});assert.equal(response.status,400);
  assert.equal(calls.length,1);
  reply='PresKal aman.';

@@ -7,6 +7,9 @@ const {createRouterAdvisor}=require('./router-advisor.cjs');
 const {createOfficeApi}=require('./office-orchestrator.cjs');
 const {createAuthGate}=require('./auth-gate.cjs');
 const {createCryptoRelay}=require('./crypto-relay.cjs');
+const {createHermesNativeGateway}=require('./hermes-native-api.cjs');
+const {createNativeAdvisory}=require('./hermes-native-advisory.cjs');
+const {createHepControlApi}=require('./hermes-control-api.cjs');
 const root=path.resolve(__dirname,'../dist'),projectRoot=path.resolve(__dirname,'..');
 const audioRoots=new Map([['/playlist sound/',path.join(projectRoot,'playlist sound')],['/adzan/',path.join(projectRoot,'adzan')]]);
 async function staticFile(pathname){
@@ -45,10 +48,13 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 function createOfficeServer(options={}){
 const listenHost=options.listenHost||'127.0.0.1';
 const relay=createNocRelay(options);
-const router=createRouterAdvisor({invoke:options.routerInvoke});
 const auth=createAuthGate(options.authOptions||{});
 const office=createOfficeApi({...options.officeOptions,chatOptions:options.chatOptions,authorize:auth.enabled?auth.authorize:null});
+const hep=createHepControlApi({directory:path.join(options.officeOptions?.directory||path.join(projectRoot,'logs/office-runtime'),'hep-extension'),...options.hepOptions,operationalRuntime:()=>office.initialize(),peekOperationalRuntime:()=>office.runtime,authorize:auth.enabled?auth.authorize:null});
+const router=createRouterAdvisor({invoke:options.routerInvoke,getProfile:id=>office.initialize().factory.profile(id)});
 const crypto=createCryptoRelay(options.cryptoOptions||{});
+const hermesNative=createHermesNativeGateway({...options.hermesNativeOptions,authorize:auth.enabled?auth.authorize:null});
+const nativeAdvisory=createNativeAdvisory({directory:options.officeOptions?.directory?path.join(options.officeOptions.directory,'native-advisory'):undefined,...options.nativeAdvisoryOptions,profile:()=>office.initialize().factory.profile('ceo'),authorize:auth.enabled?auth.authorize:null});
 const server=http.createServer(async(req,res)=>{
  if(!isAllowedClient(req,listenHost,auth.publicHosts)){res.writeHead(403,{'Cache-Control':'no-store'});res.end('Host atau jalur proxy tidak diizinkan.');return;}
  res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
@@ -58,6 +64,9 @@ const server=http.createServer(async(req,res)=>{
  if(!publicAudio&&!auth.gate(req,res,req.socket.localPort).allow)return;
  if(await crypto.handle(req,res))return;
  if(await relay.handle(req,res))return;
+ if(await hermesNative.handle(req,res))return;
+ if(await nativeAdvisory.handle(req,res))return;
+ if(await hep.handle(req,res))return;
  if(await office.handle(req,res))return;
  if(await router.handle(req,res))return;
  if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'});res.end();return;}
@@ -76,7 +85,8 @@ server.on('upgrade',(req,socket,head)=>{
  if(req.url.startsWith('/api/noc/ws/'))relay.upgrade(req,socket,head);else socket.destroy();
 });
 server.requestTimeout=120000;server.headersTimeout=15000;
-return {server,relay,office,auth,crypto};
+server.once('close',()=>{nativeAdvisory.close();hep.close();void office.close();});
+return {server,relay,office,auth,crypto,nativeAdvisory,hep};
 }
 if(require.main===module){
  try{process.loadEnvFile(path.resolve(__dirname,'../.env.local'));}catch(e){if(e.code!=='ENOENT')throw e;}

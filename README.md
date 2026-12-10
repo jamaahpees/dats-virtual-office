@@ -1,14 +1,43 @@
 # DATS Command Center
 
-DATS Command Center adalah dashboard Virtual Office dan pusat orkestrasi agent untuk PresKal, Forex, Crypto, Store, NOC/VPS, TrueNAS, dan release. Aplikasi menggabungkan UI buildless di browser, backend Node.js, profil Hermes pada CT105, serta adapter yang dibatasi. Dokumen ini menjelaskan arsitektur kepada pengembang dan AI yang mempelajari repository.
+DATS Command Center adalah kulit dashboard/control plane untuk Virtual Office, state, tugas, approval, dan safeguard. Hermes adalah engine/gateway AI bagi Oracle dan karyawan; pengganti development kini berada pada host LAN, sementara Hermes lama CT105 dipertahankan.
 
 > Source repository tidak membuktikan bahwa Hermes, NOC, VPS, credential, atau hostname publik sedang terjangkau. Task simulasi OfficeCore bukan bukti operasi server. Catat bukti live terpisah dari test dan source inspection.
 
+Verifikasi lokal terbaru 14 Oktober 2026: `npm ci`, `npm test`, dan smoke startup `npm run dev` lulus; migration freeze/check diperkeras, HEP-031 dan performance HEP-079 ditriase berbasis bukti, dan baseline Chrome lab tiga run direkam. Lihat [status dan gap tersisa](docs/hermes-ecosystem/IMPLEMENTATION-STATUS.md) serta [E21–E24](docs/hermes-ecosystem/EVIDENCE-INDEX.md). Cutover task Hermes belum aktif; total acceptance saat ini 2 verified, 9 implemented, 59 in-progress, 3 planned, 7 blocked.
+
+## Migrasi ekosistem Hermes — checkpoint lokal
+
+Plan terbaru `update/README_PLAN_MD.txt` dan paket Hermes Ecosystem Planning 1.1 sedang diintegrasikan. Baca [status implementasi](docs/hermes-ecosystem/IMPLEMENTATION-STATUS.md), [rencana bertahap](docs/hermes-ecosystem/IMPLEMENTATION-PLAN.md), dan [ownership state](docs/hermes-ecosystem/migration-map.md). **DATS Node masih mengelola task/lifecycle/queue. Migrasi parsial hanya mencakup session/run diskusi advisory CEO melalui opt-in native; cutover operasional belum dilakukan.**
+
+Tersedia collector baca-saja eksplisit, validator kontrak job/question ledger, serta `GET /api/office/hermes/capabilities`. Route diagnostik memakai auth existing, menolak target publik dan tidak menjalankan model/tugas. Tanpa konfigurasi native, respons `503 blocked` adalah hasil yang diharapkan. Tujuh skill masih proposal disabled; bukan instalasi aktif.
+
+Setup dependency validator Python sebelum pengujian:
+
+```powershell
+python -m pip install -r requirements-hermes-validation.txt
+python -X utf8 scripts/hermes-contracts.py job config/hermes-ecosystem/examples/job-code-plan.example.json
+python -X utf8 scripts/hermes-contracts.py ledger config/hermes-ecosystem/examples/question-ledger.example.json
+```
+
+Linux memakai `python3`. Validator selalu non-executable; digest tidak memberikan approval. Probe SSH terpin eksplisit: `node scripts/hermes-capabilities.cjs --live`. Probe tidak berjalan otomatis saat startup. Konfigurasi backend dijelaskan pada [.env.example](.env.example) serta [runbook](docs/hermes-ecosystem/DEPLOYMENT-RUNBOOK.md).
+
+Checkpoint 14 Oktober 2026: Hermes 0.21.4 development terpasang melalui LAN `192.168.1.38`; native API melalui Tailscale `100.67.150.84:8642`. Empat combo 9Router lulus canary inference nyata; startup HTTP lokal, login dan capability terautentikasi lulus. Provider key hanya di backend. Lihat [setup LAN dan batas pengujian](docs/hermes-ecosystem/LAN-HERMES-SETUP.md). Dashboard belum di-commit/push/deploy; task/queue tetap dikelola DATS.
+
+Jalur advisory native memakai `HEP_NATIVE_ADVISORY=true` (default nonaktif), `HEP_HERMES_CEO_KEY_REF=HERMES_NATIVE_CEO_API_KEY`, dan key khusus profil `dats-ceo` di backend. Login Commander tetap wajib pada loopback; mutasi memerlukan CSRF. UI menerima 202, membaca status native, melanjutkan request yang sama setelah putus koneksi, dan dapat meminta stop. Binding immutable disimpan sebelum submit; retry memakai idempotency key yang sama, dengan batas retry reservation 23 jam. Tools harus terverifikasi nonaktif sebelum setiap submit. [Canary E12](docs/hermes-ecosystem/evidence/native-advisory-live.json) mencatat delapan PASS advisory; [E13](docs/hermes-ecosystem/evidence/native-final-local-verification.json) mencatat full suite sebelum slice event lulus. Mode legacy tetap tersedia saat opt-in dimatikan.
+
+UI kini membaca batch event tersanitasi dari gateway dan selalu memverifikasi hasil lewat snapshot. Cursor hanya menunjuk buffer gateway sementara; SSE Hermes konsumtif dan tidak menjanjikan replay native. [Canary E15](docs/hermes-ecosystem/evidence/native-event-live.json) mencatat lima PASS untuk proyeksi/dedup event, rekonsiliasi setelah restart lokal dan konteks dua giliran pada session native yang sama; task produksi nol. [E16](docs/hermes-ecosystem/evidence/native-event-local-verification.json) mencatat full suite terbaru lulus: grup native 68 tes, 67 lulus/1 skipped. HEP-008/010 verified hanya untuk advisory CEO dan proyeksi event terbatas; migrasi queue tetap belum selesai. Detail kontrak, fallback polling dan batas ada pada [CEO Discussion](docs/CEO-DISCUSSION.md).
+
 ## Mulai cepat
+
+Checkpoint chat staf, skill dan sandbox lokal: [panduan konfigurasi](docs/hermes-ecosystem/LOCAL-CHAT-SKILLS-SANDBOX.md). `HEP_NATIVE_CHAT=true` memilih session/run Hermes dengan actor, employee, versi/digest dan combo Factory yang terikat; default tetap nonaktif. Backend membutuhkan key khusus setiap profil. [E17](docs/hermes-ecosystem/evidence/native-chat-live.json) mencatat canary terdahulu dua profil, tiga request model tool-free, isolasi dan memory setelah restart. Lampiran native ditolak 415; batal memutus polling tanpa mengklaim run Hermes berhenti. Profil diperiksa ulang sebelum submit dan penerimaan jawaban.
+
+Skill sumber dipin dan dikarantina; 12 adaptasi `dats-*` telah lolos scanner native dan uji discovery/load pada 15 profil Hermes development LAN (180 pemeriksaan). [Panduan instalasi dan bukti](docs/hermes-ecosystem/NATIVE-SKILLS-INSTALLATION.md) mencatat revisi adaptasi, batas dan recovery. Dua entry tetap dikarantina. Tools chat tetap nonaktif; helper routing belum otomatis dikonsumsi backend, dan uji loader bukan bukti model memakai skill untuk menyelesaikan pekerjaan. Development fixer memerlukan engine Linux rootless, image digest-pinned lokal, serta `DATS_TEST_SANDBOX_TEST_ENTRYPOINTS` berisi daftar tes/helper/import tepercaya per target. Tanpa prasyarat ini, hasil patch tidak dianggap lulus tes aplikasi atau siap deploy.
 
 Persyaratan: Node.js ^22.22.2 || ^24.15.0 || >=26.0.0, npm, dan Python (python di Windows atau python3 di Linux). Adapter SSH dan beberapa test executor memerlukan Python; koneksi SSH memerlukan Paramiko.
 
     npm ci
+    python -m pip install -r requirements-hermes-validation.txt
     npm test
     npm run dev
 
@@ -19,12 +48,12 @@ Buka http://127.0.0.1:12801. Server development menerima loopback atau alamat Ta
 | Area | Implementasi source | Batas |
 | --- | --- | --- |
 | Virtual Office | Scene 3D, Base/Tim/Pekerjaan, diskusi/chat CEO dan simulasi tugas | Animasi/counter visual bukan bukti kerja agent |
-| CEO Hermes | Planner, konfirmasi delegasi Commander, queue persisten maksimum tiga worker, checkpoint, eskalasi, pause/resume/cancel | Memerlukan konfigurasi dan runtime Hermes CT105 |
+| CEO Hermes | Oracle memanggil Hermes `AIAgent` memakai combo `dashboard-ceo-oracle`; DATS memvalidasi rencana, menyimpan task/approval, dan mengatur queue/checkpoint | Memerlukan konfigurasi dan runtime Hermes CT105 |
 | Agent Factory | Katalog 100 spesialis inert; panel Tim mengelola draft, SOUL, combo, kandidat versi, evaluasi, aktivasi, drain, arsip, restore, dan usulan CEO. Worker Hermes hanya dimulai saat task mendelegasikan profil aktif | Tools tetap nonaktif dan guard tidak dapat diperluas; evaluasi kandidat fixture bukan uji live. Detail pada [panduan integrasi](docs/AGENT-FACTORY-MOSQUE-INTEGRATION.md) |
 | Mosque Asset Kit | GLB standard/low berdiri di kiri CEO; landing mengikuti elevasi desk CEO, pintu menghadap CEO, mode interior/transparan, navigasi dan 24 saf tersedia | Render/GPU belum diuji di browser pada sesi ini; klip sujud karakter tidak disertakan paket |
 | Jadwal Tarakan | Adapter EQuran mengambil provinsi, kota dan jadwal bulanan WITA; impor menyimpan kalender tanggal di localStorage | Otomasi tetap nonaktif setelah impor sampai Commander mencentang pemicu; pengujian memakai fixture API |
 | Chat agent | Sesi per profil, preset, whitelist skill, penyimpanan lampiran | Adapter mengirim metadata/nama lampiran, bukan isi; tools Hermes chat dimatikan |
-| VPS Observer | Adapter observasi HTTPS/SSH read-only ke target terdaftar | SSH perlu credential backend dan host key pin; bukti kurang berarti unresolved |
+| VPS Observer | Adapter read-only terdaftar; audit CT101 mencakup disk root dan storage container 9router/10router; Hermes menganalisis bukti tersanitasi | SSH perlu credential backend dan host key pin; audit tidak menghapus cache/file |
 | Development Fixer | Workspace terisolasi, patch artifact, fingerprint source | Test aplikasi perlu image sandbox lokal digest-pinned; tidak mengubah production |
 | TrueNAS | Repair terbatas untuk dua tunnel existing | Tidak menyediakan shell bebas atau mengubah storage, database, SMB, DNS, dan pembuatan tunnel |
 | Crypto | Dashboard paper, ringkasan PnL dan relay same-origin | Tidak menandatangani/mengirim transaksi nyata; route wallet/real diblokir; profit tidak dijamin |
@@ -38,8 +67,9 @@ Lihat [orkestrasi Hermes](docs/HERMES-ORCHESTRATION.md), [integrasi NOC](docs/NO
     Browser Commander
       ├─ UI buildless: dist/ + Three.js vendor lokal
       └─ HTTP same-origin → scripts/dev-server.cjs
-           ├─ Office API/runtime state → CEO planner dan worker queue
-           ├─ Hermes adapter → SSH terpin CT105 → 9Router upstream
+           ├─ Office API/runtime state → tugas, approval, queue dan safeguard DATS
+           ├─ Hermes AIAgent adapter → SSH terpin host development LAN → 9Router melalui Tailscale
+           ├─ Native capability diagnostik → Hermes API melalui Tailscale
            ├─ NOC relay → NOC Tencent/VPS melalui Tailscale
            ├─ VPS observer → target read-only terkonfigurasi
            ├─ TrueNAS executor → tunnel allowlist melalui Tailscale
@@ -103,12 +133,13 @@ Semua API same-origin. Remote memerlukan sesi Commander; mutasi dashboard memaka
 | GET /api/auth/session, POST /api/auth/login, POST /api/auth/logout | Sesi dan autentikasi Commander |
 | GET /api/office/state | Snapshot kanonik backend |
 | POST /api/office/plan | Rencana CEO dari object prompt |
+| POST /api/office/discussion | Konsultasi CEO advisory melalui Hermes; tidak membuat task |
 | POST /api/office/plans/:id/confirm | Konfirmasi delegasi |
 | POST /api/office/tasks/:id/pause, resume, cancel | Lifecycle task |
 | GET/POST /api/office/chat/:agentId | Riwayat dan chat profil |
 | GET/PATCH /api/office/chat/settings, PATCH /api/office/chat/agents/:id | Pengaturan chat dan agent |
 | POST /api/office/attachments, GET/DELETE /api/office/attachments/:id | Lampiran privat |
-| GET /api/router/status, POST /api/router/chat, POST /api/router/plan | Router Advisor |
+| GET /api/router/status, POST /api/router/chat, POST /api/router/plan | Router Advisor mandiri; bukan jalur chat/delegasi CEO |
 | /api/noc/*, /api/noc/ws/* | Relay NOC |
 | /api/crypto/summary, /crypto/* | Ringkasan paper dan proxy Crypto |
 
@@ -176,7 +207,9 @@ Tes DOM bukan bukti rendering GPU, responsivitas browser, atau koneksi eksternal
 
 Tombol **Objek Base** membuka katalog aset 3D yang terdaftar: aset exterior, patung, furnitur kantor, dan masjid beserta landing. Cari berdasarkan nama/ID atau saring kategori, lalu pilih aset untuk memindahkannya dengan drag/pad, mengatur X/Y/Z dan rotasi Y langsung, menaikkan/menurunkan, menyembunyikan, memulihkan, atau mengembalikan posisi default. Transformasi memakai batas objek pada `OfficeLayoutManager`; masjid dapat dipindah sebagai satu assembly.
 
-**Simpan Tata Letak** menulis ke localStorage browser ini. Ekspor/impor JSON memindahkan layout antar workspace; **Reset Default** mengembalikan posisi aset yang terdaftar. Aset masjid muncul setelah GLB selesai dimuat. Pengaturan tata letak hanya memengaruhi scene visual lokal, bukan posisi agent runtime atau backend.
+Untuk menambah aset sendiri, pilih file `.glb` di **Tambah model 3D** lalu pilih **Tambah ke Base**. File harus glTF Binary 2.0, maksimal 20 MB, memiliki mesh, serta tidak boleh merujuk resource eksternal. Model tersimpan di IndexedDB browser ini dan muncul di katalog setelah dimuat. Pilih model untuk mengatur posisi X/Y/Z, rotasi Y, dan skala seragam 0,01–100×. Penghapusan dari daftar menyembunyikan model; data GLB lokal tetap tersimpan sampai browser storage dibersihkan.
+
+**Simpan Tata Letak** menulis transformasi ke localStorage browser ini. Ekspor/impor JSON memindahkan layout antar workspace; **Reset Default** mengembalikan posisi aset yang terdaftar. Arah kamera memakai W/↑ maju, S/↓ mundur, A/← kiri, D/→ kanan. Pan memakai akselerasi dan pelepasan bertahap berbasis waktu dengan kecepatan maksimum; orbit mouse memakai damping. Pengaturan tata letak hanya memengaruhi scene visual lokal, bukan posisi agent runtime atau backend.
 
 ## Troubleshooting
 
@@ -184,7 +217,7 @@ Tombol **Objek Base** membuka katalog aset 3D yang terdaftar: aset exterior, pat
 | --- | --- |
 | HTTP 502 | Di CT105 periksa listener 127.0.0.1:12801, log server, status cloudflared dan origin tunnel. Jangan buka port publik |
 | CSRF invalid | Refresh sesi, pastikan cookie/origin sama dan X-DATS-CSRF terbaru dikirim. NOC menggunakan token terpisah |
-| CEO tidak membalas | Periksa Router Advisor, SSH/host-key Hermes, antrean dan log tersanitasi. HTTP 200 bukan bukti model yang tepat |
+| CEO tidak membalas | Periksa endpoint `/api/office/plan` atau `/api/office/discussion`, SSH/host-key Hermes, antrean dan log tersanitasi. HTTP 200 bukan bukti model yang tepat |
 | Chat agent offline | Pastikan profil dats-<agentId>, runtime 9Router, Python/Paramiko, dan koneksi SSH CT105 |
 | Task aman unresolved | Periksa Tailscale, credential/host key, dan evidence http/service/errors/dependencies |
 | Fixer tertahan | Periksa manifest/fingerprint, bahasa, image sandbox lokal, tes offline dan artifact |

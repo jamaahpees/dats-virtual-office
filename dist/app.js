@@ -161,9 +161,9 @@ $('#visual-agent-cancel').onclick=()=>{viewer?.cancelDestination();visualStatus(
 $('#visual-agent-home').onclick=()=>safe(async()=>{const id=$('#visual-agent-select').value,v=await startViewer();if(!v?.activity(id,'desk'))throw Error('Avatar belum tersedia atau sedang sibuk/sholat. Akhiri demo sholat dahulu.');visualStatus(name(id)+' kembali ke meja.');});
 // Mode tata letak: pindah, naik/turun, putar, hapus, simpan, ekspor/impor seluruh aset 3D.
 let layoutDirty=false,layoutModeOn=false;
-function layoutCategoryLabel(c){return {desk:'Meja staf',terminal:'Terminal',table:'Meja',furniture:'Furnitur',plant:'Tanaman',base:'Bangunan Base',statue:'Patung',mosque:'Masjid'}[c]||'Aset';}
+function layoutCategoryLabel(c){return {desk:'Meja staf',terminal:'Terminal',table:'Meja',furniture:'Furnitur',plant:'Tanaman',base:'Bangunan Base',statue:'Patung',mosque:'Masjid','custom-glb':'Model GLB'}[c]||'Aset';}
 function refreshLayoutList(markClean=false){const v=viewer;if(!v)return;const sel=$('#layout-object-select'),list=v.getMovableList(),keep=sel.value,query=$('#layout-search').value.trim().toLocaleLowerCase('id'),category=$('#layout-category').value;const categories=[...new Set(list.map(o=>o.category||'asset'))].sort();const cat=$('#layout-category'),oldCategory=cat.value;cat.innerHTML='<option value="">Semua kategori</option>'+categories.map(c=>`<option value="${esc(c)}">${layoutCategoryLabel(c)}</option>`).join('');cat.value=categories.includes(oldCategory)?oldCategory:'';const filtered=list.filter(o=>(!cat.value||o.category===cat.value)&&(!query||`${o.name} ${o.id}`.toLocaleLowerCase('id').includes(query)));sel.innerHTML='<option value="">— pilih objek —</option>'+filtered.map(o=>`<option value="${esc(o.id)}">${esc(o.name)} · ${layoutCategoryLabel(o.category)}${o.visible?'':' (disembunyikan)'}${o.isModified?' · diubah':''}</option>`).join('');if(keep&&filtered.some(o=>o.id===keep))sel.value=keep;else if(keep){sel.value='';v.selectMovable(null);updateLayoutReadout();}if(markClean)layoutDirty=false;updateLayoutStatus();}
-function updateLayoutReadout(){const v=viewer;if(!v)return;const o=v.selectedLayoutObject();$('#layout-readout').textContent=o?`${esc(o.name)} · X ${o.position.x.toFixed(2)} · Y ${o.position.y.toFixed(2)} · Z ${o.position.z.toFixed(2)} · Rot ${(o.rotationY*180/Math.PI).toFixed(1)}°${o.visible?'':' · disembunyikan'}`:'Belum ada objek dipilih.';for(const [id,value]of [['#layout-x',o?.position.x],['#layout-y',o?.position.y],['#layout-z',o?.position.z],['#layout-rotation',o?o.rotationY*180/Math.PI:undefined]])$(id).value=value===undefined?'':Number(value.toFixed(3));$('#layout-apply-transform').disabled=!o;}
+function updateLayoutReadout(){const v=viewer;if(!v)return;const o=v.selectedLayoutObject();$('#layout-readout').textContent=o?`${esc(o.name)} · X ${o.position.x.toFixed(2)} · Y ${o.position.y.toFixed(2)} · Z ${o.position.z.toFixed(2)} · Rot ${(o.rotationY*180/Math.PI).toFixed(1)}° · Skala ${o.scale?.x?.toFixed(2)||'1.00'}×${o.visible?'':' · disembunyikan'}`:'Belum ada objek dipilih.';for(const [id,value]of [['#layout-x',o?.position.x],['#layout-y',o?.position.y],['#layout-z',o?.position.z],['#layout-rotation',o?o.rotationY*180/Math.PI:undefined],['#layout-scale',o?.scale?.x??1]])$(id).value=value===undefined?'':Number(value.toFixed(3));$('#layout-apply-transform').disabled=!o;}
 function updateLayoutStatus(){const el=$('#layout-status');if(el)el.textContent=layoutDirty?'Perubahan belum disimpan.':'Tata letak tersimpan.';}
 function needLayoutViewer(){return startViewer().then(v=>{if(!v)throw Error('3D belum siap.');return v;});}
 async function toggleLayout(force){const v=await needLayoutViewer();layoutModeOn=force===undefined?!layoutModeOn:!!force;const enabled=v.setLayoutMode(layoutModeOn);$('#layout-panel').hidden=!enabled;$('#layout-open').setAttribute('aria-expanded',String(enabled));$('#layout-toggle').setAttribute('aria-pressed',String(enabled));$('#layout-toggle').textContent='Mode tata letak: '+(enabled?'aktif':'nonaktif');if(enabled){refreshLayoutList(true);updateLayoutReadout();}else if(v.selectedLayoutObject()){v.selectMovable(null);}return enabled;}
@@ -174,7 +174,8 @@ $('#layout-object-select').onchange=e=>{const id=e.target.value;safe(async()=>{c
 $('#layout-object-select').addEventListener('click',()=>{if(viewer&&viewer.setLayoutMode&&!$('#layout-panel').hidden)updateLayoutReadout();});
 $('#layout-search').oninput=()=>{refreshLayoutList();updateLayoutReadout();};
 $('#layout-category').onchange=()=>{refreshLayoutList();updateLayoutReadout();};
-$('#layout-apply-transform').onclick=()=>safe(async()=>{const v=await needLayoutViewer(),values=['#layout-x','#layout-y','#layout-z','#layout-rotation'].map(id=>Number($(id).value));if(values.some(n=>!Number.isFinite(n)))throw Error('Isi X, Y, Z, dan rotasi dengan angka yang valid.');if(!v.selectedLayoutObject())throw Error('Pilih objek Base dahulu.');if(!v.setSelectedTransform(...values))throw Error('Transformasi objek gagal diterapkan.');layoutDirty=true;updateLayoutReadout();refreshLayoutList();updateLayoutStatus();});
+$('#layout-apply-transform').onclick=()=>safe(async()=>{const v=await needLayoutViewer(),values=['#layout-x','#layout-y','#layout-z','#layout-rotation','#layout-scale'].map(id=>Number($(id).value));if(values.some(n=>!Number.isFinite(n))||values[4]<.01||values[4]>100)throw Error('Isi koordinat, rotasi, dan skala 0,01–100 dengan angka yang valid.');if(!v.selectedLayoutObject())throw Error('Pilih objek Base dahulu.');if(!v.setSelectedTransform(...values))throw Error('Transformasi objek gagal diterapkan.');layoutDirty=true;updateLayoutReadout();refreshLayoutList();updateLayoutStatus();});
+$('#layout-add-glb').onclick=()=>safe(async()=>{const input=$('#layout-glb-file'),file=input.files?.[0],status=$('#layout-glb-status');if(!file)throw Error('Pilih file GLB dahulu.');status.textContent='Memeriksa dan memuat model…';try{const v=await needLayoutViewer(),result=await v.importGlb(file);if(!result)throw Error('Model GLB tidak dapat ditambahkan.');if(result.id)v.selectMovable(result.id);input.value='';refreshLayoutList();updateLayoutReadout();layoutDirty=true;updateLayoutStatus();status.textContent=result.persisted?`${esc(result.name)} ditambahkan dan tersimpan di browser ini.`:`${esc(result.name)} ditambahkan untuk sesi ini. Penyimpanan browser tidak tersedia.`;}catch(error){status.textContent=error.message||'Model GLB gagal dimuat.';throw error;}});
 document.addEventListener('click',e=>{const mv=e.target.closest('[data-layout-move]');const el=e.target.closest('[data-layout-elevate]');const rt=e.target.closest('[data-layout-rotate]');const center=e.target.closest('[data-layout-center]');if(!mv&&!el&&!rt&&!center)return;e.preventDefault();safe(async()=>{const v=await needLayoutViewer();if(mv){const [dx,,dz]=mv.dataset.layoutMove.split(',').map(Number);v.moveSelected(dx,0,dz);}if(el)v.elevateSelected(Number(el.dataset.layoutElevate));if(rt)v.rotateSelected(Number(rt.dataset.layoutRotate)*Math.PI/12);if(center){const o=v.selectedLayoutObject();if(o&&v.focusAgent){const item=v.getMovableList().find(x=>x.id===o.id);if(item&&item.agentId)v.focusAgent(item.agentId);}}updateLayoutReadout();layoutDirty=true;updateLayoutStatus();});});
 $('#layout-remove').onclick=()=>safe(async()=>{const v=await needLayoutViewer();if(v.removeSelected()){layoutDirty=true;toast('Aset disembunyikan. Pakai Pulihkan untuk mengembalikannya.');refreshLayoutList();updateLayoutReadout();}});
 $('#layout-restore-one').onclick=()=>safe(async()=>{const v=await needLayoutViewer();const o=v.selectedLayoutObject();if(o&&v.restoreObject(o.id)){layoutDirty=true;toast('Aset dipulihkan.');refreshLayoutList();updateLayoutReadout();}});
@@ -187,7 +188,7 @@ $('#layout-import').onclick=()=>$('#layout-import-file').click();
 $('#layout-import-file').onchange=e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;safe(async()=>{const v=await needLayoutViewer();const text=await file.text();if(v.importLayout(text)){layoutDirty=false;refreshLayoutList();updateLayoutReadout();toast('Tata letak diimpor.');}else toast('Berkas JSON tata letak tidak valid.');});};
 document.addEventListener('keydown',e=>{if($('#layout-panel').hidden)return;const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select')return;const step=e.shiftKey?1:0.25;let used=true;switch(e.code){case 'ArrowLeft':viewer?.moveSelected(-step,0,0);break;case 'ArrowRight':viewer?.moveSelected(step,0,0);break;case 'ArrowUp':viewer?.moveSelected(0,0,-step);break;case 'ArrowDown':viewer?.moveSelected(0,0,step);break;case 'PageUp':case 'KeyE':viewer?.elevateSelected(step);break;case 'PageDown':case 'KeyQ':viewer?.elevateSelected(-step);break;case 'KeyR':viewer?.rotateSelected(Math.PI/12);break;case 'Delete':case 'Backspace':viewer?.removeSelected();refreshLayoutList();break;default:used=false;}if(used){e.preventDefault();updateLayoutReadout();layoutDirty=true;updateLayoutStatus();}});
 function clock(){$('#clock').textContent=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit'})+' WITA';}clock();setInterval(clock,1000);
-fetch('assets/office-config.json').then(r=>{if(!r.ok)throw Error('Konfigurasi gagal dimuat.');return r.json();}).then(config=>{let saved,legacy;try{saved=JSON.parse(localStorage.getItem('dats-office-v2'));legacy=JSON.parse(localStorage.getItem('dats-command-v1'));}catch{}core=new OfficeCore(config,saved,legacy);core.subscribe(()=>{persist();render();});persist();render();navigate(location.hash.slice(1)||'base',true);setInterval(()=>{if(!document.hidden)safe(()=>{core.tick();syncDesk();});},1000);}).catch(e=>toast(e.message));
+fetch('assets/office-config.json').then(r=>{if(!r.ok)throw Error('Konfigurasi gagal dimuat.');return r.json();}).then(config=>{let saved,legacy;try{saved=JSON.parse(localStorage.getItem('dats-office-v2'));legacy=JSON.parse(localStorage.getItem('dats-command-v1'));}catch{}core=new OfficeCore(config,saved,legacy);core.subscribe(()=>{persist();render();});persist();render();navigate(location.hash.slice(1)||'base',true);resumeCeoDiscussion();setInterval(()=>{if(!document.hidden)safe(()=>{core.tick();syncDesk();});},1000);}).catch(e=>toast(e.message));
 
 // CEO communication is the primary office workflow; these panels read the same OfficeCore state.
 let commandSignature='',commandView='chat',panelReturnFocus=null;
@@ -228,10 +229,10 @@ $('#ceo-form').onsubmit=async e=>{
   }
   const planBody=JSON.stringify({prompt:text});
   const withCsrf=token=>({'Content-Type':'application/json',...(token?{'X-DATS-CSRF':token}:{})});
-  let response=await fetch('/api/router/plan',{method:'POST',headers:withCsrf(window.datsCsrf),body:planBody,signal:controller.signal});
+  let response=await fetch('/api/office/plan',{method:'POST',headers:withCsrf(window.datsCsrf),body:planBody,signal:controller.signal,credentials:'same-origin'});
   if(response.status===403){
    const retry=await refreshDatsCsrf();
-   if(retry)response=await fetch('/api/router/plan',{method:'POST',headers:withCsrf(retry),body:planBody,signal:controller.signal});
+   if(retry)response=await fetch('/api/office/plan',{method:'POST',headers:withCsrf(retry),body:planBody,signal:controller.signal,credentials:'same-origin'});
   }
   let data;try{data=await response.json();}catch{throw Error('Respons API CEO tidak valid (HTTP '+response.status+').');}
   if(!response.ok)throw Error(data?.error||'Konsultasi CEO gagal (HTTP '+response.status+').');
@@ -246,21 +247,135 @@ $('#ceo-form').onsubmit=async e=>{
   if(!$('#command-panel').hidden&&commandView==='chat')input.focus();$('#ceo-thread').scrollTop=$('#ceo-thread').scrollHeight;
  }
 };
-let ceoDiscussionPending=false;
-$('#ceo-discussion-form').onsubmit=async e=>{
- e.preventDefault();if(ceoDiscussionPending||!core)return;
- const form=e.currentTarget,input=$('#ceo-discussion-message'),text=input.value.trim().slice(0,4000),button=form.querySelector('button'),status=$('#ceo-discussion-status');if(!text)return;
- let source;try{source=core.ceoDiscussionRequest(text);}catch(error){toast(error.message);return;}
- form.reset();$('#ceo-discussion-thread').scrollTop=$('#ceo-discussion-thread').scrollHeight;
- ceoDiscussionPending=true;button.disabled=true;input.disabled=true;form.setAttribute('aria-busy','true');status.textContent='CEO Oracle sedang menimbang ide…';const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),100000);
- try{
-  const prompt='Ruang diskusi CEO di luar production. Berikan analisis, alternatif, risiko, dan langkah rancangan. Jangan membuat atau menjalankan task, approval, deployment, transaksi, atau perubahan server. Topik Commander: '+text;
-  const withCsrf=token=>({'Content-Type':'application/json',...(token?{'X-DATS-CSRF':token}:{})});let response=await fetch('/api/router/chat',{method:'POST',headers:withCsrf(window.datsCsrf),body:JSON.stringify({combo:'dashboard-ceo-oracle',prompt}),signal:controller.signal,credentials:'same-origin'});
-  if(response.status===403){const retry=await refreshDatsCsrf();if(retry)response=await fetch('/api/router/chat',{method:'POST',headers:withCsrf(retry),body:JSON.stringify({combo:'dashboard-ceo-oracle',prompt}),signal:controller.signal,credentials:'same-origin'});}
-  let data;try{data=await response.json();}catch{throw Error('Respons ruang diskusi tidak valid (HTTP '+response.status+').');}if(!response.ok)throw Error(data?.error||'Konsultasi ruang diskusi gagal (HTTP '+response.status+').');if(typeof data?.reply!=='string'||!data.reply.trim())throw Error('CEO diskusi mengembalikan jawaban kosong.');core.ceoDiscussionReply(data.reply,data.model||'dashboard-ceo-oracle',source.id);status.textContent='Diskusi tersimpan. Tidak ada tugas production yang dibuat.';
- }catch(error){const message=controller.signal.aborted?'Waktu tunggu diskusi habis.':error.message||'Koneksi model gagal.';core.ceoDiscussionFailure(message,source.id);status.textContent='Diskusi gagal dimuat; tidak ada tugas production yang dibuat.';toast(message);
- }finally{clearTimeout(timeout);ceoDiscussionPending=false;button.disabled=false;input.disabled=false;form.removeAttribute('aria-busy');input.focus();$('#ceo-discussion-thread').scrollTop=$('#ceo-discussion-thread').scrollHeight;}
+let ceoDiscussionPending=false,discussionController=null,discussionStopController=null;
+const DISCUSSION_POINTER='dats-native-discussion-v1';
+function discussionCursor(value){const parts=typeof value==='string'&&value.match(/^([a-f0-9]{24}):(0|[1-9][0-9]{0,15})$/);if(parts&&Number.isSafeInteger(Number(parts[2])))return {epoch:parts[1],sequence:Number(parts[2])};}
+let discussionPointer;try{const p=JSON.parse(localStorage.getItem(DISCUSSION_POINTER));if(p&&/^[A-Za-z0-9_-]{8,100}$/.test(p.requestId)&&typeof p.sourceId==='string')discussionPointer={requestId:p.requestId,sourceId:p.sourceId,...(discussionCursor(p.cursor)?{cursor:p.cursor}:{})};}catch{}
+function keepDiscussionPointer(pointer){discussionPointer=pointer;try{if(pointer)localStorage.setItem(DISCUSSION_POINTER,JSON.stringify(pointer));else localStorage.removeItem(DISCUSSION_POINTER);}catch{}}
+function discussionControls(){
+ $('#ceo-discussion-resume').hidden=!discussionPointer||ceoDiscussionPending;
+ $('#ceo-discussion-stop').hidden=!discussionPointer;
+ $('#ceo-discussion-stop').disabled=!!discussionStopController;
+}
+async function discussionHttp(url,{method='GET',body,signal,requestId=discussionPointer?.requestId,eventCursor}={}){
+ const active=()=>{if(signal?.aborted)throw Error('Pemantauan dihentikan.');};
+ const headers=()=>({'Content-Type':'application/json',...(window.datsCsrf?{'X-DATS-CSRF':window.datsCsrf}:{}),...(requestId?{'X-DATS-Request-ID':requestId}:{}),...(eventCursor?{'X-DATS-Event-Cursor':eventCursor}:{})});
+ active();
+ let response=await fetch(url,{method,headers:headers(),...(body?{body:JSON.stringify(body)}:{}),signal,credentials:'same-origin',cache:'no-store'});
+ active();
+ if(response.status===403&&method==='POST'&&await refreshDatsCsrf()){active();response=await fetch(url,{method,headers:headers(),body:JSON.stringify(body),signal,credentials:'same-origin',cache:'no-store'});}
+ active();
+ let data;try{data=await response.json();}catch{throw Error('Respons ruang diskusi tidak valid.');}active();
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Respons ruang diskusi tidak valid.');
+ if(!response.ok)throw Object.assign(Error(data?.error||'Koneksi diskusi belum tersedia.'),{status:response.status});return {data,status:response.status};
+}
+const DISCUSSION_EVENTS={
+ 'tool.started':'Progres diskusi · event alat dimulai',
+ 'tool.completed':'Progres diskusi · event alat diterima',
+ 'subagent.start':'Progres diskusi · event subagent dimulai',
+ 'subagent.complete':'Progres diskusi · event subagent diterima',
+ 'approval.request':'Permintaan tinjauan diterima',
+ 'run.completed':'Menunggu konfirmasi snapshot',
+ 'run.failed':'Menunggu konfirmasi snapshot',
+ 'run.cancelled':'Menunggu konfirmasi snapshot',
+ 'run.interrupted':'Menunggu konfirmasi snapshot'
 };
+function discussionProjection(data,pointer,runId){
+ if(data.requestId!==pointer.requestId||data.runId!==runId)return null;
+ const next=discussionCursor(data.cursor),prior=discussionCursor(pointer.cursor);
+ if(!next||typeof data.reconcile!=='boolean'||!Array.isArray(data.events)||data.events.length>64)throw Error('Batch event diskusi tidak valid.');
+ let sequence=prior?.epoch===next.epoch?prior.sequence:0,previous=0,type=null,gap=!!prior&&prior.epoch!==next.epoch&&!data.reconcile;
+ for(const event of data.events){
+  if(!event||!Number.isSafeInteger(event.sequence)||event.sequence<1||event.sequence>next.sequence||event.sequence<previous||!Object.hasOwn(DISCUSSION_EVENTS,event.type))throw Error('Event diskusi tidak valid.');
+  previous=event.sequence;
+  if(event.sequence<=sequence)continue;
+  if(event.sequence!==sequence+1)gap=true;
+  sequence=event.sequence;type=event.type;
+ }
+ if(!data.reconcile&&prior?.epoch===next.epoch&&next.sequence<prior.sequence)return null;
+ if(!data.reconcile&&(gap||next.sequence>sequence))return {cursor:null,reconcile:true,type:null};
+ return {cursor:data.cursor,reconcile:data.reconcile,type:data.reconcile?null:type};
+}
+async function discussionEvents(endpoint,runId,signal){
+ const pointer=discussionPointer,controller=new AbortController(),abort=()=>controller.abort();
+ signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();
+ const timeout=setTimeout(abort,4000);
+ try{
+  const {data}=await discussionHttp(endpoint+'/events',{signal:controller.signal,requestId:pointer.requestId,eventCursor:pointer.cursor});
+  if(signal.aborted||discussionPointer?.requestId!==pointer.requestId)return null;
+  return discussionProjection(data,pointer,runId);
+ }finally{clearTimeout(timeout);signal.removeEventListener('abort',abort);}
+}
+async function runCeoDiscussion(source,reconnect=false){
+ const form=$('#ceo-discussion-form'),input=$('#ceo-discussion-message'),button=form.querySelector('button[type="submit"]'),status=$('#ceo-discussion-status');
+ ceoDiscussionPending=true;button.disabled=true;input.disabled=true;form.setAttribute('aria-busy','true');discussionControls();status.textContent=reconnect?'Memulihkan status diskusi Hermes…':'CEO Oracle sedang menimbang ide…';
+ const controller=new AbortController();discussionController=controller;const timeout=setTimeout(()=>controller.abort(),100000);
+ const requestId=discussionPointer.requestId,endpoint='/api/office/hermes/discussions/'+requestId;
+ try{
+  let result;
+  if(reconnect){try{result=await discussionHttp(endpoint,{signal:controller.signal});}catch(error){if(error.status!==404)throw error;}}
+  if(!result||result.data.status==='submission_unknown')result=await discussionHttp('/api/office/discussion',{method:'POST',body:{prompt:source.text},signal:controller.signal});
+  const native=result.status===202||!!result.data.status;
+  if(native){
+   let eventsUnavailable=false,progress=null;
+   while(true){
+    if(result.data.requestId!==requestId||discussionPointer?.requestId!==requestId)throw Error('Binding diskusi tidak cocok.');
+    const state=result.data.status;
+    if(state==='completed')break;
+    if(['cancelled','failed','interrupted'].includes(state)){keepDiscussionPointer(null);throw Error('Diskusi Hermes '+state+'.');}
+    if(!['submitted','started','pending','queued','running','stopping','waiting_for_approval'].includes(state))throw Error('Status diskusi tidak dikenali.');
+    status.textContent=state==='stopping'?'Menghentikan respons; menunggu konfirmasi Hermes…':progress||'Hermes · '+state+' · tugas produksi tetap berjalan.';
+    if(result.status!==202)await new Promise((resolve,reject)=>{if(controller.signal.aborted){reject(Error('Pemantauan dihentikan.'));return;}const abort=()=>{clearTimeout(timer);reject(Error('Pemantauan dihentikan.'));},timer=setTimeout(()=>{controller.signal.removeEventListener('abort',abort);resolve();},1000);controller.signal.addEventListener('abort',abort,{once:true});});
+    if(!eventsUnavailable&&result.data.eventsAvailable===true&&typeof result.data.runId==='string'&&/^run_[A-Za-z0-9_-]{1,120}$/.test(result.data.runId)){
+     try{
+      const projection=await discussionEvents(endpoint,result.data.runId,controller.signal);
+      if(projection){
+       const pointer={...discussionPointer};delete pointer.cursor;if(projection.cursor)pointer.cursor=projection.cursor;keepDiscussionPointer(pointer);
+       if(projection.reconcile)progress='Menyelaraskan status diskusi dengan snapshot Hermes…';
+       else if(projection.type)progress=DISCUSSION_EVENTS[projection.type]+' · menunggu snapshot Hermes.';
+       if(progress&&state!=='stopping')status.textContent=progress;
+      }
+     }catch(error){if(controller.signal.aborted)throw error;eventsUnavailable=true;progress=null;}
+    }
+    result=await discussionHttp(endpoint,{signal:controller.signal});
+   }
+  }
+  const data=result.data;if(typeof data.reply!=='string'||!data.reply.trim())throw Error('CEO diskusi mengembalikan jawaban kosong.');
+  core.ceoDiscussionReply(data.reply,data.model||'dashboard-ceo-oracle',source.id);keepDiscussionPointer(null);status.textContent='Diskusi tersimpan. Tidak ada tugas production yang dibuat.';
+ }catch(error){
+  if([400,413,415].includes(error.status))keepDiscussionPointer(null);
+  if(discussionPointer){status.textContent='Koneksi/status belum pasti. Lanjutkan request yang sama; jangan membuat diskusi baru.';}
+  else {core.ceoDiscussionFailure(error.message,source.id);status.textContent=error.message+' Tidak ada tugas production yang dibuat.';}
+  if(!controller.signal.aborted)toast(error.message);
+ }finally{clearTimeout(timeout);discussionController=null;ceoDiscussionPending=false;button.disabled=false;input.disabled=false;form.removeAttribute('aria-busy');discussionControls();if(!controller.signal.aborted&&!$('#command-panel').hidden&&commandView==='discussion')input.focus();$('#ceo-discussion-thread').scrollTop=$('#ceo-discussion-thread').scrollHeight;}
+}
+$('#ceo-discussion-form').onsubmit=async e=>{
+ e.preventDefault();if(ceoDiscussionPending||!core)return;if(discussionPointer){toast('Lanjutkan atau hentikan diskusi tertunda dahulu.');return;}
+ const input=$('#ceo-discussion-message'),text=input.value.trim().slice(0,4000);if(!text)return;
+ let source;try{source=core.ceoDiscussionRequest(text);}catch(error){toast(error.message);return;}
+ keepDiscussionPointer({requestId:crypto.randomUUID(),sourceId:source.id});e.currentTarget.reset();await runCeoDiscussion(source);
+};
+async function resumeCeoDiscussion(){
+ if(!core||!discussionPointer||ceoDiscussionPending)return;
+ const source=core.s.chats.ceoDiscussion.find(m=>m.id===discussionPointer.sourceId&&m.role==='user');
+ if(!source){$('#ceo-discussion-status').textContent='Pesan sumber tidak tersedia. Receipt server dipertahankan; hentikan request tertunda bila diperlukan.';discussionControls();return;}
+ if(core.s.chats.ceoDiscussion.some(m=>m.replyTo===source.id&&m.source==='discussion-oracle')){keepDiscussionPointer(null);discussionControls();return;}
+ await runCeoDiscussion(source,true);
+}
+$('#ceo-discussion-resume').onclick=resumeCeoDiscussion;
+$('#ceo-discussion-stop').onclick=async()=>{
+ if(!discussionPointer||discussionStopController)return;const status=$('#ceo-discussion-status'),pointer=discussionPointer,controller=new AbortController();discussionStopController=controller;discussionControls();const timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+  const {data}=await discussionHttp('/api/office/hermes/discussions/'+pointer.requestId+'/stop',{method:'POST',body:{},signal:controller.signal,requestId:pointer.requestId});
+  if(discussionPointer?.requestId!==pointer.requestId)return;
+  if(data.requestId!==pointer.requestId)throw Error('Binding diskusi tidak cocok.');
+  if(!['stopping','completed','cancelled','failed','interrupted'].includes(data.status))throw Error('Status penghentian diskusi tidak dikenali.');
+  status.textContent=data.status==='stopping'?'Menghentikan respons; menunggu konfirmasi Hermes…':'Hermes · '+data.status;
+  if(!ceoDiscussionPending)await resumeCeoDiscussion();
+ }catch(error){if(discussionPointer?.requestId===pointer.requestId)status.textContent=controller.signal.aborted?'Status penghentian belum pasti. Lanjutkan request yang sama.':error.message;}
+ finally{clearTimeout(timeout);discussionStopController=null;discussionControls();}
+};
+window.addEventListener('pagehide',()=>{discussionController?.abort();discussionStopController?.abort();});
 $('#ceo-message').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#ceo-form').requestSubmit();}});
 $('#ceo-discussion-message').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#ceo-discussion-form').requestSubmit();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dialog').open)closeOfficePanels();});

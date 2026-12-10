@@ -1,8 +1,6 @@
 'use strict';
-const PYTHON=process.env.HERMES_PYTHON||(process.platform==='win32'?'python':'python3');
-const {spawn}=require('node:child_process');
-const path=require('node:path');
-const BASE='https://ct101-router9.tail5b81a0.ts.net/v1';
+const {invokeFactory}=require('./factory-worker.cjs');
+const {invokePlannerModel}=require('./hermes-workers.cjs');
 const COMBOS=Object.freeze(['dashboard-low','dashboard-medium','dashboard-high','dashboard-ceo-oracle']);
 const SYSTEM='Anda penasihat CEO DATS. Jawab singkat dalam bahasa Indonesia. Anda tidak memiliki tools, akses server, hak delegasi, atau hak approval. Beri analisis atau usulan saja. Jangan mengklaim tindakan telah dijalankan. Untuk credential, transaksi, atau perubahan production yang berisiko, minta keputusan Commander. Jangan meminta atau menampilkan secret.';
 const CEO_COMBO='dashboard-ceo-oracle';
@@ -46,27 +44,23 @@ const FAILURES={
  upstream:[502,'Koneksi 9router gagal. Tidak ada tugas yang dijalankan.']
 };
 function failure(code){const [status,message]=FAILURES[code]||FAILURES.upstream;return Object.assign(Error(message),{status});}
+function createHermesRouterInvoke({getProfile=()=>null,invokeChat=(profile,input,options)=>invokeFactory(profile,input,{...options,mode:'chat'}),invokePlanner=invokePlannerModel}={}){
+ return async(payload,{signal}={})=>{
+  if(payload?.mode==='planner'){
+   if(payload.combo!==CEO_COMBO)throw failure('invalid_response');
+   const response=await invokePlanner({prompt:payload.prompt,system:payload.system,combo:CEO_COMBO},{signal});
+   return {reply:response.text,model:response.model,combo:CEO_COMBO};
+  }
+  if(payload?.mode!=='chat'||!COMBOS.includes(payload.combo))throw failure('invalid_response');
+  const profile=getProfile('router');
+  if(!profile||profile.id!=='router'||!profile.contract||profile.lifecycle!=='active'||profile.enabled!==true)throw Object.assign(Error('Profil Router Hermes tidak aktif.'),{status:503});
+  const response=await invokeChat({...profile,combo:payload.combo},{text:payload.prompt,selectedSkills:['chat'],attachments:[],attachmentContentAvailable:false},{signal});
+  if(!response||typeof response.text!=='string'||!response.text.trim()||response.model!==payload.combo)throw failure('invalid_response');
+  return {reply:response.text.trim(),model:response.model,combo:payload.combo};
+ };
+}
 function createRouterAdvisor(options={}){
- const invoke=options.invoke||((payload,{signal}={})=>new Promise((resolve,reject)=>{
-  const child=spawn(PYTHON,['-X','utf8',path.join(__dirname,'router-advisor-ssh.py')],{windowsHide:true,stdio:['pipe','pipe','pipe']});
-  const chunks=[];let size=0,done=false;
-  const finish=(err,data)=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);err?reject(err):resolve(data);};
-  const abort=()=>{child.kill();finish(failure('upstream'));};
-  const timer=setTimeout(()=>{child.kill();finish(failure('timeout'));},95000);
-  signal?.addEventListener('abort',abort,{once:true});
-  if(signal?.aborted){abort();return;}
-  child.stdout.on('data',part=>{size+=part.length;if(size>1048576){child.kill();finish(failure('invalid_response'));}else chunks.push(part);});
-  child.stderr.resume();
-  child.on('error',()=>finish(failure('adapter')));
-  child.on('close',code=>{
-   if(done)return;
-   let data;try{data=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{finish(failure('invalid_response'));return;}
-   if(code!==0||!data||data.error){finish(failure(data?.code));return;}
-   if(typeof data.reply!=='string'||!data.reply.trim()){finish(failure('empty_response'));return;}
-   finish(null,data);
-  });
-  child.stdin.on('error',()=>{});child.stdin.end(JSON.stringify(payload));
- }));
+ const invoke=options.invoke||createHermesRouterInvoke({getProfile:options.getProfile,invokeChat:options.invokeChat,invokePlanner:options.invokePlanner});
  const attempts=new Map();let active=0;
  function send(res,status,body){if(res.destroyed||res.writableEnded)return;res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(body));}
  async function handle(req,res){
@@ -77,7 +71,7 @@ function createRouterAdvisor(options={}){
    if(req.headers.origin&&req.headers.origin!==`http://${host}`)throw Object.assign(Error('Origin tidak diizinkan.'),{status:403});
    const url=new URL(req.url,'http://localhost');if(url.search)throw Object.assign(Error('Query tidak diizinkan.'),{status:400});
    if(url.pathname==='/api/router/status'&&req.method==='GET'){
-    send(res,200,{configured:!!(process.env.HERMES_SSH_DOC&&process.env.HERMES_SSH_HOSTKEY_SHA256),upstream:BASE,api:'/api/router/chat',combos:COMBOS});return true;
+    send(res,200,{configured:!!(process.env.HERMES_SSH_DOC&&process.env.HERMES_SSH_HOSTKEY_SHA256),upstream:'Hermes AIAgent via CT105',api:'/api/router/chat',combos:COMBOS});return true;
    }
    const planner=url.pathname==='/api/router/plan';
    if(!['/api/router/chat','/api/router/plan'].includes(url.pathname)||req.method!=='POST'){send(res,404,{error:'Endpoint tidak tersedia.'});return true;}
@@ -91,7 +85,7 @@ function createRouterAdvisor(options={}){
    const entry=attempts.get(key);if(!entry)attempts.set(key,{count:1,until:now+60000});else if(++entry.count>12)throw Object.assign(Error('Terlalu banyak permintaan. Coba lagi sebentar.'),{status:429});
    if(active>=2)throw Object.assign(Error('Dua konsultasi sedang berlangsung. Tunggu jawaban sebelumnya.'),{status:429});
    const controller=new AbortController(),cancel=()=>controller.abort();res.once('close',cancel);active++;
-   let data;try{data=await invoke({base:BASE,combo,prompt:body.prompt,system:planner?PLAN_SYSTEM:SYSTEM},{signal:controller.signal});}finally{active--;res.removeListener('close',cancel);}
+   let data;try{data=await invoke({mode:planner?'planner':'chat',combo,prompt:body.prompt,system:planner?PLAN_SYSTEM:SYSTEM},{signal:controller.signal});}finally{active--;res.removeListener('close',cancel);}
    if(!data||typeof data.reply!=='string'||!data.reply.trim()||data.reply.length>12000||data.combo!==combo||typeof data.model!=='string'||data.model.length>160)throw failure('invalid_response');
    send(res,200,planner?{...validatePlan(data.reply),model:data.model,combo}:{reply:data.reply,model:data.model,combo});
   }catch(error){const status=Number.isInteger(error.status)&&error.status>=400&&error.status<=599?error.status:502;send(res,status,{error:error.status?error.message:FAILURES.upstream[1]});}
@@ -99,4 +93,4 @@ function createRouterAdvisor(options={}){
  }
  return {handle};
 }
-module.exports={createRouterAdvisor,BASE,COMBOS,validatePlan};
+module.exports={createRouterAdvisor,createHermesRouterInvoke,COMBOS,validatePlan};

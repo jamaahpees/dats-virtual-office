@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "knowledgeUpdatedAt": "2026-10-13",
+  "source": {
+    "repository": "config/vps-targets.json and docs/VPS-OBSERVER.md",
+    "externalDirectory": "D:\\coding\\vps_manajemen\\data_vps_detail",
+    "externalIndex": "_INDEX.md and numbered host notes",
+    "statusBasis": "last-known-documentation",
+    "warning": "Inventory facts are not live presence, health, or authorization evidence. Verify the selected node at task time."
+  },
+  "rules": {
+    "internalTransport": "Tailscale only",
+    "externalNetworkAccess": false,
+    "credentialSource": "backend environment only; never inventory/model context",
+    "duplicateAddressMeansSameNode": true,
+    "unknownOrConflictingIdentity": "ask Commander and do not connect",
+    "offlineNodes": "keep documented but never attempt until freshly verified",
+    "cleanup": "inspect first; never touch application data, databases, Docker volumes, rollback images, or user files"
+  },
+  "nodes": [
+    {
+      "id": "ct101",
+      "aliases": ["CT101", "ct101-lxc", "ct101-1"],
+      "tailscaleIPv4": "100.112.195.84",
+      "type": "LXC",
+      "hostNode": "proxmox-hanz",
+      "workloads": ["9router", "10router", "DATS NOC agent"],
+      "statusBasis": "last-known-documentation",
+      "status": "online in source notes; must verify live",
+      "sourceFiles": ["04-ct101-lxc.md", "11-ct101-agent.md"],
+      "operationalNotes": [
+        "9router and 10router are separate containers with separate persistent data volumes.",
+        "Preserve 9router-data and 10router-data; never merge or prune volumes.",
+        "Preserve documented rollback images and backups unless Commander names an exact target and separately approves it.",
+        "A previous thin-pool/root-filesystem incident makes free-space checks and Proxmox host capacity relevant before image or storage changes."
+      ]
+    },
+    {
+      "id": "proxmox-hanz",
+      "aliases": ["Proxmox hanz", "hanz-pve"],
+      "tailscaleIPv4": "100.102.66.20",
+      "type": "Proxmox VE",
+      "workloads": ["CT101", "CT104", "TrueNAS LXC"],
+      "statusBasis": "last-known-documentation",
+      "status": "online in source notes; must verify live",
+      "sourceFiles": ["03-proxmox-hanz.md", "_INDEX.md"],
+      "operationalNotes": ["Host storage pressure can affect multiple production guests; do not make host-level cleanup assumptions from guest disk usage."]
+    },
+    {
+      "id": "ct104-preskal",
+      "aliases": ["CT104", "PresKal"],
+      "tailscaleIPv4": "100.74.78.52",
+      "type": "LXC",
+      "hostNode": "proxmox-hanz",
+      "workloads": ["PresKal", "n8n", "PostgreSQL"],
+      "statusBasis": "last-known-documentation",
+      "status": "online in source notes; must verify live",
+      "sourceFiles": ["12-ct104-preskal-ubuntu.md"],
+      "transportNote": "Current observer documentation uses a Proxmox pct hop for this node; direct SSH capability is not verified."
+    },
+    {
+      "id": "truenas",
+      "aliases": ["TrueNAS", "NAS"],
+      "tailscaleIPv4": "100.64.84.58",
+      "type": "LXC",
+      "hostNode": "proxmox-hanz",
+      "workloads": ["Nextcloud", "PostgreSQL", "Redis", "Cloudflare tunnels"],
+      "statusBasis": "last-known-documentation",
+      "status": "verify live",
+      "sourceFiles": ["01-truenas.md", "VPS-OBSERVER.md"],
+      "operationalNotes": ["User files, database data, and mounted storage are never cache-cleanup targets."]
+    },
+    {
+      "id": "proxmox-aftershock",
+      "aliases": ["Aftershock Proxmox", "proxmox-aftershock-hanzserver"],
+      "tailscaleIPv4": "100.67.150.84",
+      "type": "Proxmox VE",
+      "workloads": ["CT105"],
+      "statusBasis": "last-known-documentation",
+      "status": "online in source notes; must verify live",
+      "sourceFiles": ["13-proxmox-aftershock.md", "_INDEX.md"],
+      "operationalNotes": ["Contains the Hermes/DATS runtime guest; host-level changes can interrupt dashboard and agent services."]
+    },
+    {
+      "id": "ct105-hermes",
+      "aliases": ["CT105", "aftershock", "Hermes DATS"],
+      "tailscaleIPv4": "100.84.59.110",
+      "type": "LXC",
+      "hostNode": "proxmox-aftershock",
+      "workloads": ["Hermes agent runtime", "DATS dashboard backend"],
+      "statusBasis": "repository-operations-documentation",
+      "status": "deployed in repo notes; must verify live",
+      "sourceFiles": ["HERMES-ORCHESTRATION.md", "14-ct105-aftershock-ubuntu.md"],
+      "operationalNotes": ["Hermes is the Oracle/employee engine; DATS provides UI, task records, target knowledge, and enforced transport safeguards."]
+    },
+    {
+      "id": "arm-hanz",
+      "aliases": ["ARM hanz", "noc-server-arm-hanz"],
+      "tailscaleIPv4": "100.121.156.51",
+      "type": "Linux VPS",
+      "workloads": ["NOC services per source inventory"],
+      "statusBasis": "last-known-documentation",
+      "status": "online in source notes; must verify live",
+      "sourceFiles": ["05-arm-hanz.md", "_INDEX.md"]
+    },
+    {
+      "id": "aapanel",
+      "aliases": ["aaPanel"],
+      "tailscaleIPv4": "100.76.198.36",
+      "type": "Linux VPS",
+      "workloads": ["aaPanel", "NOC agent per source inventory"],
+      "statusBasis": "last-known-documentation",
+      "status": "online in source notes; must verify live",
+      "sourceFiles": ["06-aapanel.md", "_INDEX.md"]
+    },
+    {
+      "id": "tencent-ubuntu",
+      "aliases": ["Tencent server", "tencent-server"],
+      "tailscaleIPv4": "100.71.79.55",
+      "type": "Ubuntu VM",
+      "workloads": ["Hermes Agent per external source notes; current role conflicts with CT105 repo documentation"],
+      "statusBasis": "last-known-documentation",
+      "status": "role and presence require Commander verification",
+      "sourceFiles": ["07-tencent-ubuntu.md", "_INDEX.md"],
+      "operationalNotes": ["Do not treat this host as the current Hermes gateway until the identity and deployment are verified."]
+    },
+    {
+      "id": "pirus",
+      "aliases": ["pirus"],
+      "tailscaleIPv4": "100.94.89.123",
+      "type": "Linux VPS",
+      "workloads": ["NOC agent per source inventory"],
+      "statusBasis": "last-known-documentation",
+      "status": "online in source notes; must verify live",
+      "sourceFiles": ["10-pirus.md", "_INDEX.md"]
+    },
+    {
+      "id": "hanz-workstation",
+      "aliases": ["hanz PC", "Commander workstation"],
+      "tailscaleIPv4": "100.98.48.33",
+      "type": "Windows workstation",
+      "workloads": ["local DATS development"],
+      "statusBasis": "last-known-documentation",
+      "status": "online in source notes; must verify live",
+      "sourceFiles": ["08-hanz.md", "_INDEX.md"],
+      "operationalNotes": ["Not a VPS cleanup target."]
+    },
+    {
+      "id": "hanz-gf65",
+      "aliases": ["hanz-GF65-Thin-10UE"],
+      "tailscaleIPv4": "100.113.235.5",
+      "type": "Windows laptop",
+      "workloads": ["NOC agent per source inventory"],
+      "statusBasis": "last-known-documentation",
+      "status": "offline in source notes; never connect without fresh verification",
+      "sourceFiles": ["09-hanz-GF65-Thin-10UE.md", "_INDEX.md"]
+    },
+    {
+      "id": "truenas-legacy",
+      "aliases": ["old truenas"],
+      "tailscaleIPv4": "100.127.171.89",
+      "type": "legacy node",
+      "workloads": [],
+      "statusBasis": "last-known-documentation",
+      "status": "offline; never connect without fresh identity verification",
+      "sourceFiles": ["_INDEX.md"]
+    }
+  ],
+  "directObserverTargets": ["router", "truenas"],
+  "notAnAuthorizationGrant": true
+}

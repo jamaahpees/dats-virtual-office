@@ -1,0 +1,24 @@
+{
+  "upstream_body": "quarantine/mattpocock--skills/49dd158d1076134a641b33efb035946536778336/skills/engineering/domain-modeling/SKILL.md",
+  "upstream_sha256": "7b925d7b1e341a2eeae33ad68a8a8c0ab889a38ddd22a7598e4c240e5a7556a3",
+  "adapted_sha256": "2bb5919a7417d8dabe168c5fb51f3e32fc11191d14f0a762154ab72174e6ab1f",
+  "native_name": "dats-domain-modeling",
+  "native_tools": {
+    "Skill": "skill_view",
+    "catalogue": "skills_list",
+    "Read/Grep/Glob/Bash/Task": "not_granted_by_skill"
+  },
+  "metadata_removed": [
+    "required_environment_variables",
+    "required_credential_files",
+    "allowed-tools"
+  ],
+  "upstream_disable_model_invocation": false,
+  "implicit_execution": false,
+  "env_passthrough": [],
+  "dependencies": [],
+  "remote_includes": [],
+  "reported_scanner_disposition": "not_run",
+  "native_scanner": "not_run",
+  "adaptation": "Scoped native Markdown workflow; original bytes kept in quarantine. No auto-spawn/CDN/floating fetch or permission inheritance."
+}

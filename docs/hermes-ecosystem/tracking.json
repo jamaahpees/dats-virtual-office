@@ -1,0 +1,1593 @@
+{
+  "schema_version": 1,
+  "checkpoint_date": "2026-10-14",
+  "source_package_version": "planning-1.1",
+  "upstream_unmodified": true,
+  "task_count": 80,
+  "native_cutover_complete": false,
+  "status_scope": "native migration acceptance, not existing legacy feature coverage",
+  "tasks": [
+    {
+      "id": "HEP-001",
+      "phase": "P0",
+      "owner_role": "integration",
+      "title": "Audit source/versi Hermes dan repo DATS terbaru",
+      "depends_on": [],
+      "acceptance": "Build/revision source dan perbedaan README/source tercatat tanpa secret; planner Node duplikat dipetakan",
+      "evidence": "capability-baseline.json + migration-map.md",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Source/revision Hermes development dan ownership Node/native terdokumentasi; README/source dan API actual dibedakan. Audit seluruh VPS/resource quota dan replacement planner belum lengkap.",
+      "evidence_refs": [
+        "E07",
+        "E05"
+      ]
+    },
+    {
+      "id": "HEP-002",
+      "phase": "P0",
+      "owner_role": "integration",
+      "title": "Probe profile, API session, queue, skills dan plugin native",
+      "depends_on": [
+        "HEP-001"
+      ],
+      "acceptance": "Setiap native endpoint/flag yang dipakai punya supported/unsupported evidence; tidak ada endpoint hasil tebakan",
+      "evidence": "sanitized-help-and-capability-report.json",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Run/session/status/stop/events dan chat profil memiliki probe/canary nyata E12/E15/E17. Native jobs_admin:false; kontrak Kanban HTTP tidak tersedia. Skill loader/install dan dispatcher native operasional belum diverifikasi.",
+      "evidence_refs": [
+        "E07",
+        "E08",
+        "E12",
+        "E14",
+        "E15"
+      ]
+    },
+    {
+      "id": "HEP-003",
+      "phase": "P0",
+      "owner_role": "platform",
+      "title": "Inventory CT105/VPS, jaringan dan resource",
+      "depends_on": [
+        "HEP-001"
+      ],
+      "acceptance": "Alamat, listener, CPU/RAM/disk, service user, host keys dan quotas berasal dari observasi/konfigurasi nyata",
+      "evidence": "inventory-manifests + read-only probe receipts",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Host development LAN/Tailscale, resource/listener/service/host key terobservasi E07/E08. Inventaris dan quota lintas seluruh VPS/CT105 belum direkonsiliasi penuh; VPS mati tidak dianggap siap.",
+      "evidence_refs": [
+        "E07",
+        "E08"
+      ]
+    },
+    {
+      "id": "HEP-004",
+      "phase": "P0",
+      "owner_role": "architect",
+      "title": "Map ownership native/extension/gateway",
+      "depends_on": [
+        "HEP-001",
+        "HEP-002"
+      ],
+      "acceptance": "Satu dispatcher authoritative dan satu owner per state; auth/relay tetap di BFF; no frontend engine",
+      "evidence": "ADR ownership + state mapping",
+      "effort": "M",
+      "status": "implemented",
+      "upstream_status": "planned",
+      "implementation_note": "Satu ownership map: native session/run advisory dan chat opt-in; metadata binding/extension DATS. Task/lifecycle/queue operasional tetap DATS; modul extension baru tidak membuat dispatcher.",
+      "evidence_refs": [
+        "E05"
+      ]
+    },
+    {
+      "id": "HEP-005",
+      "phase": "P0",
+      "owner_role": "security",
+      "title": "Tetapkan authority/tool boundary minimum",
+      "depends_on": [
+        "HEP-002",
+        "HEP-004"
+      ],
+      "acceptance": "Gateway advisory tidak memperoleh production tools; inherited child access dan secret boundary dipetakan",
+      "evidence": "policy matrix + threat test design",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Policy store memakai registry action/risk trusted, opaque Commander handle, lease/approval terikat digest dan stop. Canary chat tetap tool-disabled. Hook seluruh effect/native worker, inherited child permissions dan secret backend produksi belum lengkap.",
+      "evidence_refs": [
+        "E08",
+        "E09",
+        "E12",
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-006",
+      "phase": "P0",
+      "owner_role": "contract",
+      "title": "Finalisasi schemas dan canonical fingerprint",
+      "depends_on": [
+        "HEP-004",
+        "HEP-005"
+      ],
+      "acceptance": "Unknown parameters ditolak; digest mengikat immutable target/spec/versions dan tidak mencakup approval token; valid/invalid fixtures",
+      "evidence": "schema test results + canonicalization spec",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Validator job/ledger memakai canonical fingerprint; extension decision/release/quant memiliki schema strict dan immutable binding. Kontrak belum diikat seluruh native job/executor sehingga validasi tidak menjadi izin eksekusi.",
+      "evidence_refs": [
+        "E03",
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-007",
+      "phase": "P1",
+      "owner_role": "gateway",
+      "title": "Rancang session auth, origin/CSRF/rate limits",
+      "depends_on": [
+        "HEP-005",
+        "HEP-006"
+      ],
+      "acceptance": "Actor tak dapat dipasok model/client; browser tidak menerima backend keys",
+      "evidence": "auth negative tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "BFF extension memakai sesi Commander server-owned, CSRF/origin, batas body/quota dan isolation; chat native memeriksa auth sebelum adapter. Pembuktian rate/resource limits dan auth pada seluruh effect operasional/native masih diperlukan.",
+      "evidence_refs": [
+        "E12",
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-008",
+      "phase": "P1",
+      "owner_role": "gateway",
+      "title": "Hubungkan chat CEO advisory ke native Hermes",
+      "depends_on": [
+        "HEP-002",
+        "HEP-005",
+        "HEP-007"
+      ],
+      "acceptance": "Profile/session yang benar, no-effect tools policy, offline status eksplisit; response fixture bukan live",
+      "evidence": "chat contract and read-only smoke evidence",
+      "effort": "M",
+      "status": "verified",
+      "upstream_status": "planned",
+      "implementation_note": "Advisory CEO native opt-in memiliki canary E12/E15: profil/key khusus, tools nonaktif, status offline eksplisit, restart/idempotency/stop; tidak membuktikan task operasional native.",
+      "evidence_refs": [
+        "E08",
+        "E09",
+        "E12",
+        "E15",
+        "E14",
+        "E16"
+      ]
+    },
+    {
+      "id": "HEP-009",
+      "phase": "P1",
+      "owner_role": "gateway",
+      "title": "Routing direct chat ke profile dinamis",
+      "depends_on": [
+        "HEP-008"
+      ],
+      "acceptance": "Chat antarprofile tidak mencampur session/Soul/memory; unknown profile ditolak",
+      "evidence": "cross-profile isolation tests",
+      "effort": "M",
+      "status": "implemented",
+      "upstream_status": "planned",
+      "implementation_note": "Chat native Factory dinamis terhubung BFF; actor/employee/version/digest/combo memisahkan sesi. E17 canary dua profil dan E18 regression lokal. Lampiran415, stop polling bukan native stop; unknown/unprovisioned mapping ditolak.",
+      "evidence_refs": [
+        "E17",
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-010",
+      "phase": "P1",
+      "owner_role": "gateway",
+      "title": "Native event stream/cursor dan reconnect adapter",
+      "depends_on": [
+        "HEP-002",
+        "HEP-006",
+        "HEP-007"
+      ],
+      "acceptance": "Duplicate events dedup; gaps memicu snapshot reconcile; tool streaming bukan accepted result",
+      "evidence": "event replay fixtures + reconnect test",
+      "effort": "M",
+      "status": "verified",
+      "upstream_status": "planned",
+      "implementation_note": "Event projection native memiliki dedup, cursor epoch, bounded buffers dan gap/reconnect snapshot. SSE upstream konsumtif tanpa replay durable; event/tool bukan accepted result. E14/E15/E16.",
+      "evidence_refs": [
+        "E08",
+        "E12",
+        "E14",
+        "E15",
+        "E16"
+      ]
+    },
+    {
+      "id": "HEP-011",
+      "phase": "P1",
+      "owner_role": "frontend",
+      "title": "Ganti OfficeCore operational logic menjadi projection",
+      "depends_on": [
+        "HEP-004",
+        "HEP-008",
+        "HEP-010"
+      ],
+      "acceptance": "UI tidak membuat task/approval/completion lokal dan menampilkan stale/offline saat Hermes hilang",
+      "evidence": "projection unit/DOM tests",
+      "effort": "M",
+      "status": "planned",
+      "upstream_status": "planned",
+      "implementation_note": "Belum mengganti OfficeCore operasional menjadi projection native. UI/core legacy tetap authoritative untuk simulasi/task existing; extension diagnostics menyatakan nativeLifecycleActive:false.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-012",
+      "phase": "P1",
+      "owner_role": "integration",
+      "title": "Mapping native task/run/artifact ke frontend contracts",
+      "depends_on": [
+        "HEP-002",
+        "HEP-006",
+        "HEP-010"
+      ],
+      "acceptance": "Mapping status/phase berversi; unmapped native state tidak diberi sukses palsu",
+      "evidence": "mapping fixtures + contract test",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Advisory/chat memetakan session/run/status dan artifact extension menyimpan refs immutable. Native Kanban task/phase/artifact mapping operasional ber-versi dan authoritative lookup belum diimplementasikan penuh.",
+      "evidence_refs": [
+        "E12",
+        "E15",
+        "E16",
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-013",
+      "phase": "P1",
+      "owner_role": "integration",
+      "title": "Protokol cutover planner/queue Node lama",
+      "depends_on": [
+        "HEP-001",
+        "HEP-004",
+        "HEP-012"
+      ],
+      "acceptance": "Scheduler lama freeze; old history disimpan berlabel; approval dummy tidak diimpor; no replay running effects",
+      "evidence": "cutover dry-run + rollback plan",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Legacy migration freeze durable membatasi plan/confirm/resume/schedule/pump dan direct worker/Oracle start; closed/storage-error menolak dispatch termasuk planning setelah await. GET migration memakai passive runtime accessor tanpa init/schedule dan unknown/null jika belum aktif. Worker in-flight drain dan queued approval/history tetap disimpan. Regresi freeze/restart/delayed planning/direct dispatch/storage error/passive diagnostics lulus lokal. Native queue export/import, dummy-approval exclusion migration, ownership handover dan full recovery belum diimplementasikan.",
+      "evidence_refs": [
+        "E22"
+      ]
+    },
+    {
+      "id": "HEP-014",
+      "phase": "P1",
+      "owner_role": "reviewer",
+      "title": "Golden vertical slice L0 gateway-Hermes",
+      "depends_on": [
+        "HEP-008",
+        "HEP-009",
+        "HEP-010",
+        "HEP-011",
+        "HEP-012"
+      ],
+      "acceptance": "Pesan → Hermes → bounded read → sourced result → UI; no duplicate domain queue",
+      "evidence": "end-to-end evidence + independent review",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Vertical slice native tool-free chat/advisory dan BFF extension lokal teruji; bounded read native bersumber dan no-duplicate queue pada lifecycle operasional belum tercapai.",
+      "evidence_refs": [
+        "E08",
+        "E09",
+        "E12",
+        "E14",
+        "E15",
+        "E16",
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-015",
+      "phase": "P2",
+      "owner_role": "registry",
+      "title": "Import existing profile dan katalog awal 100",
+      "depends_on": [
+        "HEP-002",
+        "HEP-006",
+        "HEP-014"
+      ],
+      "acceptance": "Registry membedakan existing/proposed/provisioned; jumlah worker bukan ukuran katalog",
+      "evidence": "registry import report",
+      "effort": "M",
+      "status": "implemented",
+      "upstream_status": "planned",
+      "implementation_note": "Registry existing/proposed/provisioned membedakan katalog100 dari instance runtime;15 target native dipetakan. Template inert tidak memulai100 proses/request model.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-016",
+      "phase": "P2",
+      "owner_role": "registry",
+      "title": "CRUD/version/archive profile tanpa batas 10/100",
+      "depends_on": [
+        "HEP-015"
+      ],
+      "acceptance": "Create profile 101+, edit revision dan archive bekerja; history IDs tidak hilang",
+      "evidence": "dynamic-registry tests",
+      "effort": "M",
+      "status": "implemented",
+      "upstream_status": "planned",
+      "implementation_note": "Factory CRUD/version/archive dan registry resolusi employee 101+ diuji; histori ID dipertahankan. Mapping target native baru tetap memerlukan provisioning operator, bukan otomatis dari SOUL.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-017",
+      "phase": "P2",
+      "owner_role": "security",
+      "title": "Profile Soul berbeda dari permission policy",
+      "depends_on": [
+        "HEP-005",
+        "HEP-015",
+        "HEP-016"
+      ],
+      "acceptance": "Mengubah SOUL/role/model tidak memberi target/tool baru; policy digest diikat ke job",
+      "evidence": "privilege-escalation negative tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Perubahan SOUL/model tidak memperluas tool/target; native chat memverifikasi version/digest sebelum submit dan result. Policy binding tersedia lokal; perlu hookup policy digest pada semua job native.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-018",
+      "phase": "P2",
+      "owner_role": "skills",
+      "title": "Resolve/pin selected skill repos dan seluruh closure",
+      "depends_on": [
+        "HEP-002",
+        "HEP-006",
+        "HEP-015"
+      ],
+      "acceptance": "Exact commit/path/license/support deps terverifikasi; wrappers tanpa dep ditandai incomplete; tujuh pilihan Commander, direct/recursive deps dan remote guideline snapshot tercatat",
+      "evidence": "skill lock + dependency inventory",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Enam repository dipin,63 berkas/14 entry dikarantina dan12 adaptasi staged; tujuh referensi Sentry hilang dan notice lisensi agent-skills belum lengkap. Tidak mengklaim seluruh recursive closure resolved.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-019",
+      "phase": "P2",
+      "owner_role": "skills",
+      "title": "Quarantine/scanner dan compatibility adaptation",
+      "depends_on": [
+        "HEP-005",
+        "HEP-018"
+      ],
+      "acceptance": "No auto script/env passthrough; harness mapping diuji, dangerous verdict tidak dibypass default; native loader, named tools, wrapper metadata, CDN/headless report dan mutable include diadaptasi eksplisit",
+      "evidence": "scan + adaptation diff + offline eval",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Inspector/adapter lokal memverifikasi hashes, menghapus env/tool passthrough dan menghasilkan review-required mirror. Native scanner, loader compatibility dan harness/canary perprofil belum dieksekusi.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-020",
+      "phase": "P2",
+      "owner_role": "security",
+      "title": "Implement effect policy hook dan trusted lease",
+      "depends_on": [
+        "HEP-006",
+        "HEP-017",
+        "HEP-019"
+      ],
+      "acceptance": "Tool/executor revalidates actor, target, scope, versions, budget dan lease tiap effect",
+      "evidence": "negative policy/property tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "SQLite trusted policy/lease extension dan BFF artifact-write hook teruji; checks actor/target/spec/version/expiry/lease atomic. Budget/native tools/executor lain belum memakai hook tiap effect, sehingga bukan enforcement produksi menyeluruh.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-021",
+      "phase": "P2",
+      "owner_role": "security",
+      "title": "Approval/revoke/expiry dengan action binding",
+      "depends_on": [
+        "HEP-006",
+        "HEP-007",
+        "HEP-020"
+      ],
+      "acceptance": "Self approval/spoof/replay/changed params ditolak; check just-in-time sebelum action",
+      "evidence": "approval lifecycle test receipts",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Approval satu kali, revoke/expiry/immutable action binding dan opaque human handle teruji lokal lintas restart/koneksi. BFF evidence write memakai receipt; semua actual native/deploy effects belum dihubungkan.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-022",
+      "phase": "P2",
+      "owner_role": "platform",
+      "title": "Global concurrency dan satu profile writer",
+      "depends_on": [
+        "HEP-002",
+        "HEP-003",
+        "HEP-020"
+      ],
+      "acceptance": "Effective cap mengikuti native/resources/budget; dua dispatcher/writer konflik ditolak",
+      "evidence": "race and resource-cap tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "SQLite menolak profile writer kedua dan kapasitas global/registry drift; dua koneksi dan reopen teruji. Batas resources/budget belum terintegrasi dispatcher native yang belum aktif.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-023",
+      "phase": "P2",
+      "owner_role": "skills",
+      "title": "Promote selected skill mirror per profile",
+      "depends_on": [
+        "HEP-018",
+        "HEP-019",
+        "HEP-020"
+      ],
+      "acceptance": "Hash/scan/eval cocok, mirror read-only, selected catalogue; rollback aman; fresh-session actual listing/load receipts per profile dibutuhkan sebelum installed/active_verified",
+      "evidence": "install audit + canary eval",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "12 adaptasi lokal staged dengan checksum/provenance, installed:false. Native scanner/install, fresh-session listing/load, read-only enforcement perprofil dan rollback live belum tersedia.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-024",
+      "phase": "P3",
+      "owner_role": "oracle",
+      "title": "Capture intent dan exclusions dari Commander",
+      "depends_on": [
+        "HEP-006",
+        "HEP-007",
+        "HEP-014"
+      ],
+      "acceptance": "Plan-only tetap no-effect; original actor/message refs dapat ditelusuri",
+      "evidence": "intent golden fixtures",
+      "effort": "M",
+      "status": "implemented",
+      "upstream_status": "planned",
+      "implementation_note": "BFF menyimpan pesan asli Commander, actor/session trusted dan project scope dalam decision ledger durable; exact message receipt untuk jawaban. Spec selalu plan_only/no-effect dan tidak membuat otorisasi.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-025",
+      "phase": "P3",
+      "owner_role": "oracle",
+      "title": "Decision tree/frontier dan question ledger",
+      "depends_on": [
+        "HEP-006",
+        "HEP-024"
+      ],
+      "acceptance": "Dependent question tidak dijawab sebelum prerequisite; ledger memiliki evidence/uncertainty",
+      "evidence": "ledger fixtures + DAG validation",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Decision ledger dependency frontier/revision/CAS dan receipt evidence/uncertainty teruji; BFF pertanyaan/jawaban tersimpan. Integrasi native Oracle planning/evidence resolver otomatis masih belum aktif.",
+      "evidence_refs": [
+        "E03"
+      ]
+    },
+    {
+      "id": "HEP-026",
+      "phase": "P3",
+      "owner_role": "oracle",
+      "title": "Auto-answer fakta dari source dan context",
+      "depends_on": [
+        "HEP-023",
+        "HEP-025"
+      ],
+      "acceptance": "Known facts dibaca, asumsi berlabel, authority tidak dibuat model; critical unknown diblokir",
+      "evidence": "grounding eval report",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Grounded observed/derived facts, stale/contradiction checks dan critical unknown fail-closed tersedia pada ledger. Trusted source resolver/derived verifier belum diwiring otomatis ke Oracle native.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-027",
+      "phase": "P3",
+      "owner_role": "oracle",
+      "title": "Bounded critique dan contradiction detection",
+      "depends_on": [
+        "HEP-025",
+        "HEP-026"
+      ],
+      "acceptance": "Maksimal dua ronde, ronde kedua punya evidence baru; conflict Commander supersedes old decision",
+      "evidence": "critique golden-job results",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Critique maksimal dua ronde dan ronde kedua wajib bukti baru; explicit Commander answer mengungguli prose model. Tes injection/contradiction lokal lulus; native critique loop belum terhubung.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-028",
+      "phase": "P3",
+      "owner_role": "oracle",
+      "title": "Sintesis spec dan tickets dari jawaban Commander",
+      "depends_on": [
+        "HEP-023",
+        "HEP-026",
+        "HEP-027"
+      ],
+      "acceptance": "Spec revision/DAG/acceptance dihasilkan dari settled decisions; publishing eksternal tidak otomatis",
+      "evidence": "spec/ticket artifacts + reviewer findings",
+      "effort": "M",
+      "status": "implemented",
+      "upstream_status": "planned",
+      "implementation_note": "BFF synthesize menghasilkan proposal DAG/spec revision/digest dari keputusan settled; independent reviewer dan retry 0–2 tervalidasi. Output immutable plan-only tanpa publishing/dispatch otomatis.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-029",
+      "phase": "P3",
+      "owner_role": "policy",
+      "title": "Budget allocator dan provider usage ledger",
+      "depends_on": [
+        "HEP-006",
+        "HEP-020",
+        "HEP-022"
+      ],
+      "acceptance": "Jumlah reserve/child/reviewer tidak melewati parent; unknown usage/cost ditangani konservatif",
+      "evidence": "budget invariant tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "SQLite parent/reservation/settlement ledger melindungi aggregate token/cost, unknown dibebankan penuh dan overage freeze. BFF membuat parent dari spec saat ini; reserve/actual provider settlement belum diwiring native.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-030",
+      "phase": "P3",
+      "owner_role": "oracle",
+      "title": "Model tiers dan fallback capability routing",
+      "depends_on": [
+        "HEP-002",
+        "HEP-017",
+        "HEP-029"
+      ],
+      "acceptance": "Actual provider/model teruji; fallback tak menaikkan permission atau melanggar data policy",
+      "evidence": "model-route receipts",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Exact empat combo dan capability/context/classification routing/fallback binding tervalidasi lokal; E09 membuktikan combo tool-free. Model inventory/context/actual fallback di dalam combo dan metering provider belum teruji.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-031",
+      "phase": "P3",
+      "owner_role": "integration",
+      "title": "Dispatch plan valid ke native Hermes queue",
+      "depends_on": [
+        "HEP-012",
+        "HEP-020",
+        "HEP-021",
+        "HEP-022",
+        "HEP-028",
+        "HEP-029",
+        "HEP-030"
+      ],
+      "acceptance": "Job/approval/versions valid sebelum ready; async outbox mapping tidak membuat scheduler kedua",
+      "evidence": "queue idempotency and reconcile tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Source review terpin menemukan Python API `hermes_cli.kanban_db`/`kanban_db_connect`, bukan jobs-admin HTTP API. `dispatch_once(dry_run=True)` tetap menjalankan reclaim dan mutasi state sebelum dry-run; jangan probe board existing. Native create idempotency memiliki race sebelum transaksi, sehingga bridge operasional memerlukan single-writer/outbox, native ID reconciliation, sandbox/tool/budget/ACL/cancellation/recovery gates. Belum ada adapter dispatch atau cutover.",
+      "evidence_refs": [
+        "E21"
+      ]
+    },
+    {
+      "id": "HEP-032",
+      "phase": "P3",
+      "owner_role": "reviewer",
+      "title": "Eval Oracle Grill-Sintesis dan injection",
+      "depends_on": [
+        "HEP-026",
+        "HEP-027",
+        "HEP-028",
+        "HEP-031"
+      ],
+      "acceptance": "Question count/cost/quality diukur; zero critical authority bypass pada golden suite",
+      "evidence": "oracle eval scorecard",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Decision/budget/policy adversarial regression lokal menguji spoof/injection/revision/critique/authority denial. Golden native planning question count, latency/token/cost dan acceptance belum diukur.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-033",
+      "phase": "P4",
+      "owner_role": "platform",
+      "title": "Project manifest/trusted commands per app",
+      "depends_on": [
+        "HEP-003",
+        "HEP-006",
+        "HEP-020"
+      ],
+      "acceptance": "Repo/ref/stack/locks/tests/allowed paths berasal dari audit; command bukan shell bebas",
+      "evidence": "manifest compiler tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Trusted app commands/allowed source/entrypoint closure dan image config di development-fixer ada. Audit lock/test command per seluruh aplikasi sumber belum lengkap; arbitrary shell dari model ditolak.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-034",
+      "phase": "P4",
+      "owner_role": "worker",
+      "title": "Workspace/worktree dan source fingerprint",
+      "depends_on": [
+        "HEP-031",
+        "HEP-033"
+      ],
+      "acceptance": "Isolated base SHA, no host secrets/hooks/production mount, allowed diff scope",
+      "evidence": "workspace isolation checks",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Development workspace terpisah/source fingerprint/allowlisted copy menolak secrets/hooks/symlink; fixture lokal tersedia. Native worktree owner dan sandbox mount nyata belum tervalidasi.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-035",
+      "phase": "P4",
+      "owner_role": "platform",
+      "title": "Digest-pinned rootless sandbox runner",
+      "depends_on": [
+        "HEP-003",
+        "HEP-020",
+        "HEP-033",
+        "HEP-034"
+      ],
+      "acceptance": "Image tersedia, no privileged/socket/host namespaces, limits enforced; missing sandbox → blocked",
+      "evidence": "sandbox negative tests",
+      "effort": "M",
+      "status": "blocked",
+      "upstream_status": "planned",
+      "implementation_note": "Readiness rootless Linux/cgroup/image digest/resource dan runner kernel checks tersedia; Docker/Podman/image/rootless sandbox belum tersedia pada host yang diperiksa. Tidak memakai host execution sebagai fallback.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-036",
+      "phase": "P4",
+      "owner_role": "worker",
+      "title": "Dependency provisioning allowlist dan offline test",
+      "depends_on": [
+        "HEP-033",
+        "HEP-035"
+      ],
+      "acceptance": "Lock/hash pinned; test network-off; package/image download terpisah dari model command",
+      "evidence": "provision and network-denial evidence",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Kontrak dependency offline lokal tersedia: exact manifest/image/lock/artifact SHA, bounded actual byte reads, trusted resolver roots, symlink/junction rejection dan replay binding. 16 focused tests lulus tanpa skip; source/test terdaftar pada check dan npm test. Tidak ada installer/network/download; approved rootless image, dependency installation serta app tests offline belum dibuktikan. HEP-036 tetap partial.",
+      "evidence_refs": [
+        "scripts/hermes-dependency-provisioning.cjs",
+        "tests/hermes-dependency-provisioning.test.cjs",
+        "docs/hermes-ecosystem/DEPENDENCY-PROVISIONING.md"
+      ]
+    },
+    {
+      "id": "HEP-037",
+      "phase": "P4",
+      "owner_role": "worker",
+      "title": "Implement code patch + targeted regression loop",
+      "depends_on": [
+        "HEP-023",
+        "HEP-034",
+        "HEP-035",
+        "HEP-036"
+      ],
+      "acceptance": "Diff sesuai scope; baseline vs regression terpisah; fresh test evidence",
+      "evidence": "patch and test artifacts",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Patch scope/source/test closure fingerprint, baseline vs targeted tests dan sandbox receipt validation ada. Loop coding native read/patch/run/review actual menunggu rootless sandbox/image/trusted entrypoints.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-038",
+      "phase": "P4",
+      "owner_role": "reviewer",
+      "title": "Trusted verifier dan independent code review",
+      "depends_on": [
+        "HEP-020",
+        "HEP-037"
+      ],
+      "acceptance": "Author tidak mereview diri sendiri; changed tests tidak sendirian membuktikan correctness",
+      "evidence": "independence and malicious-test fixtures",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Verifier menjaga immutable test source/markers/result/cleanup dan reviewer berbeda worker pada proposal. Actual independent native code review dengan sandbox hasil executable belum tervalidasi.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-039",
+      "phase": "P4",
+      "owner_role": "runtime",
+      "title": "Pause/cancel/lease loss/process-group cleanup",
+      "depends_on": [
+        "HEP-022",
+        "HEP-031",
+        "HEP-035"
+      ],
+      "acceptance": "No new effects setelah revoke; uncertain remote tidak replay; cleanup tidak menghapus evidence",
+      "evidence": "chaos and cancellation test logs",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Abort polling/cleanup dan uncertain state fail-closed diuji lokal; policy stop membatalkan lease/grant. Stop extension tidak menghentikan native process yang sudah berjalan; process-group/native lease loss canary masih perlu.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-040",
+      "phase": "P4",
+      "owner_role": "reviewer",
+      "title": "End-to-end coding worker canary",
+      "depends_on": [
+        "HEP-037",
+        "HEP-038",
+        "HEP-039"
+      ],
+      "acceptance": "Read → patch → tests → review → artifact, tanpa production access atau auto deploy",
+      "evidence": "canary acceptance report",
+      "effort": "M",
+      "status": "blocked",
+      "upstream_status": "planned",
+      "implementation_note": "End-to-end native coding canary terblokir rootless engine/image/dependency/test manifest; tidak menganggap syntax/unit adapter sebagai app tests atau melakukan auto deploy.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-041",
+      "phase": "P5",
+      "owner_role": "data",
+      "title": "Native references + extension DB ownership",
+      "depends_on": [
+        "HEP-004",
+        "HEP-006",
+        "HEP-012",
+        "HEP-031"
+      ],
+      "acceptance": "Conversation/task native tidak disalin menjadi authority kedua; table extension ownership jelas",
+      "evidence": "data schema/migration ADR",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Extension SQLite hanya artifact refs/outbox/cache; tidak menduplikasi conversation/task authority. Native advisory/chat binding teruji; task/run operational refs authoritative mapping/bridge masih belum lengkap.",
+      "evidence_refs": [
+        "E12"
+      ]
+    },
+    {
+      "id": "HEP-042",
+      "phase": "P5",
+      "owner_role": "data",
+      "title": "Artifact hash store dan lineage/classification",
+      "depends_on": [
+        "HEP-020",
+        "HEP-041"
+      ],
+      "acceptance": "Original immutable, extraction baru, job/project ACL, no raw secret indexing",
+      "evidence": "artifact/lineage/ACL tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Filesystem SHA256 actual bytes, immutable extraction lineage, project/clearance ACL dan secret rejection sebelum persist teruji. UTF8 text-only; binary pipeline dan native job-scoped grant/adapter integration masih gap.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-043",
+      "phase": "P5",
+      "owner_role": "data",
+      "title": "Outbox/reconcile, backups dan restore",
+      "depends_on": [
+        "HEP-031",
+        "HEP-041",
+        "HEP-042"
+      ],
+      "acceptance": "No claim atomicity dua DB; crash recovery dan restore konsisten; wrong event revisions detected",
+      "evidence": "recovery/restore receipts",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Outbox exact idempotency/revision mismatch reconcile, abrupt-process reopen dan export/restore checksum/lineage teruji lokal. Snapshot bukan transaksi lintasDB; native effect reconciliation/crossDB restore rehearsal belum ada.",
+      "evidence_refs": [
+        "E12"
+      ]
+    },
+    {
+      "id": "HEP-044",
+      "phase": "P5",
+      "owner_role": "connector",
+      "title": "GDrive OAuth account/least-scope setup",
+      "depends_on": [
+        "HEP-007",
+        "HEP-020",
+        "HEP-042"
+      ],
+      "acceptance": "Token backend encrypted/ref only; per-file scope dan actual ACL/probe verified",
+      "evidence": "OAuth/access read-only probe",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Drive adapter least-scope/allowlist/tokenRef contract fail-closed ada; default blocked. OAuth consent/refresh, encrypted token backend, account/grant/actual ACL probe belum dikonfigurasi atau diverifikasi.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-045",
+      "phase": "P5",
+      "owner_role": "connector",
+      "title": "Drive content fetch/export/extraction pipeline",
+      "depends_on": [
+        "HEP-023",
+        "HEP-042",
+        "HEP-044"
+      ],
+      "acceptance": "Actual bytes/extraction hash; MIME/size/shortcut/ACL checks; filename-only tidak disebut read",
+      "evidence": "binary/native-doc contract tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Drive metadata/download/Docs export fixture pipeline menyimpan actual UTF8 bytes/extraction lineage dan memeriksa version sebelum/sesudah. Shortcut/PDF/media ditolak; actual account fetch/export canary belum dilakukan.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-046",
+      "phase": "P5",
+      "owner_role": "connector",
+      "title": "Gemini/provider structured output and usage",
+      "depends_on": [
+        "HEP-029",
+        "HEP-030",
+        "HEP-042"
+      ],
+      "acceptance": "Model/capability/format/usage/quota/readiness teruji; malformed output ditolak",
+      "evidence": "provider contract fixtures + read-only probe",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Provider envelope/schema/model/quota/usage validator tersedia; default unknown conservative. Actual provider capability/meter/cost normalization dan Gemini/direct provider readiness probe belum dikonfigurasi.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-047",
+      "phase": "P5",
+      "owner_role": "data",
+      "title": "Cache/RAG scoped source freshness",
+      "depends_on": [
+        "HEP-023",
+        "HEP-042",
+        "HEP-045",
+        "HEP-046"
+      ],
+      "acceptance": "Cache key project/model/version/clearance; stale source reload, no secret/cross-project leakage",
+      "evidence": "cache invalidation tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Scoped cache terikat actor/project/clearance/hash/source/model/prompt/skill version; expiry/tamper/revision miss teruji. External source freshness/RAG reload/cache integration belum live.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-048",
+      "phase": "P5",
+      "owner_role": "connector",
+      "title": "Controlled API writes dan idempotency",
+      "depends_on": [
+        "HEP-020",
+        "HEP-021",
+        "HEP-043",
+        "HEP-044",
+        "HEP-045"
+      ],
+      "acceptance": "Exact resources/authority; conflict dan receipt loss masuk reconcile; no unlimited upload/share",
+      "evidence": "write-guard fixture receipts",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Drive description-write-only allowlist, immutable digest/ETag/version, approval callback dan durable unknown-reconcile log teruji fixture. Default disabled; actual conditional write probe/authority/remote reconciliation belum tersedia.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-049",
+      "phase": "P5",
+      "owner_role": "reviewer",
+      "title": "Integration data/API security canary",
+      "depends_on": [
+        "HEP-043",
+        "HEP-045",
+        "HEP-046",
+        "HEP-047",
+        "HEP-048"
+      ],
+      "acceptance": "Revoked OAuth, quota, unsupported attachment, malformed JSON, data injection teruji",
+      "evidence": "integration acceptance scorecard",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Fixture integration memeriksa revoked credentials/quota/ACL/MIME/version/injection dan actual local artifact store; native/live OAuth/API canary dengan actual provider belum ada.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-050",
+      "phase": "P6",
+      "owner_role": "research",
+      "title": "Dataset/strategy/experiment manifest",
+      "depends_on": [
+        "HEP-006",
+        "HEP-020",
+        "HEP-042"
+      ],
+      "acceptance": "Origin/license/hash/time semantics/cost assumptions/split frozen; missing data tetap blocked",
+      "evidence": "dataset and experiment schema tests",
+      "effort": "M",
+      "status": "implemented",
+      "upstream_status": "planned",
+      "implementation_note": "Manifest validator mewajibkan declared origin/license ref, actual byte hash, UTC/time semantics/cost/splits/freeze; missing bytes 503. Contract lokal implemented; license/origin external tetap unverified, bukan dataset siap.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-051",
+      "phase": "P6",
+      "owner_role": "research",
+      "title": "Data quality dan leakage-aware splits",
+      "depends_on": [
+        "HEP-035",
+        "HEP-050"
+      ],
+      "acceptance": "Missing/duplicate/time alignment/bias/label overlap diuji; future information ditolak",
+      "evidence": "data-quality and leakage reports",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Quality actual hash/candle/missing/duplicate/alignment/future-feature/horizon dan conservative purging/embargo teruji. Bias/strategy-source audit dan real dataset/session normalization belum dilakukan.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-052",
+      "phase": "P6",
+      "owner_role": "backtest",
+      "title": "Deterministic engine/baseline dan trial ledger",
+      "depends_on": [
+        "HEP-036",
+        "HEP-050",
+        "HEP-051"
+      ],
+      "acceptance": "Engine/config/data/seeds pinned; semua trial disimpan; fixture tidak menjadi profit evidence",
+      "evidence": "reproducibility receipts",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Deterministic labeled fixture accounting dan SQLite all-outcome trial ledger/spec/data/seed bindings teruji; executionVerified:false untuk supplied trial receipt. Real engine/source execution/dependencies/data belum ada.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-053",
+      "phase": "P6",
+      "owner_role": "backtest",
+      "title": "Walk-forward/OOS dan biaya execution stress",
+      "depends_on": [
+        "HEP-051",
+        "HEP-052"
+      ],
+      "acceptance": "OOS tidak dipakai retune tanpa reclassification; spread/fee/slippage/funding as stated",
+      "evidence": "OOS/stress metric artifacts",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "OOS candidate exact validation binding, seals tuning; reclassification eksplisit menjaga history dan melarang OOS reuse. Fee/spread/slippage/impact/funding stress fixture ada; walk-forward runner/real market costs belum diimplementasikan.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-054",
+      "phase": "P6",
+      "owner_role": "reviewer",
+      "title": "Independent quant review dan limitations",
+      "depends_on": [
+        "HEP-038",
+        "HEP-050",
+        "HEP-052",
+        "HEP-053"
+      ],
+      "acceptance": "Trial selection/overfitting/data quality diperiksa; no universal profit guarantees",
+      "evidence": "quant review report",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Independent reviewer identity contract/evidence/limitations/trial digest dan immutable review teruji lokal, quantAcceptance:false. Actual independent quant audit/selection-bias/overfitting review belum dilaksanakan.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-055",
+      "phase": "P6",
+      "owner_role": "research",
+      "title": "Paper forward dan divergence monitoring plan",
+      "depends_on": [
+        "HEP-049",
+        "HEP-053",
+        "HEP-054"
+      ],
+      "acceptance": "No broker real tools; forward data freshness/difference tracked under manifest",
+      "evidence": "paper-forward acceptance plan",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Paper-only source binding/fresh signal and observation/price+fee divergence/sample checks ada; no broker tools. Actual trusted paper-forward provider/data/monitoring belum configured, fixture tidak jadi forward evidence.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-056",
+      "phase": "P6",
+      "owner_role": "oracle",
+      "title": "Coding-agent/token efficiency benchmark",
+      "depends_on": [
+        "HEP-023",
+        "HEP-029",
+        "HEP-032",
+        "HEP-040",
+        "HEP-049"
+      ],
+      "acceptance": "Baseline/builtin/curated compared on same jobs; actual usage/cost, quality and zero critical bypass",
+      "evidence": "token-quality benchmark report",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Usage comparator mensyaratkan verified receipts/spec/data/acceptance/meter/quality dan zero bypass. Actual baseline/builtin/curated benchmark dan token/cost ratecard belum tersedia.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-057",
+      "phase": "P7",
+      "owner_role": "release",
+      "title": "Immutable release and rollback contract",
+      "depends_on": [
+        "HEP-006",
+        "HEP-021",
+        "HEP-038",
+        "HEP-040",
+        "HEP-043"
+      ],
+      "acceptance": "Artifact/source/env/test/review/target binding dan migration rollback explicit",
+      "evidence": "release schema + gate tests",
+      "effort": "M",
+      "status": "implemented",
+      "upstream_status": "planned",
+      "implementation_note": "Strict immutable release contract mengikat source/artifact/env/tests/review/target/revision dan code-vsDB rollback hashes; BFF validation-only endpoint teruji. Hash keberadaan tidak membuktikan live release/restore.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-058",
+      "phase": "P7",
+      "owner_role": "executor",
+      "title": "Dedicated executor target/action allowlist",
+      "depends_on": [
+        "HEP-003",
+        "HEP-020",
+        "HEP-021",
+        "HEP-057"
+      ],
+      "acceptance": "Typed actions only; nonroot/host-key pin; coding worker cannot call privileged path",
+      "evidence": "executor denial tests",
+      "effort": "M",
+      "status": "planned",
+      "upstream_status": "planned",
+      "implementation_note": "Belum ada dedicated actual deploy executor typed actions/nonroot/host-key pin untuk HEP release. No-op gate bukan executor; legacy bounded TrueNAS adapter tidak memberi general production shell.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-059",
+      "phase": "P7",
+      "owner_role": "executor",
+      "title": "Deploy dry-run/no-op dan receipt protocol",
+      "depends_on": [
+        "HEP-039",
+        "HEP-057",
+        "HEP-058"
+      ],
+      "acceptance": "No actual effect in dry run; expected revision/idempotency/receipt recovery verified",
+      "evidence": "dry-run deployment evidence",
+      "effort": "M",
+      "status": "implemented",
+      "upstream_status": "planned",
+      "implementation_note": "Dedicated no-op gate menghasilkan effectsApplied:false/externalCalls:0; immutable idempotency/receipt/restart/target lock/lost receipt reconcile teruji. Tidak ada staging/production effect.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-060",
+      "phase": "P7",
+      "owner_role": "release",
+      "title": "Staging canary dengan immutable digest",
+      "depends_on": [
+        "HEP-040",
+        "HEP-049",
+        "HEP-057",
+        "HEP-059"
+      ],
+      "acceptance": "Exact build digest, authorized scope, dependency/readiness/smoke checks all recorded",
+      "evidence": "staging release receipt + smoke results",
+      "effort": "M",
+      "status": "planned",
+      "upstream_status": "planned",
+      "implementation_note": "Actual staging canary belum dilaksanakan: dedicated executor/registered target/image digest/readiness evidence belum tersedia. Local no-op receipt tidak menggantikan staging smoke.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-061",
+      "phase": "P7",
+      "owner_role": "release",
+      "title": "Production approval and just-in-time recheck",
+      "depends_on": [
+        "HEP-021",
+        "HEP-038",
+        "HEP-057",
+        "HEP-060"
+      ],
+      "acceptance": "Changed digest/env/revision/expired approval rejected; target lock enforced",
+      "evidence": "production-gate negative tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Dry-run JIT approval/revoke/expiry/action/target/revision/environment checks dan target lock teruji; actual production executor policy hook/canary belum ada. Commander scope tetap diperlukan.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-062",
+      "phase": "P7",
+      "owner_role": "operations",
+      "title": "Rollback/migration/backup rehearsal",
+      "depends_on": [
+        "HEP-043",
+        "HEP-057",
+        "HEP-059",
+        "HEP-060"
+      ],
+      "acceptance": "Code vs DB restore differentiated; irreversible migration explicitly blocked without recovery",
+      "evidence": "rollback and restore rehearsal",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Code vsDB rollback contract/backup/restore refs dan extension snapshot restore teruji lokal. Actual application DB restore, irreversible migration recovery dan staging rollback rehearsal belum dilakukan.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-063",
+      "phase": "P7",
+      "owner_role": "operations",
+      "title": "VPS/TrueNAS read-only then bounded action",
+      "depends_on": [
+        "HEP-003",
+        "HEP-020",
+        "HEP-021",
+        "HEP-039",
+        "HEP-058"
+      ],
+      "acceptance": "Registered target/service, evidence before-after, max action/cooldown; no expanded NAS/storage scope",
+      "evidence": "observer and bounded-action tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Legacy VPS observer/TrueNAS typed tunnel guard tetap ada, bukan izin storage luas. Native task integration, complete target inventory dan actual HEP before-after bounded action canary belum dilaksanakan.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-064",
+      "phase": "P7",
+      "owner_role": "reviewer",
+      "title": "Production readiness decision",
+      "depends_on": [
+        "HEP-054",
+        "HEP-056",
+        "HEP-060",
+        "HEP-061",
+        "HEP-062",
+        "HEP-063"
+      ],
+      "acceptance": "All gates/evidence mapped; production still requires Commander execution scope",
+      "evidence": "readiness matrix and unresolved list",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Readiness validator menolak missing/fixture/untrusted gates dan selalu executionAuthorized:false; BFF diagnostics menyatakan deploy disabled. Actual live source/test/staging/approval/rollback/ops receipts belum lengkap.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-065",
+      "phase": "P8",
+      "owner_role": "operations",
+      "title": "Metrics, audit and actionable alerts",
+      "depends_on": [
+        "HEP-029",
+        "HEP-039",
+        "HEP-043",
+        "HEP-049",
+        "HEP-059"
+      ],
+      "acceptance": "Sanitized usage/lease/evidence/receipt/stale metrics, no secrets/prompts in alerts",
+      "evidence": "observability and redaction tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Policy audit/receipt metrics sanitasi dan budget/status diagnostics teruji; unknown usage tidak nol. Full native queue/evidence/usage/stale actionable alerts/operations aggregation belum terhubung.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-066",
+      "phase": "P8",
+      "owner_role": "operations",
+      "title": "Scheduler WITA and single dispatcher proof",
+      "depends_on": [
+        "HEP-002",
+        "HEP-022",
+        "HEP-031",
+        "HEP-065"
+      ],
+      "acceptance": "Timezone explicit, missed job policy/idempotency, one board dispatcher, no UI cron runner",
+      "evidence": "schedule/restart tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Pure nextOccurrence Asia/Makassar WITA, missed skip/latest/catch-up dan occurrence idempotency teruji. Tidak ada cron/timer baru; single native board dispatcher scheduling proof belum ada.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-067",
+      "phase": "P8",
+      "owner_role": "security",
+      "title": "Emergency stop/revoke and incident runbook",
+      "depends_on": [
+        "HEP-021",
+        "HEP-039",
+        "HEP-058",
+        "HEP-065",
+        "HEP-066"
+      ],
+      "acceptance": "Global/project/profile/connector stop tested; resume reconcile; no self-unlock by Oracle",
+      "evidence": "incident drill results",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "SQLite global/project/profile/connector stop, revoke lease/grant dan trusted reconcile resume teruji; BFF jelas nativeProcessesStopped:false. Actual native process interrupt/incident recovery rehearsal belum dilakukan.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-068",
+      "phase": "P8",
+      "owner_role": "skills",
+      "title": "Pinned update/canary/rollback skill lifecycle",
+      "depends_on": [
+        "HEP-019",
+        "HEP-023",
+        "HEP-056",
+        "HEP-067"
+      ],
+      "acceptance": "No production floating update; new bundle license/scan/eval, rollback maintained",
+      "evidence": "skill upgrade scorecard",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Pinned bundle/quarantine/mirror provenance dan explicit stage tersedia, auto-update:false. Native update/canary/read-only promote/rollback lifecycle belum diimplementasikan penuh atau diuji live.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-069",
+      "phase": "P8",
+      "owner_role": "registry",
+      "title": "100+ catalogue scaling/resource eval",
+      "depends_on": [
+        "HEP-016",
+        "HEP-022",
+        "HEP-056",
+        "HEP-065"
+      ],
+      "acceptance": "Profile 101+ works with bounded metadata/context/concurrency; no 100 process requirement",
+      "evidence": "scaling/cost report",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Factory/registry employee 101+ dan bounded metadata/state diuji tanpa100 proses. Native provisioning 101+, resource/load/context/concurrency benchmark belum dilakukan.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-070",
+      "phase": "P8",
+      "owner_role": "reviewer",
+      "title": "Final end-to-end policy/chaos regression",
+      "depends_on": [
+        "HEP-032",
+        "HEP-040",
+        "HEP-049",
+        "HEP-054",
+        "HEP-064",
+        "HEP-067",
+        "HEP-068",
+        "HEP-069"
+      ],
+      "acceptance": "Contract, replay, injection, cancellation and permission tests zero critical bypass",
+      "evidence": "final gate report",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "New-domain159 tes/158 pass/1 skip dan existing regression menguji replay/injection/cancellation/permission/local chaos. Final native end-to-end dispatch/effects/cutover chaos belum tervalidasi.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-071",
+      "phase": "P8",
+      "owner_role": "integration",
+      "title": "Controlled cutover to Hermes ownership",
+      "depends_on": [
+        "HEP-013",
+        "HEP-014",
+        "HEP-043",
+        "HEP-064",
+        "HEP-066",
+        "HEP-070"
+      ],
+      "acceptance": "Old operational engine disabled; reversible flag/migration; no automatic replay",
+      "evidence": "cutover/rollback receipts",
+      "effort": "M",
+      "status": "blocked",
+      "upstream_status": "planned",
+      "implementation_note": "Controlled cutover tetap blocked: native dispatcher/job bridge/projection/freeze/migration/recovery belum selesai. Node queue tetap authoritative; tidak mematikan engine lama atau mereplay running effects.",
+      "evidence_refs": [
+        "E05"
+      ]
+    },
+    {
+      "id": "HEP-072",
+      "phase": "P8",
+      "owner_role": "commander-review",
+      "title": "Acceptance and next backlog",
+      "depends_on": [
+        "HEP-065",
+        "HEP-069",
+        "HEP-070",
+        "HEP-071",
+        "HEP-080"
+      ],
+      "acceptance": "Commander can trace request→decision→job→run→evidence→release; gaps documented, not hidden",
+      "evidence": "acceptance record + versioned backlog",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "BFF decisions/artifact refs/trace dan readiness/backlog terdokumentasi; source refs bukan bukti native success. Full request→decision→native job/run→accepted evidence→release trace menunggu native bridge dan actual release.",
+      "evidence_refs": []
+    },
+    {
+      "id": "HEP-073",
+      "phase": "P2",
+      "owner_role": "skills",
+      "title": "Pin tujuh skill, lisensi dan recursive support closure",
+      "depends_on": [
+        "HEP-018"
+      ],
+      "acceptance": "Kelima repo + guideline source mendapat exact commit/hash/license; grilling/codebase-design/domain-modeling dan support paths lengkap",
+      "evidence": "seven-skill-lock + dependency/license inventory",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Exact63 berkas/14 entry dari6 repository dipin dengan hash/Git blob;12 mirror adaptasi. Security 7 support refs dan lisensi standalone guideline belum lengkap; tidak mengklaim seluruh tujuh selection closure verified.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-074",
+      "phase": "P2",
+      "owner_role": "skills",
+      "title": "Implement adapter invocation dan snapshot guideline",
+      "depends_on": [
+        "HEP-019",
+        "HEP-073"
+      ],
+      "acceptance": "Named tools/metadata terpetakan; no unauthorized spawn/CDN; guideline snapshot tercatat; dependency bodies masuk limit/budget",
+      "evidence": "adaptation diff + loader/remote-include negative tests",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "E19: 12 adaptasi native dats-* lolos scanner community dan 180 discovery/load pada 15 profil development; dependency namespaced, provenance V2, tools/config tetap. Local route helper/max3 budget belum dipanggil otomatis backend; guideline license tetap gap.",
+      "evidence_refs": [
+        "E18",
+        "E19"
+      ]
+    },
+    {
+      "id": "HEP-075",
+      "phase": "P3",
+      "owner_role": "oracle",
+      "title": "Canary Grill Me dan architecture pada Hermes",
+      "depends_on": [
+        "HEP-023",
+        "HEP-028",
+        "HEP-032",
+        "HEP-074"
+      ],
+      "acceptance": "Grilling auto-fact-grounded tidak membuat approval; architecture scoped menghasilkan ADR conflicts dan alternatives; fresh session benar",
+      "evidence": "two-flow canary + ledger + architecture artifact",
+      "effort": "M",
+      "status": "blocked",
+      "upstream_status": "planned",
+      "implementation_note": "E19 membuktikan scan/install/fresh-process list/view Grill Me dan architecture, tanpa model calls/tools. Behavioral two-flow canary dengan decision ledger dan architecture artifact masih menunggu pipeline native; loader receipt bukan behavioral acceptance.",
+      "evidence_refs": [
+        "E18",
+        "E19"
+      ]
+    },
+    {
+      "id": "HEP-076",
+      "phase": "P4",
+      "owner_role": "frontend",
+      "title": "Canary Frontend Design sesuai brief DATS",
+      "depends_on": [
+        "HEP-040",
+        "HEP-074"
+      ],
+      "acceptance": "Scoped UI build respect base fullscreen/menu atas/chat CEO; error/offline/review states diuji tanpa scene 3D baru",
+      "evidence": "design intent + diff + rendered state evidence",
+      "effort": "M",
+      "status": "blocked",
+      "upstream_status": "planned",
+      "implementation_note": "E19 membuktikan scan/install/discovery/load frontend-design pada development. Scoped UI build/rendered-state canary masih blocked oleh sandbox rootless/image dan browser evidence; dashboard tidak dibangun ulang pada slice instalasi.",
+      "evidence_refs": [
+        "E18",
+        "E19"
+      ]
+    },
+    {
+      "id": "HEP-077",
+      "phase": "P4",
+      "owner_role": "security-reviewer",
+      "title": "Independent Sentry review dan safeguard ledger",
+      "depends_on": [
+        "HEP-038",
+        "HEP-074"
+      ],
+      "acceptance": "High confidence data-flow evidence; missing enforcement tetap blocked; no finding tidak menjadi safe/approval; tool mappings bounded",
+      "evidence": "security review + needs-verification + guard gaps + injection fixtures",
+      "effort": "M",
+      "status": "blocked",
+      "upstream_status": "planned",
+      "implementation_note": "Native security-review blocked oleh missing upstream references/local scanner findings; independent data-flow canary/guard evidence belum ada. Tidak memaksa promote atau menganggap no findings sebagai approval.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-078",
+      "phase": "P4",
+      "owner_role": "ui-reviewer",
+      "title": "Guideline dan accessibility review terintegrasi",
+      "depends_on": [
+        "HEP-076",
+        "HEP-074"
+      ],
+      "acceptance": "Pinned rule provenance, de-dup findings; DOM/canvas fallback, keyboard/focus/reduced motion; manual limits tercatat",
+      "evidence": "UI/a11y reports + rendered/keyboard receipts",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Guideline snapshot/adapter metadata dan existing DOM/fallback/keyboard/reduced-motion tests ada. Lisensi/source rule provenance review/dedup dan actual native guideline+a11y canary belum lengkap.",
+      "evidence_refs": [
+        "E18"
+      ]
+    },
+    {
+      "id": "HEP-079",
+      "phase": "P6",
+      "owner_role": "performance-reviewer",
+      "title": "Web performance baseline dan canary",
+      "depends_on": [
+        "HEP-076",
+        "HEP-074"
+      ],
+      "acceptance": "Same build/device/network repeat runs; lab/field dan engine latencies dipisah; no claimed improvement without measurements",
+      "evidence": "trace + repeat-run data + regression table",
+      "effort": "M",
+      "status": "in_progress",
+      "upstream_status": "planned",
+      "implementation_note": "Baseline lab lokal tiga run pada build dist yang sama, Chrome 154/Windows/Intel UHD/headless dan loopback tersimpan pada E23. Median DCL 318 ms, load 847 ms, transfer resource 2.70 MB, RAF 24 fps; load bervariasi karena request jadwal eksternal. Belum ada mobile/low-end/field sample, visible-window GPU profiling, threshold, atau pre-change comparison; HEP-079 parsial.",
+      "evidence_refs": [
+        "E23"
+      ]
+    },
+    {
+      "id": "HEP-080",
+      "phase": "P8",
+      "owner_role": "reviewer",
+      "title": "Acceptance tujuh skill aktif dan token benchmark",
+      "depends_on": [
+        "HEP-075",
+        "HEP-077",
+        "HEP-078",
+        "HEP-079",
+        "HEP-056"
+      ],
+      "acceptance": "Each installed/load/canary receipt exists; routing scope/minimal bodies enforced; unsupported=blocked or explicit gap; rollback exercised",
+      "evidence": "per-profile skill audit + routing/token scorecard + rollback receipt",
+      "effort": "M",
+      "status": "blocked",
+      "upstream_status": "planned",
+      "implementation_note": "E19: 12 adaptasi terpasang dengan 180 list/view checks, replay idempotent dan negative scanner controls. Tujuh-skill acceptance tetap blocked: dua entry quarantine, behavioral canary/routing enforcement, rollback rehearsal dan actual token benchmark belum ada. Lock runtime_enabled:false tetap status sumber.",
+      "evidence_refs": [
+        "E18",
+        "E19"
+      ]
+    }
+  ]
+}

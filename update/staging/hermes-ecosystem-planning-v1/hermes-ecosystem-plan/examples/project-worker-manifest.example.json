@@ -1,0 +1,53 @@
+{
+  "schema_version": "design-1",
+  "status": "inventory_required",
+  "project_id": "example-project",
+  "repo_url": null,
+  "source_revision": null,
+  "owner_ref": null,
+  "stack": {
+    "languages": [],
+    "runtime_versions": {},
+    "package_locks": []
+  },
+  "allowed_paths": [
+    "src/**",
+    "tests/**"
+  ],
+  "forbidden_paths": [
+    ".env*",
+    "secrets/**",
+    "production/**"
+  ],
+  "trusted_commands": {
+    "provision": [],
+    "test": [],
+    "build": [],
+    "smoke": []
+  },
+  "sandbox": {
+    "image_digest": null,
+    "rootless": true,
+    "privileged": false,
+    "host_docker_socket": false,
+    "production_mounts": false,
+    "network_during_test": false,
+    "cpu": 1,
+    "memory_mib": 1024,
+    "pids_limit": 256,
+    "wall_seconds": 900
+  },
+  "env_allowlist": [
+    "TZ",
+    "APP_ENV"
+  ],
+  "secret_refs": [],
+  "artifact_contracts": [
+    "patch",
+    "test-report",
+    "build-digest"
+  ],
+  "staging_target_ref": null,
+  "production_target_ref": null,
+  "rollback_ref": null
+}

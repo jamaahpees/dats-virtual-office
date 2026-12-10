@@ -1,0 +1,46 @@
+[
+  {
+    "check": "event-auth",
+    "result": "PASS",
+    "unauthenticated_status": 401,
+    "observed_at": "2026-10-13T23:37:42.208Z"
+  },
+  {
+    "check": "native-event-projection",
+    "result": "PASS",
+    "types": [
+      "run.completed"
+    ],
+    "sanitized": true,
+    "cursor_replay_no_duplicates": true,
+    "snapshot_acceptance": true,
+    "observed_at": "2026-10-13T23:37:47.488Z"
+  },
+  {
+    "check": "event-cursor-restart-reconcile",
+    "result": "PASS",
+    "same_native_run": true,
+    "reconcile": true,
+    "ephemeral_cursor_changed": true,
+    "observed_at": "2026-10-13T23:37:48.661Z"
+  },
+  {
+    "check": "native-two-turn-session-after-dats-restart",
+    "result": "PASS",
+    "same_native_session": true,
+    "second_turn_recalled_marker": true,
+    "transcript_present": true,
+    "cross_request_cursor_reconciled": true,
+    "observed_at": "2026-10-13T23:37:51.353Z"
+  },
+  {
+    "check": "no-production-dispatch",
+    "result": "PASS",
+    "task_count": 0,
+    "autoStart": false,
+    "advisory_model_requests": 2,
+    "tools_requested": false,
+    "production_changed": false,
+    "observed_at": "2026-10-13T23:37:51.353Z"
+  }
+]

@@ -4,7 +4,7 @@ const routerCalls=[];
 w.scrollTo=()=>{};w.fetch=(url,options={})=>{
  if(url==='assets/office-config.json')return Promise.resolve({ok:true,json:async()=>JSON.parse(fs.readFileSync(dir+'assets/office-config.json'))});
  if(url==='/api/crypto/summary')return Promise.resolve({ok:true,json:async()=>({available:true,mode:'paper',portfolio:{realizedSol:1.25,unrealizedSol:-0.25,totalPnlSol:1,winRatePct:75,openPositions:2,totalTrades:8},safeguards:[]})});
- assert.equal(url,'/api/router/plan');assert.equal(options.method,'POST');
+ assert.equal(url,'/api/office/plan');assert.equal(options.method,'POST');
  return new Promise((resolve,reject)=>routerCalls.push({body:JSON.parse(options.body),signal:options.signal,resolve,reject}));
 };w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
 w.eval(fs.readFileSync(dir+'office-core.js','utf8'));w.eval(fs.readFileSync(dir+'audio-player.js','utf8'));w.eval(fs.readFileSync(dir+'app.js','utf8')+`;window.getCore=()=>core;viewer={updateDesk(){},resume(){},pause(){},camera(v){window.camera=v},focusAgent(id){window.focused=id},quality(v){window.renderQuality=v},activity(){return true}};`);

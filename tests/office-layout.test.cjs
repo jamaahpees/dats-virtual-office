@@ -71,6 +71,10 @@ const importSource = async source => import('data:text/javascript;base64,' + Buf
   // 5. Test rotation (yaw around Y axis)
   manager.rotate('desk-vps', Math.PI / 6);
   assert.equal(Math.round(deskGroup.rotation.y * 100) / 100, Math.round((Math.PI / 6) * 100) / 100, 'rotate increases rotation.y');
+  assert.equal(manager.setUniformScale('desk-vps', 1.5), true, 'uniform scalar scale applies');
+  assert.deepEqual([deskGroup.scale.x,deskGroup.scale.y,deskGroup.scale.z],[1.5,1.5,1.5]);
+  assert.equal(manager.setScale('desk-vps',0),false,'scale below minimum is rejected');
+  assert.equal(manager.setScale('desk-vps',101),false,'scale above maximum is rejected');
 
   // 6. Test remove / hide asset
   manager.remove('desk-vps');
@@ -85,6 +89,7 @@ const importSource = async source => import('data:text/javascript;base64,' + Buf
   // 8. Test persistence: saveToStorage and loadFromStorage
   manager.move('mission-terminal', 1, 0.2, 3);
   manager.rotate('mission-terminal', 0.5);
+  manager.setScale('mission-terminal', .5, 1.25, 2);
   manager.remove('desk-vps');
   const saved = manager.saveToStorage();
   assert.ok(saved, 'saveToStorage returns true');
@@ -107,6 +112,7 @@ const importSource = async source => import('data:text/javascript;base64,' + Buf
   assert.equal(terminalGroup2.position.x, -6, 'loaded terminal x is displaced');
   assert.equal(terminalGroup2.position.y, 0.2, 'loaded terminal y elevated');
   assert.equal(terminalGroup2.position.z, -1, 'loaded terminal z displaced');
+  assert.deepEqual([terminalGroup2.scale.x,terminalGroup2.scale.y,terminalGroup2.scale.z],[.5,1.25,2],'saved nonuniform scale restores');
 
   // 9. Test export and import JSON
   const exportedJSON = manager2.exportJSON();
@@ -114,6 +120,7 @@ const importSource = async source => import('data:text/javascript;base64,' + Buf
   assert.equal(parsed.version, 1);
   assert.ok(parsed.items['desk-vps']);
   assert.equal(parsed.items['desk-vps'].visible, false);
+  assert.deepEqual(parsed.items['mission-terminal'].scale,{x:.5,y:1.25,z:2});
 
   // Reset manager2 to default
   manager2.resetDefaults();
@@ -121,6 +128,7 @@ const importSource = async source => import('data:text/javascript;base64,' + Buf
   assert.equal(deskGroup2.position.x, -12, 'resetDefaults restores original X');
   assert.equal(deskGroup2.position.y, 0, 'resetDefaults restores original Y');
   assert.equal(deskGroup2.position.z, 5, 'resetDefaults restores original Z');
+  assert.deepEqual([deskGroup2.scale.x,deskGroup2.scale.y,deskGroup2.scale.z],[1,1,1],'resetDefaults restores original scale');
 
   // Import JSON back into manager2
   const imported = manager2.importJSON(exportedJSON);

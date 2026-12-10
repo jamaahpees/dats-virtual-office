@@ -27,6 +27,8 @@ async function fixture(extra={}){
   ['/api/office/state',{headers:{origin:'https://attacker.example'}},403],
   ['/api/office/plan',{method:'POST',body:{prompt:'cek preskal'},headers:{origin:undefined}},403],
   ['/api/office/plan',{method:'POST',body:{prompt:'cek preskal'},headers:{origin:'https://attacker.example'}},403],
+  ['/api/office/discussion',{method:'POST',body:{prompt:'ide'} ,headers:{origin:undefined}},403],
+  ['/api/office/discussion',{method:'POST',body:{prompt:'ide'},headers:{origin:'https://attacker.example'}},403],
   ['/api/office/plan',{method:'POST',raw:'{}',headers:{'content-type':'text/plain'}},415],
   ['/api/office/plan',{method:'POST',raw:'{'},400],
   ['/api/office/plan',{method:'POST',raw:'[]'},400],
@@ -81,7 +83,14 @@ async function fixture(extra={}){
  result=await chat('/api/office/chat/preskal',{method:'POST',body:{text:'Tinjau laporan',attachmentIds:[attachment.id]}});assert.equal(result.status,200);assert.equal(result.data.reply.text,'Jawaban staf preskal');assert.equal(result.data.messages.length,2);
  result=await chat('/api/office/attachments/'+attachment.id);assert.equal(result.status,200);assert.equal(result.data,'private file bytes');assert.equal(result.headers['x-content-type-options'],'nosniff');assert.equal(result.headers['content-disposition'],'attachment; filename="laporan.pdf"');
  result=await chat('/api/office/chat/ceo',{method:'POST',body:{text:'Halo',attachmentIds:[attachment.id]}});assert.equal(result.status,200);
- console.log('PASS office API: loopback/Origin guards, strict routes/methods/JSON limits, credentials and unknown skill rejection, conversational context, human confirmation/replay deduplication, cancellation, durable pause/resume, idle presets/standby, rate and concurrent planning limits; injected fake adapters only.');
+ const discussion=await fixture({discussion:async input=>({reply:'Advisory Hermes result: rencana tetap di luar production.',model:'dashboard-ceo-oracle'})});
+ result=await discussion.request('/api/office/discussion',{method:'POST',body:{prompt:'Pertimbangkan ide aplikasi'}});assert.equal(result.status,200);assert.equal(result.data.reply,'Advisory Hermes result: rencana tetap di luar production.');
+ result=await discussion.request('/api/office/discussion',{method:'POST',body:{prompt:'Halo',task:true}});assert.equal(result.status,400);
+ result=await discussion.request('/api/office/discussion',{method:'POST',body:{prompt:'x'.repeat(4001)}});assert.equal(result.status,400);
+ result=await discussion.request('/api/office/discussion',{method:'POST',body:{prompt:'sk-'+ 'x'.repeat(30)}});assert.equal(result.status,400);
+ const badDiscussion=await fixture({discussion:async()=>({reply:'sk-'+ 'z'.repeat(30),model:'dashboard-ceo-oracle'})});result=await badDiscussion.request('/api/office/discussion',{method:'POST',body:{prompt:'ide'}});assert.equal(result.status,502);assert(!JSON.stringify(result.data).includes('z'.repeat(30)));
+ const rateDiscussion=await fixture({discussion:async()=>({reply:'Rancangan advisory.'})});for(let i=0;i<12;i++)assert.equal((await rateDiscussion.request('/api/office/discussion',{method:'POST',body:{prompt:'ide '+i}})).status,200);result=await rateDiscussion.request('/api/office/discussion',{method:'POST',body:{prompt:'ide terakhir'}});assert.equal(result.status,429);
+ console.log('PASS office API: loopback/Origin guards, strict routes/methods/JSON limits, credentials and unknown skill rejection, Hermes CEO discussion, conversational context, human confirmation/replay deduplication, cancellation, durable pause/resume, idle presets/standby, rate and concurrent planning limits; injected fake adapters only.');
 }finally{
  for(const {app,directory}of resources.reverse()){await app.office?.close();await app.relay.close();await new Promise(resolve=>{app.server.close(resolve);app.server.closeAllConnections();});assert(path.basename(directory).startsWith('dats-office-api-'));fs.rmSync(directory,{recursive:true,force:true});}
 }})().catch(error=>{console.error(error);process.exitCode=1;});

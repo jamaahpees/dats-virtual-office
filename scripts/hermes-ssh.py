@@ -48,19 +48,34 @@ except Exception as exc:
 '''
 
 
+def documented_target(doc, transport='tailscale'):
+    if transport == 'lan':
+        match = re.search(r'^ssh\s+root@([0-9.]+)\s+(\S+)\s*$', doc, re.M)
+        if not match:
+            raise ValueError('LAN SSH document is invalid')
+        host, password = match.groups()
+        address = ipaddress.ip_address(host)
+        if not any(address in ipaddress.ip_network(network) for network in ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']):
+            raise ValueError('LAN SSH target must be RFC1918 IPv4')
+        return host, password
+    if transport != 'tailscale':
+        raise ValueError('Unknown Hermes SSH transport')
+    match = re.search(r'\*\*SSH \(Tailscale Langsung\)\*\*\s*\|\s*`([^`]+)`', doc)
+    if not match or ipaddress.ip_address(match.group(1)) not in ipaddress.ip_network('100.64.0.0/10'):
+        raise ValueError('Documented Tailscale SSH host is missing')
+    password_line = next((s for s in doc.splitlines() if re.search(r'password|sandi', s, re.I)), '')
+    password_match = re.search(r'`([^`]+)`', password_line)
+    password = password_match.group(1) if password_match else re.split(r'password\s*:', password_line, flags=re.I)[-1].strip()
+    return match.group(1), password or None
+
+
 def connect():
     import paramiko
     doc_path = os.environ.get('HERMES_SSH_DOC', '')
     if not doc_path:
         raise RuntimeError('HERMES_SSH_DOC is not configured')
-    doc = Path(doc_path).read_text(encoding='utf-8')
-    match = re.search(r'\*\*SSH \(Tailscale Langsung\)\*\*\s*\|\s*`([^`]+)`', doc)
-    if not match:
-        raise RuntimeError('Documented Tailscale SSH host is missing')
-    host = match.group(1)
-    address = ipaddress.ip_address(host)
-    if address not in ipaddress.ip_network('100.64.0.0/10'):
-        raise RuntimeError('SSH host must be a documented Tailscale IPv4 address')
+    doc = Path(doc_path).read_text(encoding='utf-8-sig')
+    host, fallback_password = documented_target(doc, os.environ.get('HERMES_SSH_TRANSPORT', 'tailscale'))
     expected = os.environ.get('HERMES_SSH_HOSTKEY_SHA256', '')
     if expected and not re.fullmatch(r'SHA256:[A-Za-z0-9+/]{43}', expected):
         raise RuntimeError('Invalid SSH host key pin')
@@ -78,11 +93,6 @@ def connect():
             finally:
                 transport.close()
     key_path = os.environ.get('HERMES_SSH_KEY', '')
-    password_line = next((s for s in doc.splitlines() if re.search(r'password|sandi', s, re.I)), '')
-    password_match = re.search(r'`([^`]+)`', password_line)
-    fallback_password = password_match.group(1) if password_match else re.split(r'password\s*:', password_line, flags=re.I)[-1].strip()
-    if not fallback_password:
-        fallback_password = None
     private_key = None
     if key_path:
         candidate = Path(key_path)
@@ -158,10 +168,12 @@ def main():
         return
     try:
         if '--probe' in sys.argv:
-            _, stdout, _ = client.exec_command('hermes --version', timeout=15)
+            _, stdout, _ = client.exec_command('/usr/local/lib/hermes-agent/venv/bin/hermes --version', timeout=15)
             version = stdout.read(65536).decode('utf-8', errors='replace').splitlines()
+            if stdout.channel.recv_exit_status() != 0 or not version:
+                raise RuntimeError('Hermes version probe failed')
             print(json.dumps({'available':True,'version':version[0] if version else '',
-                              'host_key':key,'transport':'ssh-tailscale','tools_enabled':False}))
+                              'host_key':key,'transport':'ssh-'+os.environ.get('HERMES_SSH_TRANSPORT','tailscale'),'tools_enabled':False}))
             return
         command = 'cd /usr/local/lib/hermes-agent && /usr/local/lib/hermes-agent/venv/bin/python -c ' + shlex.quote(REMOTE)
         stdin, stdout, _ = client.exec_command(command, timeout=110)

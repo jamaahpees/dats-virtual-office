@@ -1,7 +1,8 @@
 'use strict';
 // Development only: no credentials, repository script execution, push or deployment.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {spawnSync,execFile}=require('node:child_process');
+const {spawnSync}=require('node:child_process');
+const {IMAGE,cleanEnvironment,executeBounded,probeSandboxReadiness}=require('./hermes-development-readiness.cjs');
 const TARGETS=Object.freeze({preskal:'projects/preskal/production-web',vps:'projects/vps/noc-production',forex:'projects/forex',crypto:'projects/crypto',store:'projects/store'});
 const MAX_FILE=128*1024,MAX_TOTAL=16*1024*1024,MAX_FILES=2000;
 const EXCLUDED=/^(?:\.git|\.env(?:\..*)?|node_modules|vendor|target|dist|build|logs?|runtime|sessions?|data|backups?|coverage|__pycache__|\.venv|venv|\.ssh|\.hermes|.*(?:credential|secret|private[_-]?key|access[_-]?key|token|password).*)$/i;
@@ -22,6 +23,15 @@ function assertNoLinks(root,target){
   if(fs.existsSync(current)&&fs.lstatSync(current).isSymbolicLink())throw Error('Development symlinks are forbidden');
  }
 }
+function validateManifest(manifest){
+ if(!record(manifest)||manifest.version!==1||!Array.isArray(manifest.files)||!manifest.files.length||manifest.files.length>MAX_FILES)throw Error('Invalid development manifest');
+ const seen=new Set();let bytes=0;
+ for(const file of manifest.files){
+  if(!record(file)||typeof file.sha256!=='string'||!/^[a-f0-9]{64}$/.test(file.sha256)||!Number.isSafeInteger(file.bytes)||file.bytes<0||file.bytes>MAX_FILE)throw Error('Invalid development manifest entry');
+  relativeFile(file.path);const key=file.path.toLowerCase();if(seen.has(key))throw Error('Duplicate development manifest path');seen.add(key);bytes+=file.bytes;
+ }
+ if(bytes>MAX_TOTAL||bytes!==manifest.bytes||digest(JSON.stringify(manifest.files.map(({path,sha256})=>({path,sha256}))))!==manifest.fingerprint)throw Error('Development manifest fingerprint mismatch');
+}
 function prepareWorkspace(task,options={}){
  const root=path.resolve(options.root||path.join(__dirname,'..'));
  const target=task?.params?.target||task?.target;
@@ -33,7 +43,10 @@ function prepareWorkspace(task,options={}){
  const workspace=path.join(workspaceRoot,task.id),directory=path.join(workspace,'source'),manifestPath=path.join(workspace,'manifest.json');
  assertNoLinks(workspaceRoot,workspace);
  if(fs.existsSync(workspace)){
+  assertNoLinks(workspace,manifestPath);
+  if(fs.statSync(manifestPath).size>1024*1024)throw Error('Development manifest exceeds limits');
   const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
+  validateManifest(manifest);
   if(manifest.taskId!==task.id||manifest.target!==target||manifest.source!==source)throw Error('Development workspace identity mismatch');
   assertNoLinks(workspace,directory);return {workspace,directory,manifestPath,manifest};
  }
@@ -99,7 +112,9 @@ function inspectWorkspace(prepared){
  fs.writeFileSync(path.join(prepared.workspace,'verification.json'),JSON.stringify(result,null,2));return result;
 }
 function buildSandboxPlan(prepared,config={}){
- if(typeof config.image!=='string'||!/^[a-z0-9][a-z0-9./:_-]*@sha256:[a-f0-9]{64}$/.test(config.image))throw Error('Sandbox requires a backend-configured digest-pinned Linux Node image');
+ validateManifest(prepared.manifest);
+ if(typeof config.image!=='string'||!IMAGE.test(config.image))throw Error('Sandbox requires a backend-configured digest-pinned Linux Node image');
+ if(!['docker','podman'].includes(config.engine||'docker'))throw Error('Unsupported sandbox engine');
  const source=path.resolve(prepared.directory);assertNoLinks(path.parse(source).root,source);
  if(source.includes(',')||/[\r\n]/.test(source))throw Error('Unsupported sandbox source path');
  const manifestFile=prepared.manifest.files.find(file=>file.path==='package.json');
@@ -109,26 +124,66 @@ function buildSandboxPlan(prepared,config={}){
  if(digest(fs.readFileSync(packageFile))!==manifestFile.sha256)throw Error('Sandbox test entrypoint was modified; independent review required');
  const pkg=JSON.parse(fs.readFileSync(packageFile,'utf8'));
  if(typeof pkg.scripts?.test!=='string'||!pkg.scripts.test.trim())throw Error('Source does not declare npm test');
- const name='dats-fixer-'+crypto.randomBytes(12).toString('hex');
- const args=['run','--rm','--pull=never','--name',name,'--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--pids-limit=64','--memory=256m','--memory-swap=256m','--cpus=1','--user=65534:65534','--ulimit','nofile=128:128','--ulimit','fsize=33554432:33554432','--tmpfs','/tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777','--tmpfs','/work:rw,nosuid,nodev,size=128m,mode=1777','--mount',`type=bind,source=${source},target=/source,readonly`,'--workdir=/work','--entrypoint=/bin/sh',config.image,'-c','cp -R /source/. /work/ && npm --offline --ignore-scripts --cache /tmp/npm-cache test'];
- return {executable:'docker',args,name,timeoutMs:60000,network:false,hostSourceReadOnly:true,command:'npm test (offline, no lifecycle hooks)'};
-}
-async function runSandboxTests(prepared,config={},signal){
- if(!config.image)return {testsExecuted:false,passed:false,reason:'No approved local digest-pinned sandbox image configured'};
- let plan;try{plan=buildSandboxPlan(prepared,config);}catch{return {testsExecuted:false,passed:false,reason:'Sandbox unavailable: project test entrypoint or image is unsupported'};}
- if(signal?.aborted)throw Error('Development task cancelled');
- // No inherited host environment or Docker configuration/credential directory.
- const env={};if(process.platform==='win32')env.SystemRoot=process.env.SystemRoot||'C:\\Windows';
- const result=await new Promise(resolve=>{
-  execFile(plan.executable,plan.args,{timeout:plan.timeoutMs,maxBuffer:256*1024,windowsHide:true,env,signal},(error,stdout,stderr)=>{
-   resolve({testsExecuted:!error||typeof error.code==='number',passed:!error,exitCode:typeof error?.code==='number'?error.code:error?null:0,timedOut:!!error?.killed,outputSha256:digest(String(stdout)+String(stderr)),reason:!error?'Isolated npm test passed':error?.code==='ENOENT'?'Docker executable unavailable':'Isolated npm test failed, timed out, or container unavailable'});
-  });
+ if(!Array.isArray(config.testEntrypoints)||!config.testEntrypoints.length||config.testEntrypoints.length>128)throw Error('Sandbox requires backend-reviewed trusted test entrypoints including their helper/import closure');
+ const protectedPaths=[...new Set(['package.json',...config.testEntrypoints,...['package-lock.json','npm-shrinkwrap.json'].filter(name=>prepared.manifest.files.some(file=>file.path===name))])];
+ const testEntrypoints=protectedPaths.map(name=>{
+  relativeFile(name);const file=prepared.manifest.files.find(entry=>entry.path===name);
+  if(!file)throw Error('Trusted test entrypoint is missing from original snapshot');
+  const full=path.join(source,...name.split('/'));assertNoLinks(source,full);
+  if(digest(fs.readFileSync(full))!==file.sha256)throw Error('Sandbox test entrypoint was modified; independent review required');
+  return {path:name,sha256:file.sha256};
  });
- // Killing a Docker client does not reliably stop its container. Always remove this exact container.
- await new Promise(resolve=>execFile('docker',['rm','--force',plan.name],{timeout:5000,maxBuffer:8192,windowsHide:true,env},()=>resolve()));
+ const allowed=new Set(prepared.manifest.files.map(file=>file.path)),current=[];
+ function inventory(folder,prefix=''){
+  for(const entry of fs.readdirSync(folder,{withFileTypes:true})){
+   const name=prefix+entry.name,full=path.join(folder,entry.name),stat=fs.lstatSync(full);
+   if(stat.isSymbolicLink())throw Error('Development symlinks are forbidden');
+   if(stat.isDirectory()){inventory(full,name+'/');continue;}
+   if(!stat.isFile()||stat.nlink!==1||!allowed.has(name))throw Error('Unexpected workspace file cannot be mounted');
+   const buffer=fs.readFileSync(full);
+   if(buffer.length>MAX_FILE||buffer.includes(0)||secret(buffer.toString('utf8')))throw Error('Unsafe workspace file cannot be mounted');
+   current.push({path:name,sha256:digest(buffer)});
+  }
+ }
+ inventory(source);
+ if(current.length!==allowed.size)throw Error('Development workspace files are missing');
+ const name='dats-fixer-'+crypto.randomBytes(12).toString('hex');
+ const marker='DATS_TEST_STARTED_'+crypto.randomBytes(16).toString('hex');
+ // Prove the requested limits actually reached the kernel before repository code.
+ const command='test "$(cat /sys/fs/cgroup/memory.max)" = 268435456 && test "$(cat /sys/fs/cgroup/memory.swap.max)" = 0 && test "$(cat /sys/fs/cgroup/pids.max)" = 64 && test "$(cat /sys/fs/cgroup/cpu.max)" = "100000 100000" && cp -R /source/. /work/ && printf "\\n'+marker+'\\n" && npm --offline --ignore-scripts --cache /tmp/npm-cache test';
+ const args=['run','--pull=never','--name',name,'--network=none','--ipc=none','--cgroupns=private','--log-driver=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--pids-limit=64','--memory=256m','--memory-swap=256m','--cpus=1','--user=65534:65534','--ulimit','nofile=128:128','--ulimit','fsize=33554432:33554432','--tmpfs','/tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777','--tmpfs','/work:rw,nosuid,nodev,size=128m,mode=1777','--mount',`type=bind,source=${source},target=/source,readonly`,'--workdir=/work','--entrypoint=/bin/sh',config.image,'-c',command];
+ return {executable:config.engine||'docker',args,name,marker,timeoutMs:60000,maxOutputBytes:256*1024,network:false,hostSourceReadOnly:true,command:'npm test (offline, no lifecycle hooks)',testEntrypoints,patchFingerprint:digest(JSON.stringify(current.sort((a,b)=>a.path.localeCompare(b.path))))};
+}
+async function runSandboxTests(prepared,config={},signal,adapters={}){
+ const persist=value=>{const evidence={testsExecuted:false,passed:false,readyToDeploy:false,...value};fs.writeFileSync(path.join(prepared.workspace,'sandbox-verification.json'),JSON.stringify(evidence,null,2));return evidence;};
+ // Invalidate any previous success before awaiting a new attempt's preflight.
+ persist({cancelled:!!signal?.aborted,reason:'Sandbox verification pending'});
  if(signal?.aborted)throw Error('Development task cancelled');
- const evidence={...result,command:plan.command,network:false,nonRoot:true,hostSourceReadOnly:true,timeoutMs:plan.timeoutMs,readyToDeploy:false};
- fs.writeFileSync(path.join(prepared.workspace,'sandbox-verification.json'),JSON.stringify(evidence,null,2));return evidence;
+ if(!config.image)return persist({reason:'No approved local digest-pinned sandbox image configured'});
+ let plan;try{plan=buildSandboxPlan(prepared,config);}catch{return persist({reason:'Sandbox unavailable: project test entrypoint, workspace or image is unsupported'});}
+ if(signal?.aborted)throw Error('Development task cancelled');
+ const execute=adapters.execute||executeBounded;
+ let readiness;
+ try{readiness=await probeSandboxReadiness(config,{execute,signal});}
+ catch(error){persist({cancelled:!!signal?.aborted,reason:signal?.aborted?'Sandbox preflight cancelled':'Sandbox preflight failed'});throw error;}
+ if(!readiness.ready)return persist({readiness,reason:'Isolated test sandbox blocked: '+readiness.code});
+ const env=cleanEnvironment(),bounded={timeout:5000,maxBuffer:8192,windowsHide:true,env};
+ let run={code:null,stdout:'',stderr:''},state=null,cleanupComplete=false;
+ try{
+  run=await execute(plan.executable,plan.args,{...bounded,timeout:plan.timeoutMs,maxBuffer:plan.maxOutputBytes,signal});
+  const inspection=await execute(plan.executable,['inspect','--format','{{json .State}}',plan.name],bounded);
+  if(inspection.code===0){try{state=JSON.parse(inspection.stdout);}catch{}}
+ }catch{run.spawnError='execution-error';}
+ finally{
+  // Abort only the run client. Cleanup must run without the cancelled signal.
+  try{cleanupComplete=(await execute(plan.executable,['rm','--force',plan.name],bounded)).code===0;}catch{}
+ }
+ const started=!!state&&typeof state.StartedAt==='string'&&!state.StartedAt.startsWith('0001-')&&Number.isFinite(Date.parse(state.StartedAt));
+ const testsExecuted=started&&String(run.stdout||'').split(/\r?\n/).includes(plan.marker);
+ const passed=testsExecuted&&run.code===0&&state.Running===false&&state.ExitCode===0&&!state.OOMKilled&&!state.Error&&!run.timedOut&&!run.outputLimited&&!run.aborted&&!signal?.aborted&&cleanupComplete;
+ const evidence=persist({testsExecuted,passed,cleanupComplete,recoveryContainer:cleanupComplete?null:plan.name,cancelled:!!signal?.aborted,exitCode:Number.isInteger(state?.ExitCode)?state.ExitCode:null,timedOut:!!run.timedOut,outputLimited:!!run.outputLimited,outputSha256:digest(String(run.stdout||'')+String(run.stderr||'')),reason:passed?'Isolated npm test passed':!cleanupComplete?'Sandbox container cleanup unconfirmed; operator recovery required':'Isolated tests failed or did not start under verified resource limits',readiness,command:plan.command,sourceFingerprint:prepared.manifest.fingerprint,patchFingerprint:plan.patchFingerprint,testEntrypoints:plan.testEntrypoints,network:false,nonRoot:true,hostSourceReadOnly:true,timeoutMs:plan.timeoutMs,maxOutputBytes:plan.maxOutputBytes});
+ if(signal?.aborted)throw Error('Development task cancelled');
+ return evidence;
 }
 async function verifyPatch(prepared,edits,options,artifact){
  const verification=inspectWorkspace(prepared);
@@ -141,7 +196,7 @@ async function verifyPatch(prepared,edits,options,artifact){
  const passed=verification.sandbox?.passed===true;
  return {status:passed?'completed':'incapable',reason:passed?'Development patch passed isolated npm tests; production deployment requires separate Commander approval':verification.checks.some(check=>check.passed===false)?'Development changes failed syntax validation':'Development patch prepared; isolated application tests still required',artifacts:[artifact],evidence:{edits,verification},needsVerification:!passed};
 }
-async function runDevelopmentTask(task,options={}){
+async function executeDevelopmentTask(task,options={}){
  if(options.signal?.aborted)throw Error('Development task cancelled');
  const prepared=prepareWorkspace(task,options),artifact={type:'development-workspace',path:prepared.workspace,sourceFingerprint:prepared.manifest.fingerprint};
  if(!fs.existsSync(path.join(prepared.workspace,'edits.json'))&&fs.existsSync(path.join(prepared.workspace,'pending-edits.json'))){
@@ -168,5 +223,18 @@ async function runDevelopmentTask(task,options={}){
  let proposal;try{proposal=typeof response==='string'?JSON.parse(response):response;}catch{throw Error('Development model returned invalid JSON');}
  if(proposal?.edits?.some(edit=>!files.some(file=>file.path===edit.path)))throw Error('Development model edited files outside supplied context');
  const edits=applyEdits(prepared,proposal);return verifyPatch(prepared,edits,options,artifact);
+}
+async function runDevelopmentTask(task,options={}){
+ if(options.signal?.aborted)throw Error('Development task cancelled');
+ const prepared=prepareWorkspace(task,options),lock=path.join(prepared.workspace,'.fixer-run.lock');assertNoLinks(prepared.workspace,lock);
+ const owner=JSON.stringify({pid:process.pid,nonce:crypto.randomBytes(16).toString('hex'),createdAt:new Date().toISOString()});
+ try{fs.writeFileSync(lock,owner,{flag:'wx',mode:0o600});}catch(error){if(error.code==='EEXIST')throw Error('Development task already active or requires verified lock recovery');throw error;}
+ try{return await executeDevelopmentTask(task,options);}
+ finally{
+  // A crash leaves the reservation closed. No blind TTL or PID-based lock stealing.
+  assertNoLinks(prepared.workspace,lock);
+  if(fs.readFileSync(lock,'utf8')!==owner)throw Error('Development task lock ownership changed; operator recovery required');
+  fs.unlinkSync(lock);
+ }
 }
 module.exports={TARGETS,prepareWorkspace,applyEdits,inspectWorkspace,buildSandboxPlan,runSandboxTests,runDevelopmentTask};

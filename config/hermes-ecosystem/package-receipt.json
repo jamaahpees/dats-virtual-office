@@ -1,0 +1,46 @@
+{
+  "package": "Hermes Ecosystem Planning Pack",
+  "version": "1.1",
+  "zip_sha256": "a0dea981b833ba33a871ab5ecd8672a5f35db2b67beb869218e78ff936e28867",
+  "adaptations": [
+    "Job example re-sealed using hep-canonical-json-v1; original remains in staging."
+  ],
+  "runtime_installed": false,
+  "files": [
+    {
+      "path": "schemas/job-spec.schema.json",
+      "upstream_sha256": "040b1def1a8afb8e96e35f8a0f8a575aea958db097e5210acd55a6c658d127e2",
+      "installed_sha256": "040b1def1a8afb8e96e35f8a0f8a575aea958db097e5210acd55a6c658d127e2"
+    },
+    {
+      "path": "schemas/question-ledger.schema.json",
+      "upstream_sha256": "3117d6984c7228c4fbb112eea66a58528d28eab40e1c9ccec275ba44dc92dce1",
+      "installed_sha256": "3117d6984c7228c4fbb112eea66a58528d28eab40e1c9ccec275ba44dc92dce1"
+    },
+    {
+      "path": "examples/job-code-plan.example.json",
+      "upstream_sha256": "6a661d8762268a8175396bf7412bafe7c99612bebe553b7bac0166c70184eca8",
+      "installed_sha256": "6a713d48581c3d8f2572677deab8405a28433f6e608d580495b6d65ed82809e5"
+    },
+    {
+      "path": "examples/question-ledger.example.json",
+      "upstream_sha256": "e1262323aa50f66b599bcf8f5ba03536734b9d34c93c0fd43eda2df01d90e760",
+      "installed_sha256": "e1262323aa50f66b599bcf8f5ba03536734b9d34c93c0fd43eda2df01d90e760"
+    },
+    {
+      "path": "examples/seven-skills-routing-proposal.json",
+      "upstream_sha256": "cdef558c612ee108b4db9e783ebc1cdb5beb10439162fa84332b84ea52916f32",
+      "installed_sha256": "cdef558c612ee108b4db9e783ebc1cdb5beb10439162fa84332b84ea52916f32"
+    },
+    {
+      "path": "examples/seven-skills-routing-cases.json",
+      "upstream_sha256": "b73e722af8d8fa181cf688560dcc7be60328bc2c56a545590a1b9fd13715bbea",
+      "installed_sha256": "b73e722af8d8fa181cf688560dcc7be60328bc2c56a545590a1b9fd13715bbea"
+    },
+    {
+      "path": "examples/skills-lock-proposal.json",
+      "upstream_sha256": "5e48e07193ff3df232ffc9639519335e510dc1bf8b792c1497104d0d85a5b472",
+      "installed_sha256": "5e48e07193ff3df232ffc9639519335e510dc1bf8b792c1497104d0d85a5b472"
+    }
+  ]
+}

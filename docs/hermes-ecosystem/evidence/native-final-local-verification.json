@@ -1,0 +1,20 @@
+{
+  "observed_at": "2026-10-13T23:25:32.348086+00:00",
+  "result": "PASS",
+  "command": "npm test",
+  "exit_code": 0,
+  "native_group": {
+    "tests": 43,
+    "pass": 42,
+    "fail": 0,
+    "skip": 1
+  },
+  "windows_skips": [
+    "native symbolic lock: symlink privilege unavailable",
+    "executor O_NOFOLLOW: Linux only"
+  ],
+  "log_sha256": "f824f05df883a8c853da3f7165358cb898675db28a2c0ba0191b70f430b370ea",
+  "secret_scan": "configured private values absent from publication files; env references and public SSH fingerprint excluded",
+  "private_files_gitignored": true,
+  "browser_gpu_qa": false
+}

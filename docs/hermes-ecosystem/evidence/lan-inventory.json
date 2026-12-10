@@ -1,0 +1,22 @@
+{
+  "os": "Linux-7.0.2-6-pve-x86_64-with-glibc2.41",
+  "python": "3.13.5",
+  "uid": 0,
+  "cpu": 8,
+  "disk_free": 89901305856,
+  "meminfo": [
+    "MemTotal:        8009268 kB",
+    "MemAvailable:    5164672 kB"
+  ],
+  "tools": {
+    "git": "/usr/bin/git",
+    "uv": null,
+    "hermes": null,
+    "node": null,
+    "docker": null
+  },
+  "hermes_paths": [],
+  "host": "192.168.1.38",
+  "host_key": "SHA256:oiubs3tn5nMIAmVuVaGZoJ3dM2Xm/DdsLG8mQLHHSp0",
+  "trust": "TOFU pinned from user-supplied LAN target; not independently verified"
+}

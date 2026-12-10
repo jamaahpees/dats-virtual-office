@@ -18,7 +18,7 @@ Gunakan port lain bila diperlukan: `npm run dev -- --port 12802`. Server mengika
 
 Sesi pengembangan saat ini memakai `http://127.0.0.1:12801`. Jalur Tailscale menghubungkan backend lokal ke VPS; server dashboard sendiri belum dipublikasikan ke tailnet atau internet.
 
-Konfigurasi lokal mesin ini menunjuk NOC Tencent dan dokumen SSH CT105 di luar repository. `HERMES_SSH_HOSTKEY_SHA256` mengunci identitas host sebelum autentikasi. Python dengan Paramiko diperlukan untuk adapter; tidak perlu Hermes kedua di PC. Jangan menyalin password, key SSH, token sesi, atau `.env` production ke source/browser.
+Konfigurasi lokal mesin ini menunjuk NOC Tencent melalui `NOC_BASE_URL` dan dokumen SSH CT105 di luar repository. `.env.local` juga menyimpan path key dan pin host untuk bridge Hermes serta target Observer yang sudah tervalidasi lokal. `HERMES_SSH_HOSTKEY_SHA256` mengunci identitas host sebelum autentikasi. Python dengan Paramiko diperlukan untuk adapter; tidak perlu Hermes kedua di PC. NOC login menggunakan autentikasi interaktif relay; jangan menyalin `.env` backend NOC, password, key SSH, token sesi, atau secret ke source/browser.
 
 Login panel menggunakan password, TOTP, dan Turnstile NOC. Token sesi upstream/trusted-device tidak dikirim ke browser. Cookie relay bersifat HttpOnly/SameSite Strict; CSRF dan pemeriksaan Origin melindungi mutasi dan handshake WebSocket. Turnstile harus mendukung hostname lokal yang digunakan; perubahan konfigurasi upstream memerlukan keputusan Commander. Jangan melewati autentikasi. Backend ini belum disiapkan sebagai server publik.
 

@@ -1,0 +1,41 @@
+{
+  "schema_version": "design-1",
+  "status": "proposed_not_enforced",
+  "engine_owner": "Hermes",
+  "profile_catalog_initial_size": 100,
+  "profile_registry_fixed_limit": null,
+  "worker_concurrency": 3,
+  "active_writers_per_profile_home": 1,
+  "max_delegation_depth": 1,
+  "oracle_max_critique_rounds": 2,
+  "approval_ttl_seconds_proposal": 600,
+  "budget_example": {
+    "total_tokens": 50000,
+    "max_input_tokens": 30000,
+    "max_output_tokens": 12000,
+    "max_reasoning_tokens": 8000,
+    "max_model_calls": 12,
+    "max_tool_calls": 60,
+    "max_cost_usd": 2,
+    "max_wall_seconds": 900,
+    "max_retries": 2,
+    "max_delegation_depth": 1
+  },
+  "require_independent_reviewer": true,
+  "deny_self_approval": true,
+  "identity_from_model_is_authority": false,
+  "deny_shell_passthrough_production": true,
+  "deny_missing_target_policy_or_receipt": true,
+  "deny_privileged_worker": true,
+  "deny_shared_host_env": true,
+  "external_effect_timeout_action": "uncertain_then_readonly_reconcile",
+  "live_trading_enabled": false,
+  "production_executor_enabled": false,
+  "template_configs_executable": false,
+  "levels": {
+    "L0": "scoped read-only",
+    "L1": "authorized isolated reversible work",
+    "L2": "specific external/staging authority",
+    "L3": "action-bound human approval"
+  }
+}

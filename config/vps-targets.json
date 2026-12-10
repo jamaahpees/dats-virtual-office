@@ -32,7 +32,11 @@
         {"kind": "service", "runner": "docker", "container": "9router"},
         {"kind": "service", "runner": "docker", "container": "10router"},
         {"kind": "errors", "runner": "docker-logs", "container": "9router", "lines": 200},
-        {"kind": "dependencies", "runner": "tcp", "host": "127.0.0.1", "port": 20128}
+        {"kind": "dependencies", "runner": "tcp", "host": "127.0.0.1", "port": 20128},
+        {"kind": "storage", "runner": "disk", "mount": "/"},
+        {"kind": "storage", "runner": "docker-df"},
+        {"kind": "storage", "runner": "docker-size", "container": "9router"},
+        {"kind": "storage", "runner": "docker-size", "container": "10router"}
       ]
     },
     "truenas": {

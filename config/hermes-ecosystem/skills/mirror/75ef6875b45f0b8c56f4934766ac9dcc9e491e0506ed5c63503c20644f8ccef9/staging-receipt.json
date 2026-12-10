@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "bundle_sha256": "75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9",
+  "status": "review_required",
+  "installed": false,
+  "active_verified": false,
+  "native_scanner_verified": false,
+  "files": [
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/grill-me/SKILL.md",
+      "sha256": "93a7876a4d3b54b65cf347428794bfe908090ee770c05ac09628910a149e1579",
+      "bytes": 1256
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/grill-me/adaptation.json",
+      "sha256": "ab54a84ca0086d192a515746236d582739998a6bb8ecc382b3a18b826c64d510",
+      "bytes": 992
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/grill-me/licenses/LICENSE",
+      "sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+      "bytes": 1068
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/grilling/SKILL.md",
+      "sha256": "0c8bd0ffe46eeae996f15bcde4dbdcee79a29b40cd5b498e13cf56035f26368e",
+      "bytes": 1355
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/grilling/adaptation.json",
+      "sha256": "83a68dd18b13c2c3f6dee57e98aa02f91e3f0dbfd7d5042a10297aa32d957bbf",
+      "bytes": 975
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/grilling/licenses/LICENSE",
+      "sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+      "bytes": 1068
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/improve-codebase-architecture/SKILL.md",
+      "sha256": "6e95da4d4f4471743c55857824f2dd5a254c8c5e348a823f9ae9d434cc63fe53",
+      "bytes": 1484
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/improve-codebase-architecture/adaptation.json",
+      "sha256": "ce62a89aa5f2be9b1b23baef15ad47cade78d69a369d037d4e5d954b071f95a5",
+      "bytes": 1079
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/improve-codebase-architecture/licenses/LICENSE",
+      "sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+      "bytes": 1068
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/codebase-design/SKILL.md",
+      "sha256": "f412022fd0e672f35d0a41fd2c1338563ae8a3c2e93013b6390892d6b53b34fe",
+      "bytes": 1395
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/codebase-design/adaptation.json",
+      "sha256": "cf0a102b85086a368c5103e94ec4b0a6bc9d6a9c5635b4649878191f297519fd",
+      "bytes": 988
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/codebase-design/licenses/LICENSE",
+      "sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+      "bytes": 1068
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/domain-modeling/SKILL.md",
+      "sha256": "2bb5919a7417d8dabe168c5fb51f3e32fc11191d14f0a762154ab72174e6ab1f",
+      "bytes": 1361
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/domain-modeling/adaptation.json",
+      "sha256": "9001e5acf3ee1578ead206dce87272fc9b21aee9757e8c44ad80ec5b75204526",
+      "bytes": 988
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/domain-modeling/licenses/LICENSE",
+      "sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+      "bytes": 1068
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/frontend-design/SKILL.md",
+      "sha256": "f3f79c122b778200dc0355f60caba9319bec4cd003583c7987be461ca87c1a81",
+      "bytes": 1483
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/frontend-design/adaptation.json",
+      "sha256": "4afb7f463165d472961531b35f8e336533e9a804c025f1d42f4e1c6edda4337a",
+      "bytes": 976
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/frontend-design/licenses/THIRD_PARTY_NOTICES.md",
+      "sha256": "a8ff7a84dee9dfb42ab448de281784387ceafdf63881b7c070ee2de7f6ed865c",
+      "bytes": 46162
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/frontend-design/licenses/LICENSE.txt",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "bytes": 10174
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/performance/SKILL.md",
+      "sha256": "1b7fda0f96f0e35cca0205a8bd81de9356fcae2556c76e7e785c2df15b5cf8b9",
+      "bytes": 1456
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/performance/adaptation.json",
+      "sha256": "a246eab25cc42ebf88d168a6a1a656b582c86aeead16f427aada09b499c5f48e",
+      "bytes": 980
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/performance/licenses/LICENSE",
+      "sha256": "c122223ac43e86421958e18623979942c21b642951e2e3736dcb63eff13587c3",
+      "bytes": 1068
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/accessibility/SKILL.md",
+      "sha256": "aed0dc756e4f541eb5564049ecfecb8396d2da52dce4f252d70a98d82577c0ab",
+      "bytes": 1485
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/accessibility/adaptation.json",
+      "sha256": "32102a084d245a1e27562aaf4584e695ed84b9d5cd0f6b75a5413061c345d1fa",
+      "bytes": 984
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/accessibility/licenses/LICENSE",
+      "sha256": "c122223ac43e86421958e18623979942c21b642951e2e3736dcb63eff13587c3",
+      "bytes": 1068
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/core-web-vitals/SKILL.md",
+      "sha256": "ebfa8f4acab668b5139e129d1feeacf94e5287d0fb5ab63a3c1d97b7db187843",
+      "bytes": 1211
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/core-web-vitals/adaptation.json",
+      "sha256": "baaf16f32882403f074c9adaba2e4042bdac2bdda74846368218388a7e973c48",
+      "bytes": 988
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/core-web-vitals/licenses/LICENSE",
+      "sha256": "c122223ac43e86421958e18623979942c21b642951e2e3736dcb63eff13587c3",
+      "bytes": 1068
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/web-quality-audit/SKILL.md",
+      "sha256": "f484e692637e7be8f474794c0fa5f7e2330fa3bbdfeaf7e086e921abfe6635e5",
+      "bytes": 1217
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/web-quality-audit/adaptation.json",
+      "sha256": "21460a7a23fa6315e8325e766dd4406c0691b2a8458be0fc3e33703164eeea2e",
+      "bytes": 992
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/web-quality-audit/licenses/LICENSE",
+      "sha256": "c122223ac43e86421958e18623979942c21b642951e2e3736dcb63eff13587c3",
+      "bytes": 1068
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/seo/SKILL.md",
+      "sha256": "689c5ec25382b6cea4cd9d24233296e1bce42ad02eacb50865594307e400c27f",
+      "bytes": 1175
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/seo/adaptation.json",
+      "sha256": "a1bb690616bacd73bd04e292febb6ddaa869315a6d948f429b70a3efe98bb63f",
+      "bytes": 964
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/seo/licenses/LICENSE",
+      "sha256": "c122223ac43e86421958e18623979942c21b642951e2e3736dcb63eff13587c3",
+      "bytes": 1068
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/best-practices/SKILL.md",
+      "sha256": "35f1df5eee6526e98c16db358f774315519b2bebeda40713763125e69f6cf7fc",
+      "bytes": 1208
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/best-practices/adaptation.json",
+      "sha256": "73d47ddd863a3249692085771e1f62e4fad322d6590d62afa78a09942bc0ca5c",
+      "bytes": 986
+    },
+    {
+      "path": "mirror/75ef6875b45f0b8c56f4934766ac9dcc9e491e0506ed5c63503c20644f8ccef9/best-practices/licenses/LICENSE",
+      "sha256": "c122223ac43e86421958e18623979942c21b642951e2e3736dcb63eff13587c3",
+      "bytes": 1068
+    }
+  ],
+  "skills": [
+    "grill-me",
+    "grilling",
+    "improve-codebase-architecture",
+    "codebase-design",
+    "domain-modeling",
+    "frontend-design",
+    "performance",
+    "accessibility",
+    "core-web-vitals",
+    "web-quality-audit",
+    "seo",
+    "best-practices"
+  ]
+}

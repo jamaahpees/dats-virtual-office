@@ -1,0 +1,24 @@
+{
+  "upstream_body": "quarantine/addyosmani--web-quality-skills/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/performance/SKILL.md",
+  "upstream_sha256": "b0c220185d88c61f7770eb127d8facf86c86d2dd1fd82b86e15a4965a0137265",
+  "adapted_sha256": "1b7fda0f96f0e35cca0205a8bd81de9356fcae2556c76e7e785c2df15b5cf8b9",
+  "native_name": "dats-performance",
+  "native_tools": {
+    "Skill": "skill_view",
+    "catalogue": "skills_list",
+    "Read/Grep/Glob/Bash/Task": "not_granted_by_skill"
+  },
+  "metadata_removed": [
+    "required_environment_variables",
+    "required_credential_files",
+    "allowed-tools"
+  ],
+  "upstream_disable_model_invocation": false,
+  "implicit_execution": false,
+  "env_passthrough": [],
+  "dependencies": [],
+  "remote_includes": [],
+  "reported_scanner_disposition": "not_run",
+  "native_scanner": "not_run",
+  "adaptation": "Scoped native Markdown workflow; original bytes kept in quarantine. No auto-spawn/CDN/floating fetch or permission inheritance."
+}

@@ -1,0 +1,22 @@
+{
+  "evidence_id": "E24",
+  "date": "2026-10-14",
+  "scope": "local development tree only; no remote services, deployment, commit, push, or cutover",
+  "commands": [
+    {"command": "npm ci", "exit_code": 0, "result": "38 packages added; 39 audited; 0 vulnerabilities"},
+    {"command": "node --test tests/office-orchestrator.test.cjs tests/hermes-control-api.test.cjs tests/hermes-server-control.test.cjs", "exit_code": 0, "tests": 41, "passed": 41, "failed": 0, "skipped": 0},
+    {"command": "node --test --test-name-pattern='concurrent SQLite clients cannot oversubscribe' tests/hermes-budget-router.test.cjs", "repetitions": 5, "all_passed": true, "result": "worker exit is awaited after SQLite close before temporary-directory cleanup"},
+    {"command": "npm test", "exit_code": 0, "result": "syntax/config checks and all DATS Office test groups passed; one Windows symlink-privilege test was skipped"},
+    {"command": "npm run dev", "result": "startup banner confirmed 127.0.0.1:12801; GET / returned HTTP 200 and DATS Base HTML; server stopped after smoke test"}
+  ],
+  "initial_failure_and_resolution": {
+    "failure": "Full npm test exposed EPERM while removing a temporary budget database directory; the concurrent-client test resolved on the worker message before its finally block closed SQLite.",
+    "change": "The test now waits for worker exit, which occurs after the connection closes, before fixture cleanup.",
+    "verification": "Focused concurrency test passed five consecutive runs; subsequent full npm test exited 0."
+  },
+  "limits": [
+    "Windows could not exercise the privileged symlink rejection case; directory junction coverage passed.",
+    "No rootless Docker/Podman executable or WSL distribution was available, so sandboxed coding acceptance remains blocked.",
+    "Tests and local HTTP smoke do not establish Hermes operational task cutover, remote staging, production behavior, or public network access."
+  ]
+}

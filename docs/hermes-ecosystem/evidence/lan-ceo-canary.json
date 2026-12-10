@@ -1,0 +1,13 @@
+[
+  {
+    "kind": "ceo-planner",
+    "requestedCombo": "dashboard-ceo-oracle",
+    "accepted": true,
+    "result": {
+      "text": "{\"reply\":\"Hermes LAN siap\",\"steps\":[]}",
+      "model": "dashboard-ceo-oracle",
+      "combo": "dashboard-ceo-oracle",
+      "tools_enabled": false
+    }
+  }
+]

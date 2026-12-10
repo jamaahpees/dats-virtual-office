@@ -1,0 +1,27 @@
+{
+  "schema_version": "design-1",
+  "status": "inventory_required",
+  "target_id": "example-vps-staging",
+  "project_id": "example-project",
+  "environment": "staging",
+  "protocol": "ssh",
+  "host": null,
+  "port": 22,
+  "service_account": null,
+  "credential_ref": null,
+  "host_key_sha256": null,
+  "allowed_services": [],
+  "read_actions": [
+    "service_status",
+    "bounded_sanitized_logs",
+    "registered_health_probe"
+  ],
+  "mutate_actions": [],
+  "arbitrary_command_supported": false,
+  "approval_required_before_mutation": true,
+  "max_mutate_actions": 1,
+  "timeout_seconds": 15,
+  "rate_limit_per_minute": 6,
+  "cooldown_seconds": 300,
+  "rollback_ref": null
+}

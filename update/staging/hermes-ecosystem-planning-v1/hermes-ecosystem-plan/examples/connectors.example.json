@@ -1,0 +1,46 @@
+{
+  "schema_version": "design-1",
+  "status": "not_configured",
+  "connectors": [
+    {
+      "id": "gdrive",
+      "enabled": false,
+      "auth_ref": null,
+      "oauth_scopes_proposed": [
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "selected_resource_ids": [],
+      "methods_enabled_after_probe": [
+        "metadata",
+        "download_binary",
+        "export_native_doc"
+      ],
+      "mutation_methods_disabled": [
+        "upload",
+        "update",
+        "share",
+        "delete"
+      ],
+      "require_actual_content_before_claiming_read": true,
+      "shortcut_and_acl_checks": true
+    },
+    {
+      "id": "gemini",
+      "enabled": false,
+      "route": "Hermes_provider_registry_or_verified_9Router",
+      "model_id": null,
+      "secret_ref": null,
+      "origin_allowlist": [
+        "https://generativelanguage.googleapis.com"
+      ],
+      "structured_output_probe_required": true,
+      "usage_meter_probe_required": true,
+      "cache_support_probe_required": true,
+      "secret_data_allowed": false,
+      "data_classification_allowlist": [
+        "public",
+        "approved_internal"
+      ]
+    }
+  ]
+}

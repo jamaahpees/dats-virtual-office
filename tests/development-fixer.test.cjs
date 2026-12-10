@@ -82,7 +82,7 @@ test('sandbox is disabled without backend configuration and requires pinned imag
  const {root,task}=fixture(t),prepared=prepareWorkspace(task,{root}),image='node@sha256:'+'a'.repeat(64);
  assert.equal((await runSandboxTests(prepared)).testsExecuted,false);
  assert.throws(()=>buildSandboxPlan(prepared,{image:'node:latest'}),/digest-pinned/);
- const plan=buildSandboxPlan(prepared,{image});
+ const plan=buildSandboxPlan(prepared,{image,testEntrypoints:['malicious.js']});
  for(const guard of ['--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--user=65534:65534','--pull=never','--memory=256m','--pids-limit=64'])assert.ok(plan.args.includes(guard));
  assert.equal(plan.timeoutMs,60000);assert.equal(plan.hostSourceReadOnly,true);
  assert.ok(plan.args.some(arg=>arg.includes('target=/source,readonly')));
@@ -90,7 +90,7 @@ test('sandbox is disabled without backend configuration and requires pinned imag
  assert.equal(plan.args.some(arg=>arg==='--env'||arg==='--env-file'),false);
  assert.match(plan.args.at(-1),/npm --offline --ignore-scripts/);
  applyEdits(prepared,{summary:'Changing tests',edits:[{path:'package.json',content:'{"scripts":{"test":"exit 0"}}'}]});
- assert.throws(()=>buildSandboxPlan(prepared,{image}),/entrypoint was modified/);
+ assert.throws(()=>buildSandboxPlan(prepared,{image,testEntrypoints:['malicious.js']}),/entrypoint was modified/);
  assert.equal((await runSandboxTests(prepared,{image})).testsExecuted,false);
 });
 test('snapshot publication ignores interrupted staging directories',t=>{
@@ -99,4 +99,112 @@ test('snapshot publication ignores interrupted staging directories',t=>{
  const prepared=prepareWorkspace(task,{root});
  assert.equal(prepared.manifest.taskId,task.id);assert.ok(fs.existsSync(prepared.manifestPath));
  assert.equal(fs.existsSync(path.join(prepared.directory,'partial.txt')),false);
+});
+
+test('sandbox requires trusted test closure and rejects weakened test sources or unexpected mounted files',t=>{
+ const {root,task}=fixture(t),prepared=prepareWorkspace(task,{root}),image='node@sha256:'+'a'.repeat(64);
+ assert.throws(()=>buildSandboxPlan(prepared,{image}),/trusted test entrypoints/);
+ applyEdits(prepared,{summary:'Weaken tests',edits:[{path:'malicious.js',content:'process.exit(0);'}]});
+ assert.throws(()=>buildSandboxPlan(prepared,{image,testEntrypoints:['malicious.js']}),/entrypoint was modified/);
+ fs.writeFileSync(path.join(prepared.directory,'malicious.js'),fs.readFileSync(path.join(root,'projects/preskal/production-web/malicious.js')));
+ fs.writeFileSync(path.join(prepared.directory,'unexpected.js'),'unexpected');
+ assert.throws(()=>buildSandboxPlan(prepared,{image,testEntrypoints:['malicious.js']}),/Unexpected workspace file/);
+});
+
+test('sandbox numeric daemon failure is not evidence tests ran and cleanup failure prevents success',async t=>{
+ const {root,task}=fixture(t),prepared=prepareWorkspace(task,{root}),image='node@sha256:'+'a'.repeat(64);
+ const calls=[];
+ const execute=async (engine,args)=>{
+  calls.push(args);
+  if(args[0]==='info')return {code:0,stdout:JSON.stringify({OSType:'linux',SecurityOptions:['name=rootless'],CgroupVersion:'2',CgroupDriver:'systemd'})};
+  if(args[0]==='image')return {code:0,stdout:JSON.stringify([{Id:'sha256:'+'b'.repeat(64),RepoDigests:[image],Os:'linux'}])};
+  return {code:125,stdout:'',stderr:'sensitive daemon error'};
+ };
+ const result=await runSandboxTests(prepared,{image,testEntrypoints:['malicious.js']},undefined,{execute});
+ assert.equal(result.testsExecuted,false);assert.equal(result.passed,false);assert.equal(result.cleanupComplete,false);
+ assert.equal(JSON.stringify(result).includes('sensitive daemon'),false);
+ assert.equal(calls.filter(args=>args[0]==='rm').length,1);
+ assert.equal(calls.find(args=>args[0]==='rm')[2],calls.find(args=>args[0]==='run')[calls.find(args=>args[0]==='run').indexOf('--name')+1]);
+});
+
+function sandboxExecutor(image,behavior={}){
+ const calls=[];let name;
+ const execute=async (engine,args,options)=>{
+  calls.push({engine,args,options});
+  if(args[0]==='info')return {code:0,stdout:JSON.stringify({OSType:'linux',SecurityOptions:['name=rootless'],CgroupVersion:'2',CgroupDriver:'systemd'})};
+  if(args[0]==='image')return {code:0,stdout:JSON.stringify([{Id:'sha256:'+'b'.repeat(64),RepoDigests:[image],Os:'linux'}])};
+  if(args[0]==='run'){
+   name=args[args.indexOf('--name')+1];behavior.onRun?.();
+   const marker=args.at(-1).match(/DATS_TEST_STARTED_[a-f0-9]{32}/)[0];
+   return {code:0,stdout:'\n'+marker+'\nfixture output',...behavior.run};
+  }
+  assert.equal(args.at(-1),name);
+  if(args[0]==='inspect')return {code:0,stdout:JSON.stringify({StartedAt:'2026-10-14T01:00:00Z',Running:false,ExitCode:0,OOMKilled:false,Error:'',...behavior.state})};
+  assert.equal(args[0],'rm');return {code:behavior.cleanupFailure?1:0};
+ };
+ return {execute,calls};
+}
+test('sandbox evidence requires actual command marker, terminal state, bounded output and exact cleanup',async t=>{
+ const {root,task}=fixture(t),prepared=prepareWorkspace(task,{root}),image='node@sha256:'+'a'.repeat(64),config={image,testEntrypoints:['malicious.js']};
+ const fixtureRun=sandboxExecutor(image),result=await runSandboxTests(prepared,config,undefined,fixtureRun);
+ assert.equal(result.passed,true);assert.equal(result.testsExecuted,true);assert.equal(result.cleanupComplete,true);assert.equal(result.readyToDeploy,false);
+ assert.equal(result.patchFingerprint.length,64);assert.equal(result.testEntrypoints.length,2);
+ assert.equal(fs.existsSync(path.join(prepared.directory,'EXECUTED')),false,'Fixture adapter must not execute repository code');
+ for(const behavior of [{run:{stdout:''}},{run:{outputLimited:true}},{state:{Running:true}},{state:{OOMKilled:true}},{state:{StartedAt:'0001-01-01T00:00:00Z'}},{cleanupFailure:true}]){
+  assert.equal((await runSandboxTests(prepared,config,undefined,sandboxExecutor(image,behavior))).passed,false);
+ }
+ const run=fixtureRun.calls.find(c=>c.args[0]==='run');
+ assert.equal(run.options.timeout,60000);assert.equal(run.options.maxBuffer,256*1024);
+ for(const guard of ['--network=none','--cgroupns=private','--ipc=none','--log-driver=none'])assert.ok(run.args.includes(guard));
+ assert.match(run.args.at(-1),/memory\.max/);assert.match(run.args.at(-1),/pids\.max/);assert.match(run.args.at(-1),/cpu\.max/);
+});
+test('sandbox cancellation always records evidence and removes container without aborted signal',async t=>{
+ const {root,task}=fixture(t),prepared=prepareWorkspace(task,{root}),image='node@sha256:'+'a'.repeat(64),controller=new AbortController();
+ const executor=sandboxExecutor(image,{onRun:()=>controller.abort(),run:{code:null,aborted:true}});
+ await assert.rejects(runSandboxTests(prepared,{image,testEntrypoints:['malicious.js']},controller.signal,executor),/cancelled/);
+ const cleanup=executor.calls.find(c=>c.args[0]==='rm');assert.equal(cleanup.options.signal,undefined);
+ const evidence=JSON.parse(fs.readFileSync(path.join(prepared.workspace,'sandbox-verification.json'),'utf8'));
+ assert.equal(evidence.cancelled,true);assert.equal(evidence.passed,false);assert.equal(evidence.cleanupComplete,true);
+});
+
+test('late cancellation cannot leave passing evidence even if the command returned zero',async t=>{
+ const {root,task}=fixture(t),prepared=prepareWorkspace(task,{root}),image='node@sha256:'+'a'.repeat(64),controller=new AbortController();
+ await assert.rejects(runSandboxTests(prepared,{image,testEntrypoints:['malicious.js']},controller.signal,sandboxExecutor(image,{onRun:()=>controller.abort()})),/cancelled/);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(prepared.workspace,'sandbox-verification.json'),'utf8')).passed,false);
+});
+
+test('preflight cancellation replaces stale passing evidence without launching a container',async t=>{
+ const {root,task}=fixture(t),prepared=prepareWorkspace(task,{root}),image='node@sha256:'+'a'.repeat(64),controller=new AbortController();
+ const evidenceFile=path.join(prepared.workspace,'sandbox-verification.json');
+ fs.writeFileSync(evidenceFile,JSON.stringify({passed:true,testsExecuted:true}));
+ let calls=0;
+ const execute=async()=>{calls++;controller.abort();return {code:1};};
+ await assert.rejects(runSandboxTests(prepared,{image,testEntrypoints:['malicious.js']},controller.signal,{execute}),/cancelled/);
+ const evidence=JSON.parse(fs.readFileSync(evidenceFile,'utf8'));
+ assert.equal(evidence.passed,false);assert.equal(evidence.testsExecuted,false);assert.equal(evidence.cancelled,true);assert.equal(calls,1);
+});
+
+test('unconfirmed cleanup identifies only the exact owned sandbox for manual recovery',async t=>{
+ const {root,task}=fixture(t),prepared=prepareWorkspace(task,{root}),image='node@sha256:'+'a'.repeat(64);
+ const adapter=sandboxExecutor(image,{cleanupFailure:true});
+ const evidence=await runSandboxTests(prepared,{image,testEntrypoints:['malicious.js']},undefined,adapter);
+ assert.match(evidence.recoveryContainer,/^dats-fixer-[a-f0-9]{24}$/);
+ assert.equal(evidence.recoveryContainer,adapter.calls.find(c=>c.args[0]==='rm').args.at(-1));
+ assert.equal(evidence.passed,false);
+});
+test('development rejects corrupted recovered manifests and symlink metadata',t=>{
+ const {root,task}=fixture(t),prepared=prepareWorkspace(task,{root});
+ const manifest={...prepared.manifest,files:[...prepared.manifest.files,{path:'../outside.js',sha256:'a'.repeat(64),bytes:2}]};
+ fs.writeFileSync(prepared.manifestPath,JSON.stringify(manifest));
+ assert.throws(()=>prepareWorkspace(task,{root}),/manifest|path/i);
+ fs.unlinkSync(prepared.manifestPath);const outside=path.join(root,'outside-manifest.json');fs.writeFileSync(outside,JSON.stringify(prepared.manifest));
+ try{fs.symlinkSync(outside,prepared.manifestPath,'file');}catch(error){if(process.platform==='win32'&&error.code==='EPERM')return;throw error;}
+ assert.throws(()=>prepareWorkspace(task,{root}),/symlinks/);
+});
+test('concurrent execution of one development task cannot request two model patches',async t=>{
+ const {root,task}=fixture(t);let release,entered;const waiting=new Promise(resolve=>release=resolve),started=new Promise(resolve=>entered=resolve);let calls=0;
+ const options={root,invokeModel:async()=>{calls++;if(calls>1)throw Error('Duplicate model invocation');entered();await waiting;return {summary:'Unique patch',edits:[{path:'app.js',content:'export const health = false;'}]};}};
+ const first=runDevelopmentTask(task,options);await started;
+ try{await assert.rejects(runDevelopmentTask(task,options),/already active/);}finally{release();await first;}
+ assert.equal(calls,1);
 });

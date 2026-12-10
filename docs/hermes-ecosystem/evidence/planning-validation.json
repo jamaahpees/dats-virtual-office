@@ -1,0 +1,19 @@
+{
+  "status": "static_planning_validation_pass",
+  "date": "2026-10-13",
+  "todo_count": 80,
+  "dag_acyclic": true,
+  "json_schema": "2020-12",
+  "schema_validator": "jsonschema 4.26.0",
+  "example_jobs_valid": 3,
+  "negative_schema_cases_rejected": 5,
+  "question_ledger_valid": true,
+  "budget_examples_consistent": true,
+  "config_templates_not_executable": true,
+  "runtime_or_security_enforcement_tested": false,
+  "hermes_or_vps_or_skill_install_or_deploy_executed": false,
+  "seven_skills_mapped": 7,
+  "static_routing_cases_passed": 12,
+  "runtime_skill_routing_tested": false,
+  "remote_guideline_floating_fetch_disabled_in_proposal": true
+}

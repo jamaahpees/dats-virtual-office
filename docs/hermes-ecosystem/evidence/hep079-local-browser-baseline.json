@@ -1,0 +1,49 @@
+{
+  "evidence_id": "E23",
+  "date": "2026-10-14",
+  "scope": "local laboratory baseline only; not a field canary or performance-improvement claim",
+  "application": {
+    "origin": "http://127.0.0.1:12801/",
+    "http_status_all_runs": 200,
+    "dist_file_count": 74,
+    "dist_tree_sha256": "9e35e1f23a25ce53dfbf7dcf051d3d0dadb7873555786257b771bc662e39fb91"
+  },
+  "environment": {
+    "browser": "Google Chrome",
+    "browser_version": "154.0.8037.98",
+    "mode": "headless",
+    "os": "Windows",
+    "viewport_css_px": [1440, 900],
+    "device_scale_factor": 1,
+    "webgl_renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009BA4) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "server": "same local Node dev server; loopback network",
+    "repetitions": 3,
+    "cache_policy": "fresh browser process/context per run; server kept warm"
+  },
+  "measurements": {
+    "runs": [
+      {"dom_content_loaded_ms": 323.4, "load_event_ms": 3571.0, "navigation_transfer_bytes": 35340, "resource_count": 39, "resource_transfer_bytes": 2697165, "canvas_px": [1440, 836], "webgl": true, "raf_fps_2s": 29.0, "page_errors": 0},
+      {"dom_content_loaded_ms": 318.0, "load_event_ms": 794.9, "navigation_transfer_bytes": 35340, "resource_count": 39, "resource_transfer_bytes": 2697165, "canvas_px": [1440, 836], "webgl": true, "raf_fps_2s": 24.0, "page_errors": 0},
+      {"dom_content_loaded_ms": 260.6, "load_event_ms": 846.9, "navigation_transfer_bytes": 35340, "resource_count": 39, "resource_transfer_bytes": 2697165, "canvas_px": [1440, 836], "webgl": true, "raf_fps_2s": 21.5, "page_errors": 0}
+    ],
+    "median": {
+      "dom_content_loaded_ms": 318.0,
+      "load_event_ms": 846.9,
+      "navigation_transfer_bytes": 35340,
+      "resource_count": 39,
+      "resource_transfer_bytes": 2697165,
+      "raf_fps_2s": 24.0,
+      "page_errors": 0
+    }
+  },
+  "trace": "hep079-chrome-local-trace.zip",
+  "known_variation": "The first load took 3.57 s while later loads took 0.79-0.85 s; the page includes an external prayer-location request whose latency can vary.",
+  "limitations": [
+    "one Windows machine/browser/GPU only; no low-end or mobile device",
+    "headless RAF rate is not a visible-window user-perceived frame-rate guarantee",
+    "loopback load excludes field network, proxy, TLS, CDN, and remote Hermes latency",
+    "no pre-change comparison, repeated-day baseline, lab/field comparison, or regression threshold",
+    "trace records Playwright browser actions, not a full GPU profiling capture"
+  ],
+  "result": "Partial baseline recorded; HEP-079 remains in progress. No improvement is claimed."
+}

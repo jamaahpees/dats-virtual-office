@@ -37,6 +37,10 @@ function validateOutcome(data){
  if(data.nextAgent!==undefined&&!profiles.has(data.nextAgent))throw Error('Invalid escalation agent');
  return data;
 }
+function validatePlannerModelResponse(data){
+ if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).sort().join(',')!=='combo,model,text,tools_enabled'||data.combo!=='dashboard-ceo-oracle'||typeof data.model!=='string'||!data.model||data.model.length>160||typeof data.text!=='string'||!data.text.trim()||data.text.length>12000||data.tools_enabled!==false)throw Error('Invalid Hermes Oracle plan response');
+ return data;
+}
 function invoke(payload,{signal}={},validate=validateOutcome){
  return new Promise((resolve,reject)=>{
   if(signal?.aborted){reject(Error('Worker cancelled'));return;}
@@ -69,15 +73,23 @@ function invokeWorker(task,options={}){
  const agentId=task.agentId||task.agent||task.target||task.params?.target;
  if(!profiles.has(agentId))return Promise.reject(Error('Unknown worker profile'));
  const kind=task.kind||task.skill;
- if(!['application_health','analysis'].includes(kind))return Promise.resolve({status:'incapable',summary:'Skill tidak tersedia pada adapter worker baca-saja.',evidence:[],agentId});
+ if(!['application_health','analysis','storage_audit'].includes(kind))return Promise.resolve({status:'incapable',summary:'Skill tidak tersedia pada adapter worker baca-saja.',evidence:[],agentId});
  const target=task.target||task.params?.target||agentId;
  const combo=task.combo||profiles.get(agentId).combo;
  if(!COMBOS.includes(combo))return Promise.reject(Error('Unknown worker preset'));
+ if(kind==='storage_audit'&&(agentId!=='router'||target!=='router'))return Promise.reject(Error('Storage audit is Router-only'));
  const payload={mode:'run',agentId,kind,target,combo,taskId:String(task.id||'').slice(0,160),objective:String(task.objective||task.title||kind).slice(0,4000),evidence:task.evidence||[]};
  if(Buffer.byteLength(JSON.stringify(payload))>24000)return Promise.reject(Error('Worker request exceeds limit'));
  return invoke(payload,options);
 }
 function invokeOracle(payload,options={}){return invokeWorker({...payload,agentId:'ceo',kind:'analysis',combo:'dashboard-ceo-oracle'},options);}
+function invokePlannerModel({prompt,system,combo='dashboard-ceo-oracle',...extra}={},options={}){
+ if(Object.keys(extra).length||combo!=='dashboard-ceo-oracle')return Promise.reject(Error('Invalid Oracle combo or request fields'));
+ if(typeof prompt!=='string'||!prompt.trim()||prompt.length>4000||typeof system!=='string'||!system.trim()||system.length>24000)return Promise.reject(Error('Hermes Oracle request limit exceeded'));
+ const payload={mode:'planner',agentId:'ceo',combo,prompt,system};
+ if(Buffer.byteLength(JSON.stringify(payload))>32000)return Promise.reject(Error('Hermes Oracle request limit exceeded'));
+ return invoke(payload,options,validatePlannerModelResponse);
+}
 function repairDecisionPayload({taskId,connector,observation}={}){
  if(typeof taskId!=='string'||!taskId.trim()||taskId.length>160||!['nas','docker'].includes(connector)||!observation||typeof observation!=='object'||Array.isArray(observation))throw Error('Invalid repair context');
  const selected={};
@@ -106,7 +118,7 @@ function invokeFixerModel({taskId,target,instruction,files,signal,combo='dashboa
   return {summary:data.summary,edits:data.edits};
  });
 }
-module.exports={invokeWorker,invokeOracle,invokeFixerModel,invokeRepairDecision,invokeHermesChat,validateChatRequest,buildChatSystemMessage,CHAT_PRESET_GUIDANCE,repairDecisionPayload,validateRepairDecision,validateOutcome,profiles:config.profiles};
+module.exports={invokeWorker,invokeOracle,invokePlannerModel,invokeFixerModel,invokeRepairDecision,invokeHermesChat,validateChatRequest,buildChatSystemMessage,CHAT_PRESET_GUIDANCE,repairDecisionPayload,validateRepairDecision,validateOutcome,profiles:config.profiles};
 if(require.main===module){
  try{process.loadEnvFile(path.resolve(__dirname,'../.env.local'));}catch(e){if(e.code!=='ENOENT')throw e;}
  const mode=process.argv.includes('--provision')?'provision':'probe';

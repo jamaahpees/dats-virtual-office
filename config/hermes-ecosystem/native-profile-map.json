@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "source": "development-lan-2026-10-14",
+  "profiles": [
+    {
+      "templateId": "ceo",
+      "nativeProfile": "dats-ceo",
+      "keyRef": "HERMES_NATIVE_CEO_API_KEY",
+      "defaultModel": "dashboard-ceo-oracle",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "preskal",
+      "nativeProfile": "dats-preskal",
+      "keyRef": "HERMES_NATIVE_PRESKAL_API_KEY",
+      "defaultModel": "dashboard-medium",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "forex",
+      "nativeProfile": "dats-forex",
+      "keyRef": "HERMES_NATIVE_FOREX_API_KEY",
+      "defaultModel": "dashboard-medium",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "crypto",
+      "nativeProfile": "dats-crypto",
+      "keyRef": "HERMES_NATIVE_CRYPTO_API_KEY",
+      "defaultModel": "dashboard-medium",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "store",
+      "nativeProfile": "dats-store",
+      "keyRef": "HERMES_NATIVE_STORE_API_KEY",
+      "defaultModel": "dashboard-medium",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "noc",
+      "nativeProfile": "dats-noc",
+      "keyRef": "HERMES_NATIVE_NOC_API_KEY",
+      "defaultModel": "dashboard-medium",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "cve",
+      "nativeProfile": "dats-cve",
+      "keyRef": "HERMES_NATIVE_CVE_API_KEY",
+      "defaultModel": "dashboard-high",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "router",
+      "nativeProfile": "dats-router",
+      "keyRef": "HERMES_NATIVE_ROUTER_API_KEY",
+      "defaultModel": "dashboard-medium",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "truenas",
+      "nativeProfile": "dats-truenas",
+      "keyRef": "HERMES_NATIVE_TRUENAS_API_KEY",
+      "defaultModel": "dashboard-medium",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "fixer-preskal",
+      "nativeProfile": "dats-fixer-preskal",
+      "keyRef": "HERMES_NATIVE_FIXER_PRESKAL_API_KEY",
+      "defaultModel": "dashboard-high",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "fixer-forex",
+      "nativeProfile": "dats-fixer-forex",
+      "keyRef": "HERMES_NATIVE_FIXER_FOREX_API_KEY",
+      "defaultModel": "dashboard-high",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "fixer-crypto",
+      "nativeProfile": "dats-fixer-crypto",
+      "keyRef": "HERMES_NATIVE_FIXER_CRYPTO_API_KEY",
+      "defaultModel": "dashboard-high",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "fixer-store",
+      "nativeProfile": "dats-fixer-store",
+      "keyRef": "HERMES_NATIVE_FIXER_STORE_API_KEY",
+      "defaultModel": "dashboard-high",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "fixer-vps",
+      "nativeProfile": "dats-fixer-vps",
+      "keyRef": "HERMES_NATIVE_FIXER_VPS_API_KEY",
+      "defaultModel": "dashboard-high",
+      "status": "provisioned"
+    },
+    {
+      "templateId": "release",
+      "nativeProfile": "dats-release",
+      "keyRef": "HERMES_NATIVE_RELEASE_API_KEY",
+      "defaultModel": "dashboard-high",
+      "status": "provisioned"
+    }
+  ]
+}

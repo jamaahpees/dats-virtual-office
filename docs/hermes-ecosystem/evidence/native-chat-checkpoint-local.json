@@ -1,0 +1,55 @@
+{
+  "observed_at": "2026-10-14T02:24:22.069372+00:00",
+  "result": "PASS",
+  "command": "npm test",
+  "exit_code": 0,
+  "npm_ci": {
+    "exit_code": 0,
+    "audited_packages": 39,
+    "reported_vulnerabilities": 0
+  },
+  "native_advisory_event_group": {
+    "tests": 68,
+    "pass": 67,
+    "fail": 0,
+    "skip": 1
+  },
+  "new_chat_registry_readiness_inventory_group": {
+    "tests": 57,
+    "pass": 57,
+    "fail": 0,
+    "skip": 0
+  },
+  "skill_python": {
+    "tests": 18,
+    "pass": 17,
+    "fail": 0,
+    "skip": 1
+  },
+  "windows_skips": [
+    "native symbolic lock privilege unavailable",
+    "skill symbolic link privilege unavailable",
+    "executor O_NOFOLLOW Linux only"
+  ],
+  "log_sha256": "562d785c698ef6dfaeab85c18f8bc209e29295c2f925566cc631db6bf48dd578",
+  "source_sha256": {
+    "scripts/hermes-native-chat.cjs": "e92f9aa0d804516e9e99f1d5da6f6498312561f3e4c669d33a6f244fcd0d26cf",
+    "scripts/hermes-profile-registry.cjs": "e6b1637c473a7a2c662e0f246b6466f21fcfd892f99e80e0d91ae8345b1eab23",
+    "scripts/hermes-development-readiness.cjs": "a4ed1919a22c1ab454dafd412b02e80532eee5d84c4bab9ca0751e02f4f5347b",
+    "scripts/hermes-skill-bundle.py": "06368d45509c08bfe744c63e21ed6b835583e0f414bb20864c7997bf15e1f978",
+    "scripts/development-fixer.cjs": "785b2076d03cad1fa375e5484d2a3bd61054ed78951ee6251d1532d6bf605276",
+    "scripts/office-chat.cjs": "3376773452c8c5ba08d26198099979b7634007fcb3962c088ef09d919f2a2d48",
+    "scripts/office-orchestrator.cjs": "b0cca846508bb2079de42952392fdac8d7f0251c3cf3b99029b3385c1b930873",
+    "scripts/check.cjs": "a902aeca28d4797b8d3580e5735eae65707880381c3826d0d4e1b3272227c795",
+    "scripts/test.cjs": "838ad4b7e74d82dec222821a2373a64bd04e8290dee33a3a717f720f3c91b461",
+    "dist/office-chat.js": "9738fc2c3d19e223b023c5280b1cd8b7b66ead33e16c535ab8e513d5e83095fa",
+    "config/hermes-ecosystem/skills.lock.json": "56ea352af69a521a50ea3e6537e820005a282ff8c0b635c7a570d0f35c6e0d09"
+  },
+  "live_model_requests_this_checkpoint": 0,
+  "browser_gpu_qa": false,
+  "container_canary": false,
+  "native_skill_install": false,
+  "native_cutover_complete": false,
+  "production_deployed": false,
+  "independent_review": "staff chat binding/auth and development readiness/config reviewed; no critical/high finding in reviewed scope; durable binding retirement remains missing"
+}

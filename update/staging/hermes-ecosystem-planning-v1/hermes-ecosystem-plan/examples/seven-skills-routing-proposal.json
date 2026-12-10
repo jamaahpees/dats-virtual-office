@@ -1,0 +1,335 @@
+{
+  "schema_version": "planning-1.1",
+  "template_only": true,
+  "runtime_enabled": false,
+  "native_queue_authoritative": true,
+  "registry_not_a_scheduler": true,
+  "selection_order": [
+    "policy_scope",
+    "project_type",
+    "actual_changed_paths",
+    "trusted_normalized_tags",
+    "role_capability",
+    "availability",
+    "body_budget"
+  ],
+  "max_skill_bodies_per_step": 3,
+  "dependency_bodies_count_toward_limit": true,
+  "max_candidate_metadata": 8,
+  "fallback_when_external_unavailable": "native_workflow_with_explicit_coverage_gap_or_blocked_gate",
+  "catalog": [
+    {
+      "id": "grill-me",
+      "chapter_label": "Grill Me",
+      "upstream_repo": "mattpocock/skills",
+      "upstream_path": "skills/productivity/grill-me",
+      "upstream_url": "https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md",
+      "discovery_url": "https://skills.sh/mattpocock/skills/grill-me",
+      "owner_roles": [
+        "oracle"
+      ],
+      "trigger_tags": [
+        "requirements",
+        "planning"
+      ],
+      "required_skill_dependencies": [
+        "grilling"
+      ],
+      "license_review": "MIT; verify pinned LICENSE",
+      "expected_output": "Evidence-backed question ledger, constraints, unresolved decisions, synthesis input",
+      "status": "mapped_not_installed",
+      "enabled": false,
+      "install_ready": false,
+      "source_content_verified": true,
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "dependency_closure_verified": false,
+      "hermes_compatibility_verified": false,
+      "canary_eval_passed": false,
+      "runtime_audit_receipt": null
+    },
+    {
+      "id": "improve-codebase-architecture",
+      "chapter_label": "Codebase Architecture",
+      "upstream_repo": "mattpocock/skills",
+      "upstream_path": "skills/engineering/improve-codebase-architecture",
+      "upstream_url": "https://github.com/mattpocock/skills/blob/main/skills/engineering/improve-codebase-architecture/SKILL.md",
+      "discovery_url": "https://skills.sh/mattpocock/skills/improve-codebase-architecture",
+      "owner_roles": [
+        "architect"
+      ],
+      "trigger_tags": [
+        "architecture_review",
+        "refactor_plan"
+      ],
+      "required_skill_dependencies": [
+        "codebase-design",
+        "grilling",
+        "domain-modeling"
+      ],
+      "license_review": "MIT; verify pinned LICENSE",
+      "expected_output": "Scoped hotspot review, alternatives, test seams, ADR conflicts, recommendation",
+      "status": "mapped_not_installed",
+      "enabled": false,
+      "install_ready": false,
+      "source_content_verified": true,
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "dependency_closure_verified": false,
+      "hermes_compatibility_verified": false,
+      "canary_eval_passed": false,
+      "runtime_audit_receipt": null
+    },
+    {
+      "id": "frontend-design",
+      "chapter_label": "Frontend Design",
+      "upstream_repo": "anthropics/skills",
+      "upstream_path": "skills/frontend-design",
+      "upstream_url": "https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md",
+      "discovery_url": "https://skills.sh/anthropics/skills/frontend-design",
+      "owner_roles": [
+        "frontend"
+      ],
+      "trigger_tags": [
+        "ui_build",
+        "ui_redesign"
+      ],
+      "required_skill_dependencies": [],
+      "license_review": "Read skill LICENSE.txt at pinned revision",
+      "expected_output": "Design intent, implemented scoped UI diff, screenshots and states",
+      "status": "mapped_not_installed",
+      "enabled": false,
+      "install_ready": false,
+      "source_content_verified": true,
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "dependency_closure_verified": false,
+      "hermes_compatibility_verified": false,
+      "canary_eval_passed": false,
+      "runtime_audit_receipt": null
+    },
+    {
+      "id": "performance",
+      "chapter_label": "Performance",
+      "upstream_repo": "addyosmani/web-quality-skills",
+      "upstream_path": "skills/performance",
+      "upstream_url": "https://github.com/addyosmani/web-quality-skills/blob/main/skills/performance/SKILL.md",
+      "discovery_url": "https://skills.sh/addyosmani/web-quality-skills/performance",
+      "owner_roles": [
+        "performance-reviewer"
+      ],
+      "trigger_tags": [
+        "web_performance"
+      ],
+      "required_skill_dependencies": [],
+      "license_review": "MIT in skill metadata; verify pinned LICENSE",
+      "expected_output": "Repeatable trace, baseline versus candidate, lab/field classification and regression report",
+      "status": "mapped_not_installed",
+      "enabled": false,
+      "install_ready": false,
+      "source_content_verified": true,
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "dependency_closure_verified": false,
+      "hermes_compatibility_verified": false,
+      "canary_eval_passed": false,
+      "runtime_audit_receipt": null
+    },
+    {
+      "id": "security-review",
+      "chapter_label": "Security Review",
+      "upstream_repo": "getsentry/skills",
+      "upstream_path": "skills/security-review",
+      "upstream_url": "https://github.com/getsentry/skills/blob/main/skills/security-review/SKILL.md",
+      "discovery_url": "https://skills.sh/getsentry/skills/security-review",
+      "owner_roles": [
+        "security-reviewer"
+      ],
+      "trigger_tags": [
+        "security_sensitive_change",
+        "security_review"
+      ],
+      "required_skill_dependencies": [],
+      "license_review": "Repo Apache-2.0; verify skill LICENSE and notices",
+      "expected_output": "Attacker input and data flow evidence, findings, needs-verification, policy gaps",
+      "status": "mapped_not_installed",
+      "enabled": false,
+      "install_ready": false,
+      "source_content_verified": true,
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "dependency_closure_verified": false,
+      "hermes_compatibility_verified": false,
+      "canary_eval_passed": false,
+      "runtime_audit_receipt": null
+    },
+    {
+      "id": "web-design-guidelines",
+      "chapter_label": "Web Design Guidelines",
+      "upstream_repo": "vercel-labs/agent-skills",
+      "upstream_path": "skills/web-design-guidelines",
+      "upstream_url": "https://github.com/vercel-labs/agent-skills/blob/main/skills/web-design-guidelines/SKILL.md",
+      "discovery_url": "https://skills.sh/vercel-labs/agent-skills/web-design-guidelines",
+      "owner_roles": [
+        "ui-reviewer"
+      ],
+      "trigger_tags": [
+        "ui_review"
+      ],
+      "required_skill_dependencies": [],
+      "license_review": "Verify pinned directory and remote-guideline license",
+      "expected_output": "Scoped UI findings with file/line and guideline snapshot digest",
+      "status": "mapped_not_installed",
+      "enabled": false,
+      "install_ready": false,
+      "source_content_verified": true,
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "dependency_closure_verified": false,
+      "hermes_compatibility_verified": false,
+      "canary_eval_passed": false,
+      "runtime_audit_receipt": null
+    },
+    {
+      "id": "accessibility",
+      "chapter_label": "Accessibility",
+      "upstream_repo": "addyosmani/web-quality-skills",
+      "upstream_path": "skills/accessibility",
+      "upstream_url": "https://github.com/addyosmani/web-quality-skills/blob/main/skills/accessibility/SKILL.md",
+      "discovery_url": "https://skills.sh/addyosmani/web-quality-skills/accessibility",
+      "owner_roles": [
+        "accessibility-reviewer"
+      ],
+      "trigger_tags": [
+        "ui_accessibility"
+      ],
+      "required_skill_dependencies": [],
+      "license_review": "MIT in skill metadata; verify pinned LICENSE",
+      "expected_output": "Rendered findings, keyboard/focus/motion checks, assistive-tech coverage and limitations",
+      "status": "mapped_not_installed",
+      "enabled": false,
+      "install_ready": false,
+      "source_content_verified": true,
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "dependency_closure_verified": false,
+      "hermes_compatibility_verified": false,
+      "canary_eval_passed": false,
+      "runtime_audit_receipt": null
+    }
+  ],
+  "routing_rules": [
+    {
+      "id": "oracle-requirements",
+      "role": "oracle",
+      "any_tags": [
+        "requirements",
+        "planning"
+      ],
+      "skills": [
+        "grill-me"
+      ],
+      "stage": "plan"
+    },
+    {
+      "id": "architecture-analysis",
+      "role": "architect",
+      "any_tags": [
+        "architecture_review",
+        "refactor_plan"
+      ],
+      "skills": [
+        "improve-codebase-architecture"
+      ],
+      "stage": "plan"
+    },
+    {
+      "id": "frontend-author",
+      "role": "frontend",
+      "any_tags": [
+        "ui_build",
+        "ui_redesign"
+      ],
+      "skills": [
+        "frontend-design"
+      ],
+      "stage": "build"
+    },
+    {
+      "id": "web-performance",
+      "role": "performance-reviewer",
+      "any_tags": [
+        "web_performance"
+      ],
+      "skills": [
+        "performance"
+      ],
+      "stage": "review"
+    },
+    {
+      "id": "security-sensitive",
+      "role": "security-reviewer",
+      "any_tags": [
+        "security_sensitive_change",
+        "security_review"
+      ],
+      "skills": [
+        "security-review"
+      ],
+      "stage": "review"
+    },
+    {
+      "id": "interface-guidelines",
+      "role": "ui-reviewer",
+      "any_tags": [
+        "ui_review"
+      ],
+      "skills": [
+        "web-design-guidelines"
+      ],
+      "stage": "review"
+    },
+    {
+      "id": "accessibility-review",
+      "role": "accessibility-reviewer",
+      "any_tags": [
+        "ui_accessibility"
+      ],
+      "skills": [
+        "accessibility"
+      ],
+      "stage": "review"
+    }
+  ],
+  "global_constraints": {
+    "skill_text_grants_permissions": false,
+    "separate_executor_reviewer": true,
+    "allow_cross_project_reads": false,
+    "allow_unregistered_remote_includes": false,
+    "auto_spawn_from_upstream_text": false,
+    "allow_production_effect_from_skill": false
+  },
+  "status_requirements": {
+    "mapped": [
+      "source path reviewed",
+      "role and trigger specified"
+    ],
+    "install_ready": [
+      "exact commits",
+      "full dependency closure",
+      "licenses",
+      "quarantine scan",
+      "adaptation diff",
+      "offline eval"
+    ],
+    "installed": [
+      "verified profile loader inventory",
+      "installation audit receipt"
+    ],
+    "active_verified": [
+      "fresh session load evidence",
+      "canary evidence",
+      "reviewer acceptance"
+    ]
+  }
+}

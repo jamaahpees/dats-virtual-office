@@ -1,0 +1,48 @@
+[
+  {
+    "check": "native-employee-auth-csrf",
+    "result": "PASS",
+    "observed_at": "2026-10-14T00:09:24.033Z"
+  },
+  {
+    "check": "native-employee-live-idempotency",
+    "result": "PASS",
+    "observed_at": "2026-10-14T00:09:35.644Z",
+    "profile": "dats-preskal",
+    "combo": "dashboard-medium",
+    "run_id": "run_78c5413a3d0c40e39db3d1fe31ef09bc",
+    "one_source_one_reply": true
+  },
+  {
+    "check": "native-employee-changed-payload-conflict",
+    "result": "PASS",
+    "observed_at": "2026-10-14T00:09:35.662Z",
+    "status": 409
+  },
+  {
+    "check": "native-employee-profile-isolation",
+    "result": "PASS",
+    "observed_at": "2026-10-14T00:09:39.718Z",
+    "profiles": [
+      "dats-preskal",
+      "dats-router"
+    ],
+    "separate_histories": true,
+    "tools_enabled": false
+  },
+  {
+    "check": "native-employee-memory-after-local-restart",
+    "result": "PASS",
+    "observed_at": "2026-10-14T00:09:43.856Z",
+    "profile": "dats-preskal",
+    "same_session_verified": true
+  },
+  {
+    "check": "native-employee-no-operational-task",
+    "result": "PASS",
+    "observed_at": "2026-10-14T00:09:43.856Z",
+    "task_count": 0,
+    "model_requests": 3,
+    "production_changed": false
+  }
+]

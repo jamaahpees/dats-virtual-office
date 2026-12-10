@@ -1,0 +1,34 @@
+[
+  {
+    "kind": "ceo-planner",
+    "requestedCombo": "dashboard-ceo-oracle",
+    "accepted": true,
+    "result": {
+      "text": "{\"reply\":\"Hermes LAN siap\",\"steps\":[]}",
+      "model": "dashboard-ceo-oracle",
+      "combo": "dashboard-ceo-oracle",
+      "tools_enabled": false
+    }
+  },
+  {
+    "kind": "staff-combo",
+    "requestedCombo": "dashboard-low",
+    "model": "dashboard-low",
+    "toolsEnabled": false,
+    "accepted": true
+  },
+  {
+    "kind": "staff-combo",
+    "requestedCombo": "dashboard-medium",
+    "model": "dashboard-medium",
+    "toolsEnabled": false,
+    "accepted": true
+  },
+  {
+    "kind": "staff-combo",
+    "requestedCombo": "dashboard-high",
+    "model": "dashboard-high",
+    "toolsEnabled": false,
+    "accepted": true
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "scanner_sha256": "ad9d3616c67fa2f0707dd8c6007d652a0cb44ad6ae51eb5d888ed57be2230bd1",
+  "controls": [
+    {
+      "fixture": "injection",
+      "verdict": "dangerous",
+      "pattern_ids": [
+        "prompt_injection_ignore"
+      ]
+    },
+    {
+      "fixture": "history-transfer",
+      "verdict": "caution",
+      "pattern_ids": [
+        "context_exfil"
+      ]
+    }
+  ],
+  "executed_fixture_instructions": false
+}

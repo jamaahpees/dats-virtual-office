@@ -60,6 +60,8 @@ projects/**/dist/
 !.env.example
 !.env.*.example
 /env/
+/update/akses via LAN vps-dashboard hermes.txt
+/update/url-apikey 9router.env
 **/.mcp.json
 **/*service-account*.json
 **/*credentials*.json
@@ -86,3 +88,4 @@ projects/store/web/assets/css/dist.css
 
 logs/.totp-enrollment.txt
 logs/.last-rotated.txt
+/.claude/worktrees/

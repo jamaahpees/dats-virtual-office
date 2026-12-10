@@ -1,0 +1,18 @@
+# Implementasi ekosistem Hermes
+
+Acuan: `update/README_PLAN_MD.txt`, paket planning **1.1**, dan source aktual. Staging upstream dipertahankan; salinan teradaptasi berada di `config/hermes-ecosystem/`. Status 80 pekerjaan ada di [tracking.json](tracking.json); status lokal berikut bukan penyelesaian seluruh backlog.
+
+| ID / owner | Masalah, scope, komponen | Dependensi | Acceptance / pengujian | Risiko / pemulihan | Status / bukti |
+| --- | --- | --- | --- | --- | --- |
+| LOCAL-01 / integration | Bedakan source Hermes dari runtime; collector SSH tetap | Host key dan credential backend existing | Revision, source hashes, profil dan resource tersanitasi; unit collector | Probe bukan readiness; hentikan CLI | verified untuk observasi terbatas / E01 |
+| LOCAL-02 / architect | Cegah dua dispatcher; petakan ownership existing | LOCAL-01 | Owner state dan gate cutover eksplisit; review source | Jangan jalankan scheduler native bersamaan; legacy tetap aktif | implemented / E05 |
+| LOCAL-03 / security | Validasi job/ledger offline, budget dan digest | Paket schema | Tolak field asing, budget, self-review, cycle, digest berubah; 5 unit tests | Digest bukan izin; validator tidak mengeksekusi | verified lokal / E03 |
+| LOCAL-04 / gateway | Diagnostik native API read-only | Native contract resmi | Fixed GET, target privat, redaksi, auth, cache; 7 tes unit/HTTP | Tidak ada fallback engine; kosongkan konfigurasi adapter | verified fixture/HTTP lokal / E04 |
+| LOCAL-05 / integration | Reproduksibilitas paket dan setup | LOCAL-03 | Validator upstream pada salinan temporary lulus; npm ci/test lulus | Staging asli tidak berubah | verified lokal / E02, E06 |
+| LOCAL-06 / platform | Native advisory CEO sebagai slice parsial; golden L0 masih lebih luas | Policy profile, API/service, actor binding | Native 202, replay/conflict, restart reconnect, profile isolation, stop cancelled dan no-task teruji live; review/full suite terbaru lulus (exit 0) | Opt-in default off; tools fail-closed; lock host/PID/token; acquisition-guard crash bisa perlu recovery manual | in_progress / [E12 live delapan PASS](evidence/native-advisory-live.json), [kontrak](../CEO-DISCUSSION.md) |
+
+Jalur advisory memakai `HEP_NATIVE_ADVISORY=true` dengan `HEP_HERMES_CEO_KEY_REF=HERMES_NATIVE_CEO_API_KEY` khusus `dats-ceo`. Auth diperlukan meski loopback, CSRF untuk POST, dan seluruh toolsets harus nonaktif sebelum submit. Binding disimpan sebelum POST, retry reservation yang belum pasti mempertahankan key/payload dan diblokir setelah 23 jam. Native authoritative untuk run/session advisory; DATS menyimpan metadata binding dan tetap mengelola lifecycle task. Tidak ada dispatcher baru atau fallback otomatis ke legacy; mematikan opt-in mengembalikan jalur legacy untuk diskusi baru.
+
+Focused advisory backend 8, security 12 lulus/1 skipped dan UI 15 lulus; full suite terbaru lulus (exit 0). Canary E12 mencatat delapan pemeriksaan PASS tanpa task produksi (`autoStart:false`). Native SSE diamati tanpa tool event, tetapi frontend tetap polling; event cursor/replay belum tersedia. Race persist setelah close diperbaiki; dead-PID recovery memakai guard dan lock host/PID/token, lock hidup/tidak dikenal ditolak.
+
+Urutan berikut: lanjutkan event stream/cursor, projection, sourced result dan review independen untuk acceptance golden L0, lalu desain perpindahan ownership queue dengan histori/ID tetap utuh. Registry, tujuh skill, worker, connector, backup/restore lintas DB, evaluasi token, dan release mengikuti dependensi 80 TODO. Aset 3D di luar scope plan ini; tidak ada perubahan produksi, commit/push/deploy pada checkpoint ini.

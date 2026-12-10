@@ -1,0 +1,169 @@
+{
+  "schema_version": "design-1.1",
+  "observed_date": "2026-10-13",
+  "status": "not_installed",
+  "auto_install": false,
+  "auto_update_floating_branch": false,
+  "max_skill_bodies_per_job_proposal": 3,
+  "repos": [
+    {
+      "repo": "mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills",
+      "priority": "P1",
+      "observed_stars_display": "288.8k",
+      "requested_paths": [
+        "skills/productivity/grilling",
+        "skills/engineering/grill-with-docs",
+        "skills/engineering/domain-modeling",
+        "skills/engineering/to-spec",
+        "skills/engineering/to-tickets",
+        "skills/engineering/tdd",
+        "skills/engineering/code-review",
+        "skills/productivity/grill-me",
+        "skills/engineering/improve-codebase-architecture",
+        "skills/engineering/codebase-design"
+      ],
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "license_note": "MIT",
+      "dependency_closure_verified": false,
+      "compatibility_eval_passed": false,
+      "scan_passed": false,
+      "install_ready": false
+    },
+    {
+      "repo": "obra/superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "priority": "P2",
+      "observed_stars_display": "298.4k",
+      "requested_paths": [
+        "skills/systematic-debugging",
+        "skills/verification-before-completion"
+      ],
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "license_note": "MIT",
+      "dependency_closure_verified": false,
+      "compatibility_eval_passed": false,
+      "scan_passed": false,
+      "install_ready": false
+    },
+    {
+      "repo": "googleworkspace/cli",
+      "url": "https://github.com/googleworkspace/cli",
+      "priority": "P1",
+      "observed_stars_display": "31.4k",
+      "requested_paths": [
+        "skills/gws-shared",
+        "skills/gws-drive"
+      ],
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "license_note": "Apache-2.0",
+      "dependency_closure_verified": false,
+      "compatibility_eval_passed": false,
+      "scan_passed": false,
+      "install_ready": false
+    },
+    {
+      "repo": "trailofbits/skills",
+      "url": "https://github.com/trailofbits/skills",
+      "priority": "P2",
+      "observed_stars_display": "approximately 7k; search snapshot",
+      "requested_paths": [
+        "plugins/differential-review",
+        "plugins/insecure-defaults",
+        "plugins/property-based-testing"
+      ],
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "license_note": "CC-BY-SA-4.0",
+      "dependency_closure_verified": false,
+      "compatibility_eval_passed": false,
+      "scan_passed": false,
+      "install_ready": false
+    },
+    {
+      "repo": "vercel-labs/agent-skills",
+      "url": "https://github.com/vercel-labs/agent-skills",
+      "priority": "P3",
+      "observed_stars_display": "32.3k",
+      "requested_paths": [
+        "skills/react-best-practices",
+        "skills/web-design-guidelines"
+      ],
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "license_note": "verify per directory; README MIT",
+      "dependency_closure_verified": false,
+      "compatibility_eval_passed": false,
+      "scan_passed": false,
+      "install_ready": false
+    },
+    {
+      "repo": "anthropics/skills",
+      "url": "https://github.com/anthropics/skills",
+      "priority": "P3",
+      "observed_stars_display": "181k",
+      "requested_paths": [
+        "skills/webapp-testing",
+        "skills/mcp-builder",
+        "skills/frontend-design"
+      ],
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "license_note": "verify per skill; document skills source-available",
+      "dependency_closure_verified": false,
+      "compatibility_eval_passed": false,
+      "scan_passed": false,
+      "install_ready": false
+    },
+    {
+      "repo": "addyosmani/web-quality-skills",
+      "url": "https://github.com/addyosmani/web-quality-skills",
+      "priority": "P2",
+      "observed_stars_display": null,
+      "requested_paths": [
+        "skills/performance",
+        "skills/accessibility"
+      ],
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "license_note": "MIT in skill metadata; verify pinned LICENSE",
+      "dependency_closure_verified": false,
+      "compatibility_eval_passed": false,
+      "scan_passed": false,
+      "install_ready": false
+    },
+    {
+      "repo": "getsentry/skills",
+      "url": "https://github.com/getsentry/skills",
+      "priority": "P2",
+      "observed_stars_display": null,
+      "requested_paths": [
+        "skills/security-review"
+      ],
+      "pinned_commit": null,
+      "bundle_sha256": null,
+      "license_note": "Repo Apache-2.0; verify skill LICENSE and notices",
+      "dependency_closure_verified": false,
+      "compatibility_eval_passed": false,
+      "scan_passed": false,
+      "install_ready": false
+    }
+  ],
+  "seven_skill_routing_ref": "examples/seven-skills-routing-proposal.json",
+  "remote_includes": [
+    {
+      "owner_skill": "web-design-guidelines",
+      "repo": "vercel-labs/web-interface-guidelines",
+      "path": "command.md",
+      "source_url": "https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md",
+      "pinned_commit": null,
+      "sha256": null,
+      "license_review_complete": false,
+      "verified_snapshot_available": false,
+      "runtime_floating_fetch_allowed": false
+    }
+  ]
+}

@@ -46,6 +46,21 @@ class ExecutorTests(unittest.TestCase):
         self.assertIn('--since', journal)
         self.assertIn('2 minutes ago', journal)
 
+    def test_storage_observer_uses_fixed_read_only_router_checks(self):
+        disk = observer.build_argv({'runner': 'disk', 'mount': '/'})
+        docker_df = observer.build_argv({'runner': 'docker-df'})
+        router = observer.build_argv({'runner': 'docker-size', 'container': '9router'})
+        router10 = observer.build_argv({'runner': 'docker-size', 'container': '10router'})
+        self.assertEqual(disk, ['df', '-B1', '--output=size,used,avail,pcent', '/'])
+        self.assertEqual(docker_df[:3], ['docker', 'system', 'df'])
+        self.assertIn('--size', router)
+        self.assertEqual(router[-1], '9router')
+        self.assertEqual(router10[-1], '10router')
+        with self.assertRaises(ValueError):
+            observer.build_argv({'runner': 'disk', 'mount': '/var/lib/docker'})
+        with self.assertRaises(ValueError):
+            observer.build_argv({'runner': 'docker-size', 'container': 'other'})
+
     def execute_fixture(self, action='restart', receipt=None, last=None):
         funcs = remote_functions()
         state = dict(exists=True, id='a' * 64, identityValid=True, running=True, state='running', connections=0, logReadable=True, errorCount=1, originHealthy=True)

@@ -1,0 +1,2 @@
+# Local extension contract checks; not installed into Hermes automatically.
+jsonschema==4.26.0

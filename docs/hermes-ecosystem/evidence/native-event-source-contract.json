@@ -1,0 +1,13 @@
+{
+  "source": "gateway/platforms/api_server_runs.py",
+  "sha256": "9584e0210043088fdf748db03d223aba0045689c4f570efd4b359565c53135b2",
+  "handler": "_handle_run_events",
+  "owns_run_check": true,
+  "consumptive_queue": true,
+  "drops_transport_on_disconnect": true,
+  "native_cursor_replay_in_handler": false,
+  "sse_keepalive_seconds_expression": "10.0",
+  "event_frame_has_data": true,
+  "revision": "d3b25b52ad1318c526bdb259b600eeca3d5f38e6",
+  "transport_scope": "source inspection, not replay acceptance"
+}

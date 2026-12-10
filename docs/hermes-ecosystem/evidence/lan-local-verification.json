@@ -1,0 +1,17 @@
+{
+  "observed_at": "2026-10-13T16:50:59.419251+00:00",
+  "command": "npm test",
+  "exit_code": 0,
+  "result": "PASS all DATS Office tests",
+  "linux_only_skipped": 1,
+  "collector_tests": 4,
+  "lan_transport_tests": 3,
+  "credential_scan_passed": true,
+  "documentation_files_scanned": 29,
+  "live_inference_evidence": [
+    "lan-ceo-canary.json",
+    "lan-combo-canary.json"
+  ],
+  "http_smoke_evidence": "lan-http-smoke.json",
+  "native_cutover_complete": false
+}

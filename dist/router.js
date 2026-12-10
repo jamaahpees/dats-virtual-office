@@ -26,8 +26,8 @@ async function load(){
  retry.disabled=true;status.textContent='Memeriksa koneksi model…';
  try{
   const data=await request('/api/router/status',{cache:'no-store'},10000);
-  status.textContent=data.configured?'Adapter 9router dikonfigurasi melalui CT105':'Adapter 9router belum dikonfigurasi';
-  $('#router-upstream').textContent='Upstream: '+(data.upstream||'belum tersedia');
+  status.textContent=data.configured?'Runtime Hermes terkonfigurasi melalui CT105':'Runtime Hermes belum dikonfigurasi';
+  $('#router-upstream').textContent='Engine: '+(data.upstream||'belum tersedia');
   $('#router-api').textContent='Dashboard API: '+(data.api||'/api/router/chat');
   button.disabled=!data.configured;
  }catch{status.textContent='Status 9router tidak tersedia. Periksa koneksi lagi.';button.disabled=true;}

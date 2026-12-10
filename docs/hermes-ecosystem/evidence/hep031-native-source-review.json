@@ -1,0 +1,23 @@
+{
+  "evidence_id": "E21",
+  "date": "2026-10-14",
+  "scope": "pinned Hermes development source review; no shared board or dispatcher execution",
+  "source_revision": "d3b25b52ad1318c526bdb259b600eeca3d5f38e6",
+  "kanban_db_sha256": "b51a4ea1d2fe614f9c69c79e8c9a5345e711b2f1171916840a4ada5edb106edf",
+  "findings": {
+    "jobs_admin_http_api": false,
+    "supported_native_surface": "hermes_cli.kanban_db and hermes_cli.kanban_db_connect Python/database functions",
+    "create_idempotency_concurrent_safe": false,
+    "dispatch_dry_run_passive": false,
+    "dry_run_runs_reclaim_before_dry_run_branch": true,
+    "native_dispatcher_ownership_present": true
+  },
+  "decision": "Keep operational native bridge and cutover disabled. If a development adapter is pursued, use a separate board namespace, serialize creation, persist/reconcile native IDs, and gate worker execution on verified tools, sandbox, budget, ACL, cancellation, and recovery controls.",
+  "not_verified": [
+    "operational dispatch",
+    "production or shared board behavior",
+    "worker tools and inherited permissions",
+    "exactly-once concurrent create",
+    "native task projection or cutover"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "observed_at": "2026-10-14T02:17:50.013Z",
+  "result": "PASS",
+  "checks": {
+    "unauthenticated_state": 401,
+    "login": 200,
+    "dashboard": 200,
+    "state": 200
+  },
+  "task_count": 0,
+  "model_requests": 0,
+  "production_changed": false,
+  "isolated_state": true,
+  "browser_gpu_qa": false
+}

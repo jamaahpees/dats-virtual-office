@@ -1,10 +1,11 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {OfficeOrchestrator}=require('../scripts/office-orchestrator.cjs');
+const {OfficeOrchestrator,storageAuditVerified}=require('../scripts/office-orchestrator.cjs');
 const healthy=()=>({status:'completed',summary:'Observed operational evidence',evidence:['http','service','errors','dependencies'].map(type=>({type,verified:true,source:'fixture'}))});
 const analysis=(target,question='Review fixture')=>({skill:'agent_analysis',params:{target,question},depends:[]});
 const health=target=>({skill:'application_health',params:{target},depends:[]});
+const storageAudit=()=>({skill:'storage_audit',params:{target:'router'},depends:[]});
 const fixer=()=>({skill:'development_fix',params:{target:'preskal',instruction:'Fix fixture defect'},depends:[]});
 function deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};}
 async function settle(predicate=()=>true){for(let i=0;i<100;i++){await new Promise(resolve=>setImmediate(resolve));if(predicate())return;}throw Error('Asynchronous orchestrator did not reach expected state');}
@@ -18,6 +19,39 @@ function setup(t,options={}){
 async function propose(office,steps,label=''){return office.plan(label+JSON.stringify({steps}));}
 async function submit(office,steps,label=''){const plan=await propose(office,steps,label);return office.confirm(plan.planId).taskIds;}
 function gatedWorker(){const calls=[];return {calls,worker:(request,options)=>{const gate=deferred();calls.push({request,options,...gate});return gate.promise;}};}
+
+test('migration freeze drains existing work, blocks new dispatch and retains history and queued approval',async t=>{
+ const worker=gatedWorker(),{office}=setup(t,worker),[first,second]=await submit(office,[analysis('preskal','first'),analysis('preskal','second')]);office.pump();assert.equal(worker.calls.length,1);
+ const approval=JSON.stringify(office.task(second).approval),pending=await propose(office,[analysis('forex')]);
+ const frozen=office.setMigrationFreeze(true);assert.equal(frozen.inFlightPolicy,'drain-existing-only');assert.equal(worker.calls[0].options.signal.aborted,false);
+ assert.throws(()=>office.confirm(pending.planId),{status:423});await assert.rejects(propose(office,[analysis('crypto')]),{status:423});
+ worker.calls[0].resolve(healthy());await settle(()=>office.active.size===0);office.pump();assert.equal(worker.calls.length,1);assert.equal(office.task(first).status,'completed');assert.equal(office.task(second).status,'queued');assert.equal(JSON.stringify(office.task(second).approval),approval);
+ office.setMigrationFreeze(false);office.pump();assert.equal(worker.calls.length,2);assert.equal(office.task(second).status,'running');
+});
+
+test('migration freeze survives restart without replay and cannot be bypassed by delayed planning',async t=>{
+ const gate=deferred(),{office,directory}=setup(t,{planner:()=>gate.promise});const pending=office.plan('Read only fixture source');office.setMigrationFreeze(true);gate.resolve({reply:'No steps',steps:[]});await assert.rejects(pending,{status:423});assert.equal(office.s.plans.length,0);
+ await office.close();const restarted=new OfficeOrchestrator({directory,autoStart:false});
+ try{assert.equal(restarted.migrationStatus().frozen,true);assert.equal(restarted.snapshot().migration.nativeCutoverComplete,false);restarted.pump();assert.equal(restarted.active.size,0);await assert.rejects(restarted.plan('No effects'),{status:423});assert.throws(()=>restarted.setMigrationFreeze('false'),{status:400});}finally{await restarted.close();}
+});
+
+test('migration freeze and unavailable runtime reject direct dispatch and planning before effects',async t=>{
+ let calls=0;const {office}=setup(t,{planner:async()=>{calls++;return {reply:'No steps',steps:[]};}});
+ const plan=await propose(office,[]);assert.equal(calls,1);
+ for(const condition of ['frozen','storageError','closed']){
+  office.s.migrationFreeze=condition==='frozen';office.storageError=condition==='storageError';office.closed=condition==='closed';const status=condition==='frozen'?423:503;
+  await assert.rejects(office.plan('No effects'),{status});
+  assert.throws(()=>office.confirm(plan.planId),{status});assert.throws(()=>office.resume('missing'),{status});
+  assert.throws(()=>office.startWorker({},'preskal'),{status});assert.throws(()=>office.startOracle({}),{status});
+  assert.equal(office.active.size,0);assert.equal(office.oracleJob,null);assert.equal(calls,1);
+ }
+ office.closed=false;office.storageError=false;office.s.migrationFreeze=false;
+});
+
+test('migration planning cannot persist after runtime storage becomes unavailable',async t=>{
+ const gate=deferred(),{office}=setup(t,{planner:()=>gate.promise}),pending=office.plan('Fixture');office.storageError=true;
+ gate.resolve({reply:'No steps',steps:[]});await assert.rejects(pending,{status:503});assert.equal(office.s.plans.length,0);
+});
 test('every delegation requires Commander confirmation; identical plans and confirms are idempotent',async t=>{
  const worker=gatedWorker(),{office}=setup(t,worker);
  const first=await propose(office,[health('preskal')]);office.pump();assert.equal(worker.calls.length,0);assert.equal(office.snapshot().tasks.length,0);
@@ -132,6 +166,27 @@ test('observer evidence is merged before worker invocation and enables applicati
  assert.equal(office.task(id).status,'completed');
  assert.ok(office.task(id).evidence.some(e=>e.type==='service'&&e.verified===true));
  assert.ok(office.task(id).evidence.some(e=>e.type==='dependencies'&&e.verified===true));
+});
+
+test('Router storage audit reaches Hermes with fresh read-only evidence and completes only after all four checks',async t=>{
+ const calls=[];let received;
+ const observer=async(target,options)=>{calls.push({target,scope:options.scope});return [
+  {type:'storage-host',target:'router',verified:true,availableBytes:300},
+  {type:'docker-storage',target:'router',verified:true},
+  {type:'container-storage',target:'router',container:'9router',verified:true},
+  {type:'container-storage',target:'router',container:'10router',verified:true}
+ ];};
+ const {office}=setup(t,{observer,worker:async request=>{received=request;return {status:'completed',summary:'Audit storage selesai; tidak ada data dihapus.',evidence:[]};}});
+ const [id]=await submit(office,[storageAudit()]);office.pump();await settle(()=>office.task(id).status==='completed');
+ assert.deepEqual(calls,[{target:'router',scope:'storage_audit'}]);
+ assert.equal(received.kind,'storage_audit');assert.equal(received.agentId,'router');
+ assert.equal(storageAuditVerified(office.task(id).evidence),true);
+});
+
+test('Router storage audit cannot complete from worker claims when any live observation is missing',async t=>{
+ const {office}=setup(t,{observer:async()=>[{type:'storage-host',target:'router',verified:true}],worker:async()=>({status:'completed',summary:'Storage is safe.',evidence:[]})});
+ const [id]=await submit(office,[storageAudit()]);office.pump();await settle(()=>office.active.size===0);
+ assert.equal(storageAuditVerified(office.task(id).evidence),false);assert.equal(office.task(id).status,'escalating');
 });
 
 test('every latest health check must pass; model claims cannot hide authoritative observer failures',async t=>{

@@ -1,0 +1,51 @@
+{
+  "plan_id": "EXAMPLE-PLAN-001",
+  "revision": 1,
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Engine pekerjaan dimiliki siapa?",
+      "depends_on": [],
+      "answer": "Hermes; dashboard klien gateway/projection",
+      "answer_kind": "commander_explicit",
+      "source_refs": [
+        "context://commander-architecture-correction"
+      ],
+      "uncertainty": "low",
+      "consequence_if_wrong": "Dua planner/queue menghasilkan state dan effect duplikat",
+      "blocking": false,
+      "owner": "oracle"
+    },
+    {
+      "id": "Q2",
+      "question": "Apakah semua 100 profil harus selalu aktif?",
+      "depends_on": [
+        "Q1"
+      ],
+      "answer": "Tidak; katalog awal dinamis, concurrency awal tiga worker yang perlu diverifikasi",
+      "answer_kind": "derived_fact",
+      "source_refs": [
+        "context://dynamic-registry-decision",
+        "plan://resource-proposal"
+      ],
+      "uncertainty": "medium",
+      "consequence_if_wrong": "Resource/cost overload atau registry terkunci",
+      "blocking": false,
+      "owner": "oracle"
+    },
+    {
+      "id": "Q3",
+      "question": "Apa target dan authority production untuk deploy ini?",
+      "depends_on": [
+        "Q1"
+      ],
+      "answer": null,
+      "answer_kind": "needs_commander",
+      "source_refs": [],
+      "uncertainty": "unknown",
+      "consequence_if_wrong": "Effect pada target atau scope yang tidak diizinkan",
+      "blocking": true,
+      "owner": "commander"
+    }
+  ]
+}

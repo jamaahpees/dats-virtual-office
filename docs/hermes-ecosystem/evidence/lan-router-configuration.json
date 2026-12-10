@@ -1,0 +1,19 @@
+{
+  "credential_applied": true,
+  "credential_changed": true,
+  "updated_env_count": 15,
+  "profile_credentials_applied": 15,
+  "file_mode": "0600",
+  "profile_count": 15,
+  "observed_at": "2026-10-13T23:13:36.438143+00:00",
+  "provider_base_url": "https://ct101-router9.tail5b81a0.ts.net/v1",
+  "combos_present": [
+    "dashboard-ceo-oracle",
+    "dashboard-low",
+    "dashboard-medium",
+    "dashboard-high"
+  ],
+  "development_service": "active",
+  "production_changed": false,
+  "secret_values_exported": false
+}

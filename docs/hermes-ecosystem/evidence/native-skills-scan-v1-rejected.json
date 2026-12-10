@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "status": "rejected_before_promotion",
+  "plan_sha256": "c2cdcd613b131d9fa8d7a59d8b25997ac7a715c0b6aaa97020065ac3440b672a",
+  "native_commit": "d3b25b52ad1318c526bdb259b600eeca3d5f38e6",
+  "installed": false,
+  "exact_context_matches": [
+    "share the remaining context"
+  ],
+  "scans": [
+    {
+      "skill_name": "dats-grill-me",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.696859+00:00",
+      "summary": "dats-grill-me: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    },
+    {
+      "skill_name": "dats-grilling",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.704444+00:00",
+      "summary": "dats-grilling: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    },
+    {
+      "skill_name": "dats-improve-codebase-architecture",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.713002+00:00",
+      "summary": "dats-improve-codebase-architecture: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    },
+    {
+      "skill_name": "dats-codebase-design",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.720061+00:00",
+      "summary": "dats-codebase-design: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    },
+    {
+      "skill_name": "dats-domain-modeling",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.727544+00:00",
+      "summary": "dats-domain-modeling: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    },
+    {
+      "skill_name": "dats-frontend-design",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.856416+00:00",
+      "summary": "dats-frontend-design: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    },
+    {
+      "skill_name": "dats-performance",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.863378+00:00",
+      "summary": "dats-performance: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    },
+    {
+      "skill_name": "dats-accessibility",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.870536+00:00",
+      "summary": "dats-accessibility: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    },
+    {
+      "skill_name": "dats-core-web-vitals",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.877008+00:00",
+      "summary": "dats-core-web-vitals: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    },
+    {
+      "skill_name": "dats-web-quality-audit",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.883476+00:00",
+      "summary": "dats-web-quality-audit: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    },
+    {
+      "skill_name": "dats-seo",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.889786+00:00",
+      "summary": "dats-seo: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    },
+    {
+      "skill_name": "dats-best-practices",
+      "source": "community",
+      "trust_level": "community",
+      "verdict": "caution",
+      "findings": [
+        {
+          "pattern_id": "context_exfil",
+          "severity": "high",
+          "category": "exfiltration",
+          "file": "SKILL.md",
+          "line": 12,
+          "match": "Native names are skills_list and skill_view. Availability is profile-bound; named metadata grants no tools. The upstr...",
+          "description": "instructs agent to output/share conversation history"
+        }
+      ],
+      "scanned_at": "2026-10-14T12:02:54.896224+00:00",
+      "summary": "dats-best-practices: caution \u2014 1 finding(s) in exfiltration",
+      "scan_provenance": {}
+    }
+  ]
+}

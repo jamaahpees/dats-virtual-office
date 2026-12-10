@@ -1,0 +1,27 @@
+{
+  "observed_at": "2026-10-13T16:44:19.338Z",
+  "runtime": "local HTTP server; real native capability upstream",
+  "unauthenticated_status": 401,
+  "login_status": 200,
+  "application_status": 200,
+  "capability_status": 200,
+  "native": {
+    "status": "live",
+    "authority": "legacy-dats",
+    "observedAt": 1791909859335,
+    "features": {
+      "chat_completions": true,
+      "responses_api": true,
+      "run_submission": true,
+      "run_status": true,
+      "run_events_sse": true,
+      "run_stop": true,
+      "reasoning_streaming": true
+    },
+    "nativeLifecycleActive": false
+  },
+  "autoStart": false,
+  "isolated_state": true,
+  "model_invoked": false,
+  "production_changed": false
+}

@@ -19,7 +19,7 @@ DATASET = re.compile(r'^[A-Za-z0-9@._:/-]{1,120}$')
 MAX_OUTPUT = 8192
 MAX_CHECKS = 12
 
-ALLOWED_RUNNERS = {'systemctl', 'docker', 'docker-logs', 'journalctl', 'zfs', 'ss'}
+ALLOWED_RUNNERS = {'systemctl', 'docker', 'docker-logs', 'journalctl', 'zfs', 'ss', 'disk', 'docker-df', 'docker-size'}
 
 
 def fail(code):
@@ -58,6 +58,18 @@ def build_argv(check):
         return ['zfs', 'list', '-H', '-o', 'name,used,avail,health', dataset]
     if runner == 'ss':
         return ['ss', '-ltn']
+    if runner == 'disk':
+        if check.get('mount') != '/':
+            raise ValueError('disk mount not allowed')
+        return ['df', '-B1', '--output=size,used,avail,pcent', '/']
+    if runner == 'docker-df':
+        return ['docker', 'system', 'df', '--format', '{{.Type}}|{{.TotalCount}}|{{.Active}}|{{.Size}}|{{.Reclaimable}}']
+    if runner == 'docker-size':
+        name = check.get('container')
+        if not isinstance(name, str) or name not in {'9router', '10router'}:
+            raise ValueError('storage container not allowed')
+        template = '{{.State.Running}}|{{.SizeRw}}|{{.SizeRootFs}}|{{range .Mounts}}{{.Type}}={{.Name}}@{{.Destination}};{{end}}'
+        return ['docker', 'inspect', '--size', '--format', template, name]
     raise ValueError('unreachable')
 
 
@@ -142,7 +154,7 @@ def main():
     try:
         listening = None
         for check in checks:
-            if not isinstance(check, dict) or check.get('kind') not in {'service', 'errors', 'dependencies'}:
+            if not isinstance(check, dict) or check.get('kind') not in {'service', 'errors', 'dependencies', 'storage'}:
                 raise ValueError('bad check kind')
             if check.get('runner') == 'tcp':
                 if listening is None:

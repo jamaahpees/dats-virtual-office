@@ -1,0 +1,26 @@
+{
+  "upstream_body": "quarantine/mattpocock--skills/49dd158d1076134a641b33efb035946536778336/skills/productivity/grill-me/SKILL.md",
+  "upstream_sha256": "caaf8b8de1684f96e26b28f3c29189db5c89cce4b73e1c93d86164f66ef88637",
+  "adapted_sha256": "93a7876a4d3b54b65cf347428794bfe908090ee770c05ac09628910a149e1579",
+  "native_name": "dats-grill-me",
+  "native_tools": {
+    "Skill": "skill_view",
+    "catalogue": "skills_list",
+    "Read/Grep/Glob/Bash/Task": "not_granted_by_skill"
+  },
+  "metadata_removed": [
+    "required_environment_variables",
+    "required_credential_files",
+    "allowed-tools"
+  ],
+  "upstream_disable_model_invocation": true,
+  "implicit_execution": false,
+  "env_passthrough": [],
+  "dependencies": [
+    "grilling"
+  ],
+  "remote_includes": [],
+  "reported_scanner_disposition": "not_run",
+  "native_scanner": "not_run",
+  "adaptation": "Scoped native Markdown workflow; original bytes kept in quarantine. No auto-spawn/CDN/floating fetch or permission inheritance."
+}
